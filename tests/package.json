@@ -1,20 +1,21 @@
 {
   "name": "nexus-os-tests",
   "version": "1.0.0",
-  "description": "Playwright E2E + visual regression for NEXUS-OS",
+  "type": "module",
+  "description": "Playwright E2E + Node unit tests for NEXUS-OS",
   "scripts": {
-    "test":                  "playwright test",
-    "test:smoke":            "playwright test tests/smoke.spec.js",
-    "test:nav":              "playwright test tests/navigation.spec.js",
-    "test:themes":           "playwright test tests/themes.spec.js",
-    "test:modules":          "playwright test tests/modules.spec.js",
-    "test:visual":           "playwright test tests/visual.spec.js",
-    "test:pwa":              "playwright test tests/pwa.spec.js",
-    "test:ci":               "playwright test --reporter=github",
-    "test:update-snapshots": "playwright test --update-snapshots",
-    "test:report":           "playwright show-report"
+    "test": "playwright test",
+    "test:e2e": "playwright test",
+    "test:unit": "node --test unit/",
+    "test:visual": "playwright test e2e/layer2-visual.spec.js",
+    "test:pwa": "playwright test e2e/layer6-pwa.spec.js",
+    "test:a11y": "playwright test e2e/layer8-accessibility.spec.js",
+    "test:ci": "playwright test --reporter=github",
+    "test:update-snapshots": "playwright test e2e/layer2-visual.spec.js --update-snapshots",
+    "test:report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "^1.47.0"
+    "@playwright/test": "^1.47.0",
+    "axe-core": "^4.14.0"
   }
 }

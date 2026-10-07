@@ -2,31 +2,36 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * NEXUS-OS Playwright Config
+ * NEXUS-OS Playwright Config — one config, three projects.
  *
- * NEXUS uses a build step: node scripts/build.js copies src/ → dist/.
- * The webServer builds and serves dist with the zero-dependency test server.
+ *  - chromium-desktop: full suite. Matrix specs (page health, visual, a11y)
+ *    iterate both viewports (1440x900 + 390x844) internally so the heavy
+ *    page × theme × viewport matrix runs exactly once.
+ *  - chromium-mobile:  real mobile emulation (touch, DPR, UA) for the
+ *    interaction-heavy layers (feature logic, accessibility, sync).
+ *  - webkit-mobile:    Safari engine on mobile viewport for page health +
+ *    accessibility (Safari-specific robustness).
  *
- * Override the target URL for Vercel preview testing:
- *   BASE_URL=https://nexus-abc123.vercel.app npm test
+ * BASE_URL=https://... runs against a deployed preview instead of dist/.
  */
 
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3100';
 
+const MOBILE_IGNORE = ['**/layer1-*.spec.js', '**/layer2-*.spec.js', '**/layer3-*.spec.js', '**/layer6-*.spec.js', '**/layer7-*.spec.js'];
+const WEBKIT_IGNORE = ['**/layer2-*.spec.js', '**/layer3-*.spec.js', '**/layer4-*.spec.js', '**/layer6-*.spec.js', '**/layer7-*.spec.js'];
+
 export default defineConfig({
-  testDir: './tests',
+  testDir: './e2e',
   timeout: 30_000,
+  fullyParallel: true,
   expect: {
     timeout: 8_000,
     toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
   },
-  retries: 0,
-  workers: 2,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : 4,
 
-  reporter: [
-    ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
-  ],
+  reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
 
   use: {
     baseURL: BASE_URL,
@@ -40,11 +45,26 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     {
-      name: 'mobile',
-      use: { ...devices['Pixel 7'] },
-      testMatch: ['**/smoke.spec.js', '**/navigation.spec.js'],
+      name: 'chromium-mobile',
+      testIgnore: MOBILE_IGNORE,
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+    {
+      name: 'webkit-mobile',
+      testIgnore: WEBKIT_IGNORE,
+      use: {
+        ...devices['iPhone 13'],
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
     },
   ],
 
@@ -52,12 +72,11 @@ export default defineConfig({
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        // Runs from the NEXUS repo root (parent of the tests/ folder)
         command: 'node scripts/build.js && node tests/server.cjs',
         cwd: '../',
         env: { SUPABASE_URL: 'https://supabase.test', SUPABASE_KEY: 'test-anon-key' },
         url: 'http://127.0.0.1:3100',
         reuseExistingServer: false,
-        timeout: 60_000,
+        timeout: 90_000,
       },
 });
