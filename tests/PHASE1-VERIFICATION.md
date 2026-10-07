@@ -1,55 +1,46 @@
-# Phase 1 verification — Step 0
+# Phase 1 verification
 
-## Commits and execution
+## Preserved checkpoint
 
-- Baseline: `3a76ef4` in a separate detached Git worktree.
-- Phase 1: `6f363c3` on `feat/sync-and-dashboard-redesign`.
-- The feature branch was pushed to origin; main was not changed.
-- The baseline worktree was removed after testing.
-- Both builds used the existing local build-time credential configuration, without copying or printing credentials.
-- Both runs used fresh servers (`serve dist`) on isolated ports 3101 and 3102, four workers, and the existing Playwright projects and test files.
-- Suite: animations, modules, navigation, PWA, smoke, and themes.
-- Each run: **207 tests, 189 passed, 18 failed**.
-- **All 18 failing test identities match. No newly failing Phase 1 test was found.**
-- Visual baselines were not updated. The prior visual run reported 11 failures and two passes; it is not part of this functional comparison.
+Pre-existing changes remain in `31a7748` (`feat: add guided bedtime stretch routine and equipment-free workout swaps`), accepted by the user as the checkpoint. No history was amended and nothing was pushed.
 
-## Matching failures
+## Actually executed
 
-| Spec | Test | Projects / pages | Count |
-| --- | --- | --- | --- |
-| animations | Content visible after entrance | Chromium: dashboard, wellness, gym, calisthenics, grind | 5 |
-| animations | No elements stuck at opacity zero | Chromium: dashboard, wellness, gym, grind | 4 |
-| animations | Runtime has no JS errors | Chromium: grind | 1 |
-| animations | Mid-animation navigation | Chromium | 1 |
-| navigation | Grind link navigates correctly | Chromium, mobile | 2 |
-| navigation | Grind active link | Chromium, mobile | 2 |
-| smoke | Grind header contract | Chromium, mobile | 2 |
-| themes | Theme persists across navigation | Chromium | 1 |
-| | | **Total** | **18** |
+- `cd tests && npm install && npx playwright install chromium`: exit 0; install audit reported zero vulnerabilities.
+- Initial root `npm test`: 21 Node tests passed.
+- Initial browser `npm test`: 255 passed, 22 failed. Failures included unsupported locator APIs, decorative/offscreen opacity assumptions, worker/redirect behavior, and stale screenshots.
+- Intermediate browser run: 269 passed, 15 failed (two content-container selectors and 13 visual comparisons).
+- `npx playwright test tests/visual.spec.js --update-snapshots`: 13 passed. Baselines now represent the preserved UI under fixed time, mocked empty sync, isolated font requests, and finite-animation waits. This was baseline generation, not proof of regression correctness.
+- Root `npm test` after repairs: 22 Node tests and 291 browser tests passed.
+- Added per-document worker registration and redirect regression coverage; repaired missing Live Workout registration via the existing topbar runtime.
+- Focused sync and tracker form run: four passed.
+- Final root `npm test` after the final runtime/fixture edits: **22 Node tests and 300 Playwright tests passed, zero failures, zero skips**. Browser runtime approximately 4.5 minutes; command exit 0.
+- `node --check scripts/build.js`, `node --check tests/server.cjs`, `node --check sw.js`: exit 0.
+- `git diff --check`: passed.
 
-### Failure details
+## Acceptance coverage
 
-- Entrance tests call `locator.isAttached()`, which is not supported by the installed Playwright version. Grind also times out.
-- Opacity tests include decorative `nx-card-sheen` elements, which are intentionally transparent until hover. Dashboard's offscreen entrance state can also be included. Grind times out.
-- Grind clean-route tests time out; direct-page module checks pass. These failures reproduce on the baseline and were left unchanged.
-- The exit-transition test expects `/gym.html`, while navigation uses `/gym`.
-- Cross-page theme persistence fails with `net::ERR_FAILED` at `/gym.html` in **both** commits.
+- All eight documents load without console errors or failed local requests.
+- Navigation covers the shared navbar, goals anchor, FaceScan and Live Workout via command palette, and offline fallback links.
+- All eight documents are checked at 390px and 1280px in all three themes; theme identity and horizontal overflow are asserted. Focus keeps its existing label; Live Workout retains its legacy runtime IDs.
+- Worker registration is verified from each document. PWA tests enable workers; non-PWA tests block workers so request mocks cannot be bypassed.
+- Offline navigation renders the real fallback and opens cached Gym. Worker network redirects preserve native response semantics.
+- Gym completion, grind entry, and skill session forms persist across reload. Real sync uses mocked Supabase transport, saves/loads remotely, protects pending local writes, and flushes on reconnect.
+- Isolated build unit test verifies reproducible hashes, content-change invalidation, inventory equality with shipped files, and nonzero build exit for a missing referenced asset.
+- Build generated 57 precached files, including sync and progression scripts. Cache identity includes shipped bytes and the worker template.
+- Browser tests contain no `waitForTimeout` or skip calls. Visual time and external transports are fixed.
 
-## `/gym.html` investigation
+## Files and scope
 
-A separate browser diagnostic compared the same navigation with service workers enabled and blocked:
+Build and worker changes: `scripts/build.js`, `sw.js`.
+Runtime integration: `src/pages/offline.html`, `src/pages/live-workout.html` (only existing shared runtime includes; pre-existing page work retained).
+Required-suite wiring and documentation: `package.json`, `.github/workflows/test.yml`, `CLAUDE.md`, `README.md`, `tests/TESTING.md`, Playwright configuration and existing specs.
+New verification support: static test server, shared deterministic fixtures, pinned existing Chart.js 4.4 test asset, sync/tracker smoke specs, build unit test. Thirteen visual baselines refreshed.
 
-1. Direct HTTP request to `/gym.html` returns **301**, `Location: /gym`.
-2. With the service worker enabled, browser navigation to `/gym.html` fails with `net::ERR_FAILED`.
-3. In the same context, navigation to `/gym` succeeds and displays the Gym header; its response is served through the service worker.
-4. With the service worker blocked, `/gym.html` follows its redirect and Gym loads successfully.
+## Limitations / manual follow-up
 
-This isolates the failure to the existing service-worker/redirect path rather than Phase 1 CSS or a missing Gym document. The service worker reconstructs network responses after reading their bodies, losing redirect response semantics. The diagnostic supports that as the likely cause; this step did not change the worker or pre-existing tests.
-
-## Preview status
-
-The feature-branch push succeeded. A Vercel preview URL was not available in the local project configuration or push output. The remote deployment build and preview appearance have **not** been verified. Obtain the actual preview URL before judging the theme or claiming deployment verification.
-
-## Scope
-
-No application fix was made in Step 0 because the requested comparison found no newly failing tests. This report is the Step 0 commit artifact; no empty fix commit was created. Temporary diagnostic/config files were removed, and generated comparison artifacts remain under ignored `tests/test-results/phase1-comparison/`.
+- No database changes, passphrase setup, SQL migration, auth, or Phase 2/3 implementation occurred.
+- Supabase was mocked; no live database behavior is claimed.
+- GitHub Actions workflow was updated to run the root suite on Windows (matching committed visual baselines), but was not executed remotely.
+- No Vercel preview URL was provided and no deployment was pushed or verified. Verify deployed routes, theme layouts, and offline behavior on the actual preview. The local `/__test_redirect` regression fixture is not a production route; provide an equivalent preview redirect when running that test remotely.
+- No typecheck command exists in this vanilla-JS project. Node syntax checks and the unit/browser suites were run instead.

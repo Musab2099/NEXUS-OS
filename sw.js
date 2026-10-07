@@ -1,6 +1,6 @@
 // NEXUS service worker
-// Bump CACHE_VERSION any time you change the cached file list or want to force-refresh clients.
-const CACHE_VERSION = 'nexus-v19';
+// Cache identity and inventory are injected from shipped content by the build.
+const CACHE_VERSION = '__NEXUS_CACHE_NAME__';
 const NETWORK_TIMEOUT_MS = 10000;
 
 function cacheResponse(request, response) {
@@ -16,44 +16,13 @@ function fetchWithTimeout(request) {
   return fetch(request, { signal: controller.signal })
     .then(async (response) => {
       if (typeof response.arrayBuffer !== 'function') return response;
-      const body = await response.arrayBuffer();
-      return new Response(body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers: response.headers,
-      });
+      await response.clone().arrayBuffer();
+      return response;
     })
     .finally(() => clearTimeout(timeoutId));
 }
 
-const CACHE_FILES = [
-  '/index.html',
-  '/health.html',
-  '/gym.html',
-  '/grind-log.html',
-  '/progression-tab.html',
-  '/facescan.html',
-  '/live-workout.html',
-  '/offline.html',
-  '/scripts/topbar.js',
-  '/scripts/github-health.js',
-  '/scripts/theme.js',
-  '/scripts/app.js',
-  '/scripts/event-horizon.js',
-  '/scripts/workout-persistence.js',
-  '/scripts/animations.js',
-  '/styles/liquid-amethyst.css',
-  '/styles/themes.css',
-  '/styles/style.css',
-  '/styles/event-horizon.css',
-  '/styles/animations.css',
-  '/data/manifest.json',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon-180.png',
-  '/favicon-32.png'
-];
+const CACHE_FILES = __NEXUS_PRECACHE_FILES__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -70,10 +39,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
-    )
+      Promise.all(keys.filter((k) => k.startsWith('nexus-') && k !== CACHE_VERSION).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -95,8 +63,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetchWithTimeout(req)
         .then((res) => {
-          const copy = res.clone();
-          cacheResponse(req, copy);
+          if (res.ok) event.waitUntil(cacheResponse(req, res.clone()));
           return res;
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match('/offline.html')))
@@ -104,18 +71,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets (JS, icons, manifest, CSS):
-  // serve instantly from cache, then refresh the cache in the background.
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetchWithTimeout(req)
-        .then((res) => {
-          const copy = res.clone();
-          cacheResponse(req, copy);
-          return res;
-        })
-        .catch(() => cached || new Response('', { status: 503 }));
-      return cached || fetchPromise;
-    })
-  );
+  // Keep revalidation alive even when a cached asset is returned immediately.
+  const revalidate = fetchWithTimeout(req).then(async (res) => {
+    if (res.ok) await cacheResponse(req, res.clone());
+    return res;
+  }).catch(() => null);
+  event.waitUntil(revalidate.then(() => undefined));
+  event.respondWith(caches.match(req).then(async (cached) =>
+    cached || await revalidate || new Response('', { status: 503 })
+  ));
 });

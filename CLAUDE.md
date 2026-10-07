@@ -20,11 +20,14 @@ npm run dev
 # Or skip the npm wrapper — pure Node
 node scripts/build.js
 
-# Run Playwright E2E and visual regression tests
+# Run Node unit tests followed by the real Playwright suite
+npm test
+
+# Browser-only suite
 cd tests && npm test
 ```
 
-**Bump the service worker cache** — change `CACHE_VERSION` in `sw.js` (currently `nexus-v19`) to force clients to refetch.
+**Service worker cache** — `npm run build` generates `nexus-<content hash>` from shipped files and the worker template. Never bump a manual version or edit the generated inventory.
 
 **Deploy** — push to Git remote, import on Vercel. The `vercel.json` at root runs `node scripts/build.js` and serves `dist/`.
 
@@ -53,7 +56,7 @@ nexus-os/
 ├── scripts/
 │   └── build.js                 # Injects __SUPABASE_URL__ + __SUPABASE_KEY__ into sync.js, copies assets to dist/, builds root index.html
 ├── dist/                        # Build output (gitignored or Vercel-served)
-├── sw.js                        # Service worker — current version: nexus-v19
+├── sw.js                        # Service worker template — build-generated content hash and inventory
 ├── vercel.json                  # Routing config & clean rewrites
 ├── CLAUDE.md                    # This file
 └── README.md                    # Public documentation
@@ -76,14 +79,9 @@ npm run build   # → node scripts/build.js
 
 ## Service Worker
 
-**Current version: `nexus-v19`**
+The build injects a SHA-256-based cache name and automatically precaches all shipped files except the worker itself, including all seven app pages and `offline.html`. Missing local HTML/CSS/manifest references fail the build. Do not serve the source worker template directly; serve `dist/`.
 
-When modifying `sw.js`, always increment the version (`nexus-v19`, etc.).
-Static asset manifest in `sw.js` caches:
-- All 5 pages in `src/pages/`
-- All scripts in `src/scripts/`
-- `src/styles/themes.css`, `event-horizon.css`, `liquid-amethyst.css`
-- `src/data/manifest.json`, public icons
+Before any push (including agent pushes), run `npm test` and require zero failures. Do not skip suites or update visual baselines to hide regressions.
 
 ---
 
@@ -95,10 +93,11 @@ Static asset manifest in `sw.js` caches:
 
 | Theme | Key | Notes |
 |-------|-----|-------|
-| Amethyst | `amethyst` | Default. Deep cyber amethyst, near-black bg (`#07051A`) |
-| Arctic White | `arctic` | Clean crisp light mode variant (`#EEF5FF`) |
-| Periwinkle | `peri` | Soft purple-blue mid-tone (`#0D1030`) |
-| Ice | `ice` | Cool cyan-tinted light theme (`#F0F9FF`) |
+| NEXUS Dark | `nexus-dark` | Default dark theme |
+| Arctic White | `arctic-white` | Light theme |
+| Focus | `periwinkle` | Existing periwinkle theme, labeled Focus in the UI |
+
+Runtime (`theme.js` and `themes.css`) is the source of truth. Legacy aliases `amethyst`, `arctic`, `peri`, and `ice` map to these three themes; Ice is not a fourth theme. Live Workout retains its existing `amethyst` / `arctic` / `peri` runtime IDs.
 
 ### Token Rules
 
@@ -127,7 +126,7 @@ All colors must use CSS custom properties defined in `themes.css`.
 | `cali_skills_v1` | progression-tab.html | `{ [skill]: { level: number, sessions: [{ date, value, unit, level, note }] } }` |
 | `long_goals_v1` | index.html | Long-term goal definitions |
 | `day_window_v1` | index.html | Wake/sleep times for energy ring |
-| `nexus_theme` | topbar.js | Active theme identifier (`amethyst`, `arctic`, `peri`, `ice`) |
+| `nexus-theme` | theme.js | Active theme identifier (`nexus-dark`, `arctic-white`, `periwinkle`); legacy `nexus_theme` remains readable |
 
 ---
 
@@ -137,7 +136,7 @@ All colors must use CSS custom properties defined in `themes.css`.
 
 Triggered by `Meta+K` / `Ctrl+K` or topbar `COMMAND` button. Glassmorphism overlay search & action launcher.
 - **Navigation:** Switch between all 5 apps.
-- **Themes:** Quick-switch between Amethyst, Arctic, Peri, Ice.
+- **Themes:** Shared theme dropdown switches NEXUS Dark, Arctic White, and Focus (`periwinkle`).
 - **Quick Actions:**
   - `Log 30 XP Deep Work`
   - `Audio Chime & Haptics Test`

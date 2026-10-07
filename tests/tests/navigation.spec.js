@@ -6,7 +6,7 @@
  * the active state updates, and the layout doesn't break on mobile.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { SEL, NAV_PAGES, collectErrors, waitForAnimations } from './helpers.js';
 
 // Expected destination URL for each data-route value
@@ -35,7 +35,7 @@ test.describe('Navigation — links go to correct pages', () => {
       await expect(link).toBeVisible();
       await link.click();
 
-      await page.waitForURL(`**${url}`, { timeout: 8000 });
+      await expect(page).toHaveURL(new RegExp(`/${url === '/' ? '(?:index\\.html)?' : url.slice(1) + '(?:\\.html)?'}/?$`));
       await page.waitForLoadState('networkidle');
 
       // Target page should still have the header
@@ -51,11 +51,24 @@ test.describe('Navigation — links go to correct pages', () => {
     const link = page.locator(SEL.navLink('goals')).first();
     await link.click();
     // URL stays on index but gets the anchor
-    await page.waitForURL(/index\.html.*goals-section|index\.html$/, { timeout: 5000 }).catch(() => {});
+    await expect(page).toHaveURL(/#goals-section$/);
     // Section should exist on the page
     const goalsSection = page.locator('#goals-section').first();
     await expect(goalsSection).toBeAttached({ timeout: 3000 });
   });
+});
+
+test.describe('Navigation — standalone pages', () => {
+  for (const [label, url] of [['FaceScan', '/facescan.html'], ['Live Workout', '/live-workout.html']]) {
+    test(`command palette navigates to ${label} and back home`, async ({ page }) => {
+      await page.goto('/');
+      await page.keyboard.press('Control+k');
+      await page.locator('.nx-command-item').filter({ hasText: label === 'Live Workout' ? 'Start Workout' : label }).click();
+      await expect(page).toHaveURL(new RegExp(url.replace('.', '\\.')));
+      await page.locator(SEL.navLink('home')).click();
+      await expect(page).toHaveURL(/\/$/);
+    });
+  }
 });
 
 test.describe('Navigation — active state', () => {
@@ -69,11 +82,7 @@ test.describe('Navigation — active state', () => {
 
       const link = page.locator(SEL.navLink(route)).first();
       // topbar.js adds .active or aria-current to the matching link
-      const cls = await link.getAttribute('class') || '';
-      const aria = await link.getAttribute('aria-current') || '';
-      expect(cls.includes('active') || aria === 'page',
-        `Nav link for "${route}" should have .active or aria-current="page" on ${url}`
-      ).toBe(true);
+      await expect(link).toHaveAttribute('aria-current', 'page');
     });
   }
 });

@@ -1,4 +1,5 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures.js';
+import {waitForAnimations} from './helpers.js';
 test.use({serviceWorkers:'block'});
 const pages=['index','health','gym','progression-tab','grind-log','facescan','live-workout','offline'];
 const themes=['nexus-dark','arctic-white','periwinkle'];
@@ -11,10 +12,11 @@ for(const name of pages)for(const width of [390,1280])for(const theme of themes)
     await page.setViewportSize({width,height:844});
     await page.addInitScript(t=>localStorage.setItem('nexus-theme',t),theme);
     await page.goto('/'+name+'.html');
-    await page.waitForTimeout(800);
-    expect(errors.filter(e=>!e.includes('net::ERR_'))).toEqual([]);
+    await waitForAnimations(page);
+    expect(errors).toEqual([]);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await expect(page.locator('body')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', name === 'live-workout' ? ({'nexus-dark':'amethyst','arctic-white':'arctic','periwinkle':'peri'})[theme] : theme);
     if(name!=='offline'&&name!=='live-workout'){
       await page.locator('[data-theme-button]').first().click();
       await expect(page.locator('[data-theme-menu]').first()).toBeVisible();

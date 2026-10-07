@@ -16,7 +16,7 @@
  *  - Card / bento layout shifted
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import {
   NAV_PAGES, THEMES, THEME_STORAGE_KEY,
   switchTheme, waitForAnimations, FREEZE_CSS,
@@ -25,6 +25,7 @@ import {
 // Visual baselines must not vary with Supabase availability or live user data.
 // Replace the sync runtime with a successful empty stub for this spec only.
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-06T12:00:00Z'));
   await page.route('**/scripts/sync.js*', route =>
     route.fulfill({
       status: 200,
@@ -47,7 +48,7 @@ async function prepareForScreenshot(page) {
   await page.waitForLoadState('networkidle');
   // Freeze all animations for stable pixel-perfect screenshots
   await page.addStyleTag({ content: FREEZE_CSS });
-  await page.waitForTimeout(400);
+  await waitForAnimations(page);
 }
 
 // ─── Every nav page — desktop ─────────────────────────────────────────────────
@@ -122,7 +123,7 @@ test.describe('Visual — Components', () => {
 
     // Open the dropdown
     await page.locator('[data-theme-button]').first().click();
-    await page.waitForTimeout(300);
+    await expect(page.locator('[data-theme-menu]').first()).toBeVisible();
     await page.addStyleTag({ content: FREEZE_CSS });
 
     const dropdown = page.locator('[data-theme-control]').first();
@@ -134,8 +135,7 @@ test.describe('Visual — Components', () => {
     await prepareForScreenshot(page);
 
     const card = page.locator('[class*="card"], [class*="bento"] > *').first();
-    if (await card.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await expect(card).toHaveScreenshot('component-bento-card.png');
-    }
+    await expect(card).toBeVisible();
+    await expect(card).toHaveScreenshot('component-bento-card.png');
   });
 });

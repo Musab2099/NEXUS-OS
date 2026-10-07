@@ -5,13 +5,13 @@ import { defineConfig, devices } from '@playwright/test';
  * NEXUS-OS Playwright Config
  *
  * NEXUS uses a build step: node scripts/build.js copies src/ → dist/.
- * The webServer runs `npm run dev` from the NEXUS root (one level up from tests/).
+ * The webServer builds and serves dist with the zero-dependency test server.
  *
  * Override the target URL for Vercel preview testing:
  *   BASE_URL=https://nexus-abc123.vercel.app npm test
  */
 
-const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3100';
 
 export default defineConfig({
   testDir: './tests',
@@ -20,8 +20,8 @@ export default defineConfig({
     timeout: 8_000,
     toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
   },
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  retries: 0,
+  workers: 2,
 
   reporter: [
     ['list'],
@@ -30,6 +30,8 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
+    colorScheme: 'dark',
+    serviceWorkers: 'block',
     headless: true,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -51,10 +53,11 @@ export default defineConfig({
     ? undefined
     : {
         // Runs from the NEXUS repo root (parent of the tests/ folder)
-        command: 'npm run dev',
+        command: 'node scripts/build.js && node tests/server.cjs',
         cwd: '../',
-        url: 'http://localhost:3000',
-        reuseExistingServer: true,
-        timeout: 20_000,
+        env: { SUPABASE_URL: 'https://supabase.test', SUPABASE_KEY: 'test-anon-key' },
+        url: 'http://127.0.0.1:3100',
+        reuseExistingServer: false,
+        timeout: 60_000,
       },
 });

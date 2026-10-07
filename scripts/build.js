@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -227,6 +228,64 @@ function createRootEntry() {
   }
 }
 
+function shippedFiles(directory = DIST) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(directory, entry.name);
+    return entry.isDirectory() ? shippedFiles(file) : [file];
+  }).sort();
+}
+
+function validateReferences(files) {
+  const origin = 'https://nexus.build';
+  function check(reference, file) {
+    if (!reference || /^(?:data:|blob:|mailto:|tel:|javascript:|#)/i.test(reference)) return;
+    const base = new URL('/' + path.relative(DIST, file).replace(/\\/g, '/'), origin);
+    const url = new URL(reference, base);
+    if (url.origin !== origin) return;
+    const target = path.join(DIST, decodeURIComponent(url.pathname));
+    const candidates = [target, target + '.html', path.join(target, 'index.html')];
+    if (!candidates.some(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile())) {
+      throw new Error(`Missing shipped reference ${reference} in ${path.relative(DIST, file)}`);
+    }
+  }
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    if (file.endsWith('.html')) {
+      for (const match of text.matchAll(/\b(?:src|href|poster)\s*=\s*["']([^"']+)["']/gi)) check(match[1], file);
+      for (const match of text.matchAll(/\bsrcset\s*=\s*["']([^"']+)["']/gi)) {
+        for (const item of match[1].split(',')) check(item.trim().split(/\s+/)[0], file);
+      }
+    }
+    if (/\.(?:html|css)$/.test(file)) {
+      for (const match of text.matchAll(/url\(\s*["']?([^)'"\s]+)["']?\s*\)/gi)) check(match[1], file);
+      for (const match of text.matchAll(/@import\s+["']([^"']+)["']/gi)) check(match[1], file);
+    }
+    if (path.basename(file) === 'manifest.json') {
+      const manifest = JSON.parse(text);
+      for (const icon of manifest.icons || []) check(icon.src, file);
+      check(manifest.start_url, file);
+    }
+  }
+}
+
+function generateServiceWorker() {
+  const files = shippedFiles().filter(file => path.relative(DIST, file) !== 'sw.js');
+  validateReferences(files);
+  const template = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const hash = crypto.createHash('sha256').update(template);
+  for (const file of files) {
+    hash.update(path.relative(DIST, file).replace(/\\/g, '/'));
+    hash.update('\0');
+    hash.update(fs.readFileSync(file));
+    hash.update('\0');
+  }
+  const cacheName = 'nexus-' + hash.digest('hex').slice(0, 20);
+  const urls = files.map(file => '/' + path.relative(DIST, file).replace(/\\/g, '/'));
+  const source = template.replace('__NEXUS_CACHE_NAME__', cacheName).replace('__NEXUS_PRECACHE_FILES__', JSON.stringify(urls, null, 2));
+  fs.writeFileSync(path.join(DIST, 'sw.js'), source);
+  console.log(`✓ ${cacheName}: precaching ${urls.length} shipped files`);
+}
+
 function main() {
   try {
     const env = loadCredentials();
@@ -270,6 +329,7 @@ function main() {
       copyFileSafe(path.join(DIST, rel), path.join(DIST, rootRel));
     }
     createRootEntry();
+    generateServiceWorker();
 
     console.log('✓ build complete → dist/');
   } catch (err) {

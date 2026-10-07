@@ -6,7 +6,24 @@
  * meta theme-color: #07051A
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
+import { PAGES } from './helpers.js';
+
+test.use({ serviceWorkers: 'allow' });
+async function readyWorker(page) {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  });
+}
+
+for (const { name, url } of PAGES) {
+  test(`service worker becomes ready from ${name}`, async ({ page }) => {
+    await page.goto(url);
+    await readyWorker(page);
+    expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  });
+}
 
 test.describe('PWA — Service Worker', () => {
   test('sw.js returns 200 and is non-empty', async ({ page }) => {
@@ -25,7 +42,7 @@ test.describe('PWA — Service Worker', () => {
   test('service worker registers on page load', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000); // SW registration is async
+    await readyWorker(page);
 
     const registered = await page.evaluate(async () => {
       if (!('serviceWorker' in navigator)) return false;
@@ -47,17 +64,48 @@ test.describe('PWA — Service Worker', () => {
 
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await readyWorker(page);
 
     expect(swErrors, `SW errors:\n${swErrors.join('\n')}`).toHaveLength(0);
   });
+});
+
+test('worker preserves network redirect semantics', async ({ page }) => {
+  await page.goto('/');
+  await readyWorker(page);
+  await page.goto('/__test_redirect');
+  await expect(page).toHaveURL(/\/gym\.html$/);
+  await expect(page.locator('#exerciseList')).toBeVisible();
+});
+
+test('offline navigation renders the fallback and its cached links work', async ({ page, context }) => {
+  await page.goto('/');
+  await readyWorker(page);
+  await context.setOffline(true);
+  await page.goto('/not-previously-cached');
+  await expect(page.getByRole('heading', { name: "You're offline." })).toBeVisible();
+  await page.getByRole('link', { name: 'Gym', exact: true }).click();
+  await expect(page.locator('#exerciseList')).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('precache contains all eight documents and the shipped sync runtime', async ({ page }) => {
+  await page.goto('/');
+  await readyWorker(page);
+  const paths = await page.evaluate(async () => {
+    const names = await caches.keys();
+    const cache = await caches.open(names.find(name => /^nexus-[a-f0-9]{20}$/.test(name)));
+    return (await cache.keys()).map(request => new URL(request.url).pathname);
+  });
+  for (const name of ['index','health','gym','grind-log','progression-tab','facescan','live-workout','offline']) expect(paths).toContain('/' + name + '.html');
+  expect(paths).toContain('/scripts/sync.js');
 });
 
 test.describe('PWA — Manifest', () => {
   let manifest;
 
   test.beforeAll(async ({ browser }) => {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ baseURL: test.info().project.use.baseURL });
     const res = await page.goto('/manifest.json');
     manifest = await res?.json().catch(() => null);
     await page.close();

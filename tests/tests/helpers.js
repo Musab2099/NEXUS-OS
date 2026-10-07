@@ -10,7 +10,7 @@
 
 // ─── Pages ────────────────────────────────────────────────────────────────────
 // All routable pages. `route` = data-route on the nav-link (null = no nav link).
-export const PAGES = [
+export const APP_PAGES = [
   { name: 'dashboard',     route: 'home',          url: '/' },
   { name: 'wellness',      route: 'wellness',       url: '/health' },
   { name: 'gym',           route: 'gym',            url: '/gym' },
@@ -21,7 +21,8 @@ export const PAGES = [
 ];
 
 // Pages reachable from the nav bar (have a data-route link)
-export const NAV_PAGES = PAGES.filter(p => p.route !== null);
+export const PAGES = [...APP_PAGES, { name: 'offline', route: null, url: '/offline.html' }];
+export const NAV_PAGES = APP_PAGES.filter(p => p.route !== null);
 
 // ─── Selectors ────────────────────────────────────────────────────────────────
 export const SEL = {
@@ -81,16 +82,19 @@ export function collectErrors(page) {
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
-  // Filter out known non-fatal noise
-  return () => errors.filter(
-    (e) => !e.includes('WebSocket') && !e.includes('Failed to fetch') &&
-           !e.includes('net::ERR_') && !e.includes('supabase')
-  );
+  return () => errors;
 }
 
-/** Waits for CSS transitions to finish (freeze-then-settle approach) */
-export async function waitForAnimations(page, ms = 600) {
-  await page.waitForTimeout(ms);
+/** Wait for finite entrance animations, leaving ambient loops running. */
+export async function waitForAnimations(page) {
+  await page.waitForLoadState('load');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await Promise.all(document.getAnimations().filter(animation =>
+      animation.effect?.getComputedTiming().iterations !== Infinity
+    ).map(animation => animation.finished.catch(() => undefined)));
+  });
 }
 
 /** Opens the theme dropdown and clicks a specific theme option */
@@ -101,10 +105,10 @@ export async function switchTheme(page, themeKey) {
   const isOpen = await menu.isVisible({ timeout: 500 }).catch(() => false);
   if (!isOpen) {
     await btn.click();
-    await page.waitForTimeout(200);
+    await menu.waitFor({ state: 'visible' });
   }
   await page.locator(SEL.themeOption(themeKey)).first().click();
-  await waitForAnimations(page, 400);
+  await page.waitForFunction(key => document.documentElement.dataset.theme === key, themeKey);
 }
 
 /** Disables all CSS transitions/animations for stable screenshots */

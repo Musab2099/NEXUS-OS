@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './fixtures.js';
 // Isolate feature assertions from the documented SW/.html redirect defect.
 test.use({serviceWorkers:'block'});
 test.beforeEach(async({page})=>{

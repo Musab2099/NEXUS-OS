@@ -10,7 +10,7 @@
  * (stuck invisible, overflowing, or blocking interaction).
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { PAGES, NAV_PAGES, SEL, waitForAnimations, collectErrors } from './helpers.js';
 
 const ANIM_SETTLE = 800; // ms to wait for entrance animations to finish
@@ -22,8 +22,9 @@ test.describe('Animations — entrance (no stuck-invisible elements)', () => {
       await waitForAnimations(page, ANIM_SETTLE);
 
       // Main content area must be visible and have real dimensions
-      const main = page.locator('main, [class*="main"], [class*="content"]').first();
-      if (await main.isAttached({ timeout: 2000 }).catch(() => false)) {
+      const main = page.locator('main, .shell, .wrap, .container, [class*="main"], [class*="content"]').first();
+      await expect(main).toBeAttached();
+      {
         const box = await main.boundingBox();
         expect(box?.height, `${name} main content has no height after animation`).toBeGreaterThan(0);
       }
@@ -45,7 +46,9 @@ test.describe('Animations — opacity after load', () => {
         const stuck = [];
         for (const el of elements) {
           const style = getComputedStyle(el);
-          if (style.opacity === '0' && style.display !== 'none' && el.getBoundingClientRect().height > 0) {
+          const box = el.getBoundingClientRect();
+          const content = el.textContent.trim() || el.querySelector('img, canvas, input, button');
+          if (content && style.opacity === '0' && style.display !== 'none' && box.height > 0 && box.top < innerHeight && box.bottom > 0) {
             stuck.push(el.className || el.tagName);
           }
         }
@@ -63,10 +66,7 @@ test.describe('Animations — card sheen (glassmorphism)', () => {
     await waitForAnimations(page, 500);
 
     const card = page.locator('[class*="card"], [class*="glass"]').first();
-    if (!(await card.isVisible({ timeout: 3000 }).catch(() => false))) {
-      test.skip(true, 'No glass cards found on dashboard');
-      return;
-    }
+    await expect(card).toBeVisible();
 
     const filter = await card.evaluate(
       (el) => getComputedStyle(el).backdropFilter
@@ -83,25 +83,19 @@ test.describe('Animations — command palette (Ctrl+K)', () => {
     await waitForAnimations(page, 500);
 
     await page.keyboard.press('Control+k');
-    await page.waitForTimeout(400);
+    await expect(page.locator('.nx-command-backdrop')).toBeVisible();
 
     // Command palette should appear — check for a dialog/overlay/input
     const palette = page.locator(
       '[class*="palette"], [class*="command"], [role="dialog"], [class*="spotlight"]'
     ).first();
-    const appeared = await palette.isVisible({ timeout: 2000 }).catch(() => false);
-
-    if (!appeared) {
-      // animations.js may use a different structure — just verify no crash
-      const errors = [];
-      page.on('pageerror', (e) => errors.push(e.message));
-      expect(errors).toHaveLength(0);
-    } else {
+    await expect(palette).toBeVisible();
+    {
       await expect(palette).toBeVisible();
 
       // Close with Escape
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
+      await expect(page.locator('.nx-command-backdrop')).not.toBeVisible();
       await expect(palette).not.toBeVisible();
     }
   });
@@ -111,15 +105,12 @@ test.describe('Animations — command palette (Ctrl+K)', () => {
     await page.waitForLoadState('networkidle');
 
     await page.keyboard.press('Control+k');
-    await page.waitForTimeout(400);
+    await expect(page.locator('.nx-command-backdrop')).toBeVisible();
 
     const palette = page.locator(
       '[class*="palette"], [class*="command"], [role="dialog"]'
     ).first();
-    if (!(await palette.isVisible({ timeout: 1000 }).catch(() => false))) {
-      test.skip(true, 'Command palette not visible');
-      return;
-    }
+    await expect(palette).toBeVisible();
 
     // The 8-destination palette should reference live-workout and facescan
     const text = await palette.innerText();
@@ -144,17 +135,18 @@ test.describe('Animations — exit transition does not break navigation', () => 
   test('clicking a nav link mid-animation does not break next page', async ({ page }) => {
     await page.goto('/index.html');
     // Don't wait for animations to fully settle — click link during transition
-    await page.waitForTimeout(100);
+    await expect(page.locator(SEL.navLink('gym')).first()).toBeAttached();
 
     await page.locator(SEL.navLink('gym')).first().click();
-    await page.waitForURL('**/gym.html', { timeout: 8000 });
+    await expect(page).toHaveURL(/\/gym(?:\.html)?$/);
     await page.waitForLoadState('networkidle');
     await waitForAnimations(page, ANIM_SETTLE);
 
     // Gym page should be fully rendered
     await expect(page.locator(SEL.header)).toBeVisible();
     const mainContent = page.locator('main, [class*="main"]').first();
-    if (await mainContent.isAttached({ timeout: 1000 }).catch(() => false)) {
+    await expect(mainContent).toBeAttached();
+    {
       await expect(mainContent).toBeVisible();
     }
   });

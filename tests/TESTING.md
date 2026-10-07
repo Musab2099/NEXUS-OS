@@ -26,8 +26,11 @@ npx playwright install chromium
 
 ## Running Tests
 
-All commands from the `tests/` directory. The `playwright.config.js` webServer
-automatically runs `npm run dev` in the NEXUS root (builds + serves `dist/`).
+Root `npm test` runs Node unit tests and then all browser tests. Browser-only commands below run from `tests/`. The Playwright webServer creates a fresh build with dummy Supabase credentials and serves `dist/` on `127.0.0.1:3100` using the zero-dependency static test server. It never reuses an existing server.
+
+Supabase transport is mocked while the sync runtime stays real. Chart.js 4.4 is a pinned test fixture; external font CSS is isolated from network availability. Visual tests use a fixed clock. Functional tests use locator, response, worker-readiness, and finite-animation waits, not sleeps. PWA tests explicitly enable service workers; other tests block them to keep request mocks authoritative.
+
+Before every push, including agent pushes, root `npm test` must finish with zero failures. Local tests do not prove Vercel routing works. The `/__test_redirect` worker regression fixture is local-server-only; when testing a preview, provide an equivalent redirect or run that regression locally.
 
 ```bash
 # All tests
@@ -56,7 +59,7 @@ Visual tests fail until you generate baselines:
 
 ```bash
 npm run test:update-snapshots
-git add tests/__snapshots__
+git add tests/visual.spec.js-snapshots
 git commit -m "chore: add visual regression baselines"
 ```
 

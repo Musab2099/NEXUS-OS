@@ -6,7 +6,7 @@
  * tests check structure, not data content.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { collectErrors, waitForAnimations } from './helpers.js';
 
 const SETTLE = 800; // ms after load to let JS render

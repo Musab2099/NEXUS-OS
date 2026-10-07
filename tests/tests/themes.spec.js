@@ -8,7 +8,7 @@
  * [data-theme-option="nexus-dark|arctic-white|periwinkle"].
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import {
   THEMES, THEME_STORAGE_KEY, SEL,
   getCSSVar, getActiveTheme, switchTheme,

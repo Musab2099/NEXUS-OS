@@ -136,7 +136,7 @@ nexus/
 │       └── manifest.json        — PWA manifest
 ├── scripts/
 │   └── build.js                 — Credential injector & dist generator
-├── sw.js                        — Service worker (Cache version: nexus-v19)
+├── sw.js                        — Service worker template (build-generated content-hash cache)
 ├── vercel.json                  — Clean route rewrites
 ├── CLAUDE.md                    — Agent development guide
 └── README.md                    — Public documentation
@@ -177,4 +177,14 @@ npm run dev     # build + serve dist/
 ```
 
 ### 2. Service Worker Cache
-Service worker cache version is currently **`nexus-v19`**.
+`npm run build` generates a `nexus-<content hash>` cache name and precache inventory from all shipped files. Missing local HTML, CSS, or manifest references fail the build. Serve `dist/`, not the source worker template. No manual version bumps are needed.
+
+### 3. Required checks before pushing
+```bash
+npm --prefix tests install
+cd tests && npx playwright install chromium && cd ..
+npm test
+```
+Root `npm test` runs the existing Node unit tests and the complete Playwright suite against a fresh build. Every human or agent push must follow a green run; do not skip tests. Browser tests isolate Supabase calls and external Chart.js/font requests from live services. No production state is used. The three runtime themes are NEXUS Dark, Arctic White, and Focus (`periwinkle`).
+
+For a deployed preview, run `BASE_URL=https://your-preview.vercel.app npm --prefix tests test` separately. A local pass is not verification of Vercel routing.

@@ -12,8 +12,8 @@
  *  - Static assets (themes.css, sw.js, manifest.json) exist
  */
 
-import { test, expect } from '@playwright/test';
-import { PAGES, SEL, REQUIRED_CSS_VARS, getCSSVar, collectErrors } from './helpers.js';
+import { test, expect } from './fixtures.js';
+import { APP_PAGES, PAGES, SEL, REQUIRED_CSS_VARS, getCSSVar, collectErrors } from './helpers.js';
 
 // ─── Every page returns 200 ───────────────────────────────────────────────────
 
@@ -32,8 +32,16 @@ test.describe('Smoke — no JS errors', () => {
   for (const { name, url } of PAGES) {
     test(`${name} loads without JS errors`, async ({ page }) => {
       const getErrors = collectErrors(page);
+      const failedAssets = [];
+      page.on('requestfailed', request => {
+        if (new URL(request.url()).origin === new URL(page.url()).origin) failedAssets.push(request.url());
+      });
+      page.on('response', response => {
+        if (response.status() >= 400 && new URL(response.url()).origin === new URL(page.url()).origin) failedAssets.push(response.url());
+      });
       await page.goto(url);
       await page.waitForLoadState('networkidle');
+      expect(failedAssets).toEqual([]);
 
       const errors = getErrors();
       expect(errors, `JS errors on ${url}:\n${errors.join('\n')}`).toHaveLength(0);
@@ -44,7 +52,7 @@ test.describe('Smoke — no JS errors', () => {
 // ─── Header contract ─────────────────────────────────────────────────────────
 
 test.describe('Smoke — header contract', () => {
-  for (const { name, url } of PAGES) {
+  for (const { name, url } of APP_PAGES) {
     test(`${name} has correct header markup`, async ({ page }) => {
       await page.goto(url);
       await page.waitForLoadState('networkidle');

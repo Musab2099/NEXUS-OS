@@ -5,7 +5,8 @@
   "description": "NEXUS — Ibrahim's personal operating system (private).",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test",
+    "test": "npm run test:unit && npm --prefix tests test",
+    "test:unit": "node --test tests/unit/*.test.cjs",
     "dev": "node scripts/build.js && npx serve dist",
     "clean": "rm -rf dist"
   },
