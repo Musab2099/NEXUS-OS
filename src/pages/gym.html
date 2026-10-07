@@ -1940,6 +1940,507 @@
         display: none;
       }
     }
+    /* ── BEDTIME STRETCH ── */
+    .stretch-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(176, 38, 255, 0.28);
+      background: radial-gradient(120% 100% at 90% 10%, rgba(138, 43, 226, 0.12) 0%, var(--bg-card) 65%);
+    }
+
+    .stretch-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stretch-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stretch-main-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .stretch-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stretch-badges-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stretch-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--sbg);
+      color: var(--text-secondary);
+      transition: all .2s ease;
+    }
+
+    .stretch-pill.streak {
+      border-color: rgba(255, 184, 0, 0.35);
+      background: rgba(255, 184, 0, 0.08);
+      color: #FFD166;
+    }
+
+    .stretch-pill.done {
+      border-color: rgba(74, 222, 128, 0.4);
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ADE80;
+    }
+
+    .stretch-progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--sbg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stretch-progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text-secondary);
+    }
+
+    .stretch-progress-info strong {
+      color: var(--t1);
+    }
+
+    .stretch-progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stretch-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--a1), var(--a3));
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Guided Player Spotlight */
+    .sp-card {
+      background: radial-gradient(80% 80% at 50% 20%, rgba(176, 38, 255, 0.15) 0%, rgba(20, 15, 38, 0.6) 100%);
+      border: 1.5px solid rgba(176, 38, 255, 0.35);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), 0 0 16px rgba(138, 43, 226, 0.12);
+      transition: border-color .3s, box-shadow .3s;
+    }
+
+    .sp-card.pulse-active {
+      border-color: var(--a2);
+      box-shadow: 0 0 24px rgba(176, 38, 255, 0.35);
+    }
+
+    .sp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sp-cat-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(176, 38, 255, 0.25);
+      color: var(--a2);
+      font-weight: 700;
+      font-size: 9.5px;
+    }
+
+    .sp-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sp-target {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--a3);
+      margin-bottom: 10px;
+    }
+
+    .sp-cue {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      max-width: 480px;
+      margin: 0 auto 16px;
+      padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sp-timer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 12px 0 16px;
+    }
+
+    .sp-ring-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sp-ring-svg {
+      width: 120px;
+      height: 120px;
+      transform: rotate(-90deg);
+    }
+
+    .sp-ring-bg {
+      fill: none;
+      stroke: rgba(138, 43, 226, 0.15);
+      stroke-width: 7;
+    }
+
+    .sp-ring-bar {
+      fill: none;
+      stroke: var(--a2);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 263.89;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s;
+    }
+
+    .sp-timer-content {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sp-timer-num {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .sp-timer-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .sp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .sp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: all .15s ease;
+    }
+
+    .sp-btn:hover {
+      background: var(--bdr-hov);
+      border-color: var(--bdr-hov);
+      box-shadow: 0 0 12px var(--bdr-hov);
+    }
+
+    .sp-btn.primary {
+      background: linear-gradient(135deg, var(--a1), var(--a3));
+      border-color: transparent;
+      color: #fff;
+      padding: 10px 24px;
+      font-size: 13px;
+      box-shadow: 0 0 16px rgba(176, 38, 255, 0.4);
+    }
+
+    .sp-btn.primary.running {
+      background: linear-gradient(135deg, #d946ef, #8b5cf6);
+      animation: stretchPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes stretchPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(176, 38, 255, 0.4); }
+      50% { box-shadow: 0 0 24px rgba(176, 38, 255, 0.7); }
+    }
+
+    .sp-presets {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sp-preset-btn {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--sbg);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .sp-preset-btn.active, .sp-preset-btn:hover {
+      border-color: var(--a2);
+      color: var(--text-primary);
+      background: rgba(176, 38, 255, 0.2);
+    }
+
+    /* All Stretches List */
+    .stretch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .stretch-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--sbg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+
+    .stretch-item:hover {
+      background: rgba(138, 43, 226, 0.08);
+      border-color: var(--bdr-hov);
+    }
+
+    .stretch-item.active-pose {
+      border-color: var(--a2);
+      background: rgba(176, 38, 255, 0.12);
+      box-shadow: 0 0 14px rgba(176, 38, 255, 0.18);
+    }
+
+    .stretch-item.is-done .stretch-item-name {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .stretch-item-check {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .18s ease;
+    }
+
+    .stretch-item.is-done .stretch-item-check {
+      background: linear-gradient(135deg, var(--a1) 0%, var(--a3) 100%);
+      border-color: transparent;
+      box-shadow: 0 0 8px var(--bdr-hov);
+    }
+
+    .stretch-check-tick {
+      display: none;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .stretch-item.is-done .stretch-check-tick {
+      display: block;
+    }
+
+    .stretch-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stretch-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stretch-item-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .stretch-item-dur {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--a3);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(138, 43, 226, 0.15);
+      border: 1px solid rgba(138, 43, 226, 0.3);
+    }
+
+    .stretch-item-target {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .stretch-item-cue {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-top: 3px;
+      opacity: 0.85;
+    }
+
+    .stretch-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stretch-complete-btn {
+      flex: 1;
+      min-width: 160px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--sbg);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .stretch-complete-btn.is-done {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.2), rgba(34, 197, 94, 0.25));
+      border-color: rgba(74, 222, 128, 0.5);
+      color: #86EFAC;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.25);
+    }
+
+    .stretch-history-strip {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sh-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-secondary);
+    }
+
+    .sh-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      transition: all .2s;
+    }
+
+    .sh-dot.done {
+      background: linear-gradient(135deg, var(--a1), var(--a3));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 6px var(--bdr-hov);
+    }
+
+    .sh-dot.today {
+      border-color: var(--a2);
+    }
   </style>
   <script src="/scripts/app.js"></script>
   <noscript>
@@ -2053,6 +2554,80 @@
         <div class="ex-header-sub" id="exHeaderSub">50–60 min</div>
       </div>
       <div id="exerciseList"><div class="nx-skeleton-stack" aria-hidden="true"><span class="nx-skeleton wide"></span><span class="nx-skeleton"></span><span class="nx-skeleton short"></span><span class="nx-skeleton block"></span></div></div>
+    </div>
+
+    <div class="divider"><span>Bedtime Stretch 🌙</span></div>
+    <div id="stretchSection" class="card stretch-card">
+      <div class="stretch-header">
+        <div class="stretch-title-wrap">
+          <div class="stretch-main-title">🌙 Bedtime Stretch & Mobility Routine</div>
+          <div class="stretch-sub">Daily Parasympathetic Recovery · 12 poses · ~10 min · Decompress spine & hips</div>
+        </div>
+        <div class="stretch-badges-wrap">
+          <span class="stretch-pill streak" id="stretchStreakPill">🔥 0d streak</span>
+          <span class="stretch-pill" id="stretchStatusPill">Pending</span>
+        </div>
+      </div>
+
+      <div class="stretch-progress-row">
+        <div class="stretch-progress-info">
+          <span>Progress: <strong><span id="stretchDoneCount">0</span></strong> / 12 stretches</span>
+          <span id="stretchPercent">0%</span>
+        </div>
+        <div class="stretch-progress-bar">
+          <div class="stretch-progress-fill" id="stretchProgFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Guided Stretch Player -->
+      <div class="sp-card" id="spCard">
+        <div class="sp-meta">
+          <span id="spIndex">Pose 1 of 12</span>
+          <span>·</span>
+          <span class="sp-cat-badge" id="spCat">Decompression</span>
+        </div>
+        <div class="sp-name" id="spName">Child's Pose</div>
+        <div class="sp-target" id="spTarget">🎯 Lats, Lower Back & Spine</div>
+        <div class="sp-cue" id="spCue">Knees wide, arms extended forward, sink hips onto heels. Deep diaphragmatic breathing.</div>
+
+        <div class="sp-timer-section">
+          <div class="sp-ring-container">
+            <svg class="sp-ring-svg" viewBox="0 0 100 100">
+              <circle class="sp-ring-bg" cx="50" cy="50" r="42" />
+              <circle id="spRingArc" class="sp-ring-bar" cx="50" cy="50" r="42" />
+            </svg>
+            <div class="sp-timer-content">
+              <div class="sp-timer-num" id="spTimerNum">60</div>
+              <div class="sp-timer-sub" id="spTimerLabel">HOLD</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-controls">
+          <button type="button" class="sp-btn" onclick="prevStretch()" title="Previous Pose">⏮ Prev</button>
+          <button type="button" class="sp-btn primary" id="spPlayBtn" onclick="toggleStretchTimer()">▶ Start Hold</button>
+          <button type="button" class="sp-btn" onclick="nextStretch(false)" title="Skip Pose">⏭ Skip</button>
+          <button type="button" class="sp-btn" onclick="completeAndNextStretch()" title="Mark Done & Next">✓ Done</button>
+        </div>
+
+        <div class="sp-presets">
+          <span style="font-size:10px;font-family:var(--mono);color:var(--text-secondary);margin-right:2px">Hold:</span>
+          <button type="button" class="sp-preset-btn" data-sec="30" onclick="setStretchHoldSec(30)">30s</button>
+          <button type="button" class="sp-preset-btn" data-sec="45" onclick="setStretchHoldSec(45)">45s</button>
+          <button type="button" class="sp-preset-btn" data-sec="60" onclick="setStretchHoldSec(60)">60s</button>
+          <button type="button" class="sp-preset-btn" data-sec="90" onclick="setStretchHoldSec(90)">90s</button>
+        </div>
+      </div>
+
+      <!-- Stretch List Sequence -->
+      <div class="stretch-list" id="stretchList"></div>
+
+      <div class="stretch-actions-bar">
+        <button type="button" class="stretch-complete-btn" id="stretchCompleteBtn" onclick="toggleStretchRoutineDone()">Mark Bedtime Routine Complete ✓</button>
+      </div>
+
+      <!-- 14-Day Consistency Strip -->
+      <div class="stretch-history-strip" id="stretchHistoryStrip"></div>
     </div>
 
     <div class="divider"><span>Consistency</span></div>
@@ -2295,11 +2870,12 @@
       const PR_LS = 'gym_pr_v1';
       const MEAS_LS = 'gym_measurements_v1';
       const SCHED_LS = 'gym_schedule_v1';
+      const STRETCH_LS = 'ibrahim_stretch_v1';
       const DOW_NAMES_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const DOW_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const DEFAULT_SCHEDULE = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
 
-      /* Cross-device sync: all five storage keys are mirrored to Supabase
+      /* Cross-device sync: all six storage keys are mirrored to Supabase
          (user_id: NEXUS_USER_ID) via window.NexusSync. localStorage remains
          the offline fallback — sync.js writes it locally, upserts remotely,
          and queues the write if the network is down. */
@@ -2319,6 +2895,11 @@
         if (sync()) sync().save(MEAS_LS, d).catch(() => { });
         else try { localStorage.setItem(MEAS_LS, JSON.stringify(d)); } catch { }
       }
+      function loadStretch() { try { return JSON.parse(localStorage.getItem(STRETCH_LS)) || { logs: {} }; } catch { return { logs: {} }; } }
+      function saveStretch(d) {
+        if (sync()) sync().save(STRETCH_LS, d).catch(() => { });
+        else try { localStorage.setItem(STRETCH_LS, JSON.stringify(d)); } catch { }
+      }
       function getSchedule() {
         try { const s = JSON.parse(localStorage.getItem(SCHED_LS)); if (Array.isArray(s) && s.length === 4) return s; }
         catch { } return DEFAULT_SCHEDULE;
@@ -2331,6 +2912,106 @@
       let S = load();
       function gs(k, d) { return S[k] != null ? S[k] : d; }
       function ss(k, v) { S[k] = v; save(S); }
+
+      /* ─────────────────────────── BEDTIME STRETCHES DATA ─────────────────── */
+      const BEDTIME_STRETCHES = [
+        {
+          id: 'childs_pose',
+          name: "Child's Pose",
+          target: "Lats, Lower Back & Spine",
+          holdSec: 60,
+          cue: "Knees wide, arms extended forward, sink hips onto heels. Deep diaphragmatic breathing.",
+          category: "Decompression"
+        },
+        {
+          id: 'cat_cow',
+          name: "Cat-Cow Flow",
+          target: "Thoracic Spine & Core Mobility",
+          holdSec: 45,
+          cue: "Inhale arch belly down, gaze up. Exhale round spine toward ceiling, tuck chin.",
+          category: "Mobility"
+        },
+        {
+          id: 'thread_needle_l',
+          name: "Thread the Needle (Left)",
+          target: "Thoracic Spine & Rear Deltoid",
+          holdSec: 45,
+          cue: "Reach left arm under right armpit, rest left shoulder and temple on floor.",
+          category: "Upper Body"
+        },
+        {
+          id: 'thread_needle_r',
+          name: "Thread the Needle (Right)",
+          target: "Thoracic Spine & Rear Deltoid",
+          holdSec: 45,
+          cue: "Reach right arm under left armpit, rest right shoulder and temple on floor.",
+          category: "Upper Body"
+        },
+        {
+          id: 'couch_stretch_l',
+          name: "Couch / Hip Flexor Stretch (Left)",
+          target: "Hip Flexor, Psoas & Quad",
+          holdSec: 45,
+          cue: "Left knee on ground, right foot forward. Squeeze left glute, stay upright.",
+          category: "Hips & Pelvis"
+        },
+        {
+          id: 'couch_stretch_r',
+          name: "Couch / Hip Flexor Stretch (Right)",
+          target: "Hip Flexor, Psoas & Quad",
+          holdSec: 45,
+          cue: "Right knee on ground, left foot forward. Squeeze right glute, stay upright.",
+          category: "Hips & Pelvis"
+        },
+        {
+          id: 'pigeon_l',
+          name: "Pigeon / Figure-4 Pose (Left)",
+          target: "Glutes & Piriformis",
+          holdSec: 45,
+          cue: "Left shin angled in front, right leg extended straight back. Fold over front leg.",
+          category: "Hips & Glutes"
+        },
+        {
+          id: 'pigeon_r',
+          name: "Pigeon / Figure-4 Pose (Right)",
+          target: "Glutes & Piriformis",
+          holdSec: 45,
+          cue: "Right shin angled in front, left leg extended straight back. Fold over front leg.",
+          category: "Hips & Glutes"
+        },
+        {
+          id: 'supine_twist_l',
+          name: "Supine Spinal Twist (Left)",
+          target: "Lumbar Decompression & Chest",
+          holdSec: 45,
+          cue: "Lie on back, guide right knee across body to the left, gaze right, arms in T-shape.",
+          category: "Spine"
+        },
+        {
+          id: 'supine_twist_r',
+          name: "Supine Spinal Twist (Right)",
+          target: "Lumbar Decompression & Chest",
+          holdSec: 45,
+          cue: "Lie on back, guide left knee across body to the right, gaze left, arms in T-shape.",
+          category: "Spine"
+        },
+        {
+          id: 'butterfly',
+          name: "Reclining Butterfly Pose",
+          target: "Adductors, Groin & Pelvis",
+          holdSec: 60,
+          cue: "Soles of feet together, let knees fall open outward. One hand on belly, one on chest.",
+          category: "Pelvis & Hips"
+        },
+        {
+          id: 'legs_up_wall',
+          name: "Legs-Up-The-Wall / Supine Hamstring",
+          target: "Hamstrings, Venous Drainage & Vagus Nerve",
+          holdSec: 60,
+          cue: "Elevate legs vertically against wall or on couch. Slow 4s inhale, 6s exhale.",
+          category: "Parasympathetic"
+        }
+      ];
 
       /* ─────────────────────────── WORKOUT METADATA ────────────────────────── */
       /* ✏️ UPDATED: removed "Skills" from labels, renamed day C to "Legs + Core" */
@@ -2374,7 +3055,7 @@
               name: 'Push Strength', type: 'strength', duration: '35 min',
               exercises: [
                 { name: 'Pseudo-Planche Push-Ups', sets: '4', reps: '8–10', rest: '90s', note: 'Hands beside hips, lean bodyweight forward' },
-                { name: 'Chest Dips (deep ROM)', sets: '4', reps: '8–12', rest: '90s', note: 'Slight forward lean, full depth for chest emphasis' },
+                { name: 'Feet-Elevated Push-Ups', sets: '4', reps: '8–12', rest: '90s', note: 'Feet on a bench or chair — rigid body line, lower chest to the floor' },
                 { name: 'Pike Push-Ups', sets: '3', reps: '10–12', rest: '60s' },
                 { name: 'Lateral Raise', sets: '3', reps: '15–20', rest: '45s' },
                 { name: 'Diamond Push-Ups', sets: '3', reps: '12–15', rest: '60s' },
@@ -2430,7 +3111,7 @@
               name: 'Core Block', type: 'conditioning', duration: '10 min',
               exercises: [
                 { name: 'Hanging Leg Raises (straight legs)', sets: '3', reps: '10–12', rest: '60s' },
-                { name: 'Tuck L-Sit Hold', sets: '2', reps: '10–15s', rest: '45s', note: 'Keep knees bent toward your chest and shoulders pushed down — use support if needed', metric: 'hold' },
+                { name: 'L-Sit Hold', sets: '2', reps: '15–20s', rest: '45s', note: 'Straight body — knees locked, shoulders pushed down; use supports if needed', metric: 'hold' },
               ]
             },
           ]
@@ -2454,18 +3135,18 @@
               name: 'Leg Strength', type: 'strength', duration: '40 min',
               exercises: [
                 { name: 'Bulgarian Split Squat', sets: '4', reps: '8–10 each leg', rest: '90s', note: 'Rear foot elevated — drive through front heel, work progressively toward pistol squat', tempo: '3-0-1-0' },
-                { name: 'Shrimp Squats', sets: '3', reps: '5–8', rest: '90s', note: 'Anchor feet, lower as slowly as possible — highest ROI hamstring exercise', tempo: 'max eccentric' },
+                { name: 'Shrimp Squats', sets: '3', reps: '6–8 each leg', rest: '90s', note: 'Anchor feet, lower as slowly as possible — highest ROI hamstring exercise', tempo: 'max eccentric' },
                 { name: 'Jump Squats', sets: '3', reps: '8–10', rest: '60s', note: 'Explosive output — land soft with full depth, track jump height', tempo: 'explosive' },
-                { name: 'Pistol Squat Progressions', sets: '3', reps: '15', rest: '60s', note: 'Add weight when bodyweight feels easy — full glute contraction at top', tempo: '1-1-1-1' },
+                { name: 'Pistol Squat Progressions', sets: '3', reps: '5–8 each leg', rest: '90s', note: 'Add weight when bodyweight feels easy — full glute contraction at top' },
                 { name: 'Single-Leg Calf Raise', sets: '3', reps: '15–20', rest: '30s', note: 'On a step for full range — deep stretch at bottom, full plantarflexion at top', tempo: '2-1-1-1' },
               ]
             },
             {
               name: 'Core Block', type: 'conditioning', duration: '10 min',
               exercises: [
-                { name: 'Reverse Crunches', sets: '3', reps: '12–15', rest: '60s', note: 'Curl the pelvis toward the ribs with control — avoid swinging or using momentum' },
-                { name: 'Tuck L-Sit Hold', sets: '2', reps: '10–15s', rest: '45s', note: 'Keep knees bent toward your chest and shoulders pushed down — use support if needed', metric: 'hold' },
-                { name: 'Dead Bug', sets: '2', reps: '10 each side', rest: '45s', note: 'Keep your lower back pressed into the floor — move slowly and stay controlled' },
+                { name: 'Reverse Crunches', sets: '3', reps: '5–8', rest: '90s', note: 'Curl the pelvis toward the ribs with control — avoid swinging or using momentum' },
+                { name: 'L-Sit Hold', sets: '2', reps: '15s', rest: '45s', note: 'Straight body — knees locked, shoulders pushed down; use supports if needed', metric: 'hold' },
+                { name: 'Hanging Windshield Wipers', sets: '2', reps: '8 each side', rest: '45s', note: 'Hang from the bar and rotate legs side to side with control — keep shoulders engaged' },
               ]
             },
           ]
@@ -2486,22 +3167,22 @@
             {
               name: 'Skills', type: 'skill', duration: '12 min',
               exercises: [
-                { name: 'Handstand Kick-Up Practice / Freestanding Attempts', sets: '1', reps: '5–6 attempts', rest: 'As needed', note: 'Focus on balance, not reps. Stop a set if form degrades' },
-                { name: 'Muscle-Up Negative OR Muscle-Up Attempt (false grip)', sets: '3', reps: '2–3', rest: '2 min', note: 'If no muscle-up yet, do slow negatives from top position' },
+                { name: 'Wall Handstand Hold (facing wall)', sets: '4', reps: '15–20s', rest: '60s', note: 'Back to the wall, hands shoulder-width — stack wrists, shoulders, hips and push the floor away', metric: 'hold' },
+                { name: 'Negative Pull-Ups', sets: '3', reps: '5', rest: '90s', note: 'Jump to the top, lower over 3–5s — builds strength for strict pull-ups' },
               ]
             },
             {
               name: 'Chest + Triceps', type: 'strength', duration: '15 min',
               exercises: [
                 { name: 'Archer Push-Ups', sets: '3', reps: '8–10 each side', rest: '75s' },
-                { name: 'Tricep Dips / Ring Dips', sets: '3', reps: '10–12', rest: '75s' },
+                { name: 'Bench Dips', sets: '3', reps: '10–12', rest: '75s', note: 'Hands on a bench or chair behind you — elbows track back, full depth' },
                 { name: 'Bodyweight Skull Crushers', sets: '2', reps: '10–12', rest: '60s', note: 'Hands on floor, lower forehead to ground with elbows tracking forward' },
               ]
             },
             {
               name: 'Biceps + Forearms', type: 'strength', duration: '12 min',
               exercises: [
-                { name: 'Chin-Ups', sets: '3', reps: '8–10', rest: '75s', note: 'Controlled, full squeeze at top, slow negative' },
+                { name: 'Band-Assisted or Negative Chin-Ups', sets: '3', reps: '5–6', rest: '75s', note: 'Band-assisted if available — otherwise jump to the top and lower over 3–5s' },
                 { name: 'Hammer Curls', sets: '3', reps: '12–15', rest: '45s' },
                 { name: 'Zottman Curls', sets: '2', reps: '12', rest: '45s', note: 'Curl up supinated, rotate to pronated at top, lower overhand' },
               ]
@@ -2517,8 +3198,8 @@
             {
               name: 'Core Finisher', type: 'conditioning', duration: '8 min',
               exercises: [
-                { name: 'Tuck L-Sit Hold', sets: '2', reps: '10–15s', rest: '45s', note: 'Keep knees bent toward your chest and shoulders pushed down — stop before form breaks', metric: 'hold' },
-                { name: 'Reverse Crunches', sets: '2', reps: '12–15', rest: '45s', note: 'Controlled reps with a full squeeze at the top' },
+                { name: 'L-Sit Hold', sets: '2', reps: 'max', rest: '45s', note: 'Straight body — hold as long as quality allows; stop before form breaks', metric: 'hold' },
+                { name: 'Reverse Crunches', sets: '3', reps: '10–12', rest: '45–60s', note: 'Controlled reps with a full squeeze at the top' },
               ]
             },
           ]
@@ -3278,6 +3959,375 @@
         }).join('');
       }
 
+      /* ─────────────────────────── BEDTIME STRETCH ────────────────────────── */
+      let currentStretchIdx = 0;
+      let stretchInterval = null;
+      let stretchRemaining = 60;
+      let stretchTotal = 60;
+      let stretchEndTime = null;
+      const SP_CIRC = 263.89; // 2 * PI * 42
+
+      function getStretchDataForDate(dateKey) {
+        const store = loadStretch();
+        const logs = store.logs || {};
+        return logs[dateKey] || { done: false, checked: [], completedAt: null };
+      }
+
+      function saveStretchDataForDate(dateKey, data) {
+        const store = loadStretch();
+        if (!store.logs) store.logs = {};
+        store.logs[dateKey] = data;
+        saveStretch(store);
+      }
+
+      function calculateStretchStreak() {
+        const store = loadStretch();
+        const logs = store.logs || {};
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let streak = 0;
+        for (let i = 0; i < 365; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          const entry = logs[key];
+          if (entry && (entry.done || (Array.isArray(entry.checked) && entry.checked.length >= 6))) {
+            streak++;
+          } else if (i === 0) {
+            // today not finished yet, continue looking backwards
+            continue;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      window.selectStretch = function (idx) {
+        if (idx < 0 || idx >= BEDTIME_STRETCHES.length) return;
+        currentStretchIdx = idx;
+        const stretch = BEDTIME_STRETCHES[idx];
+        if (stretchInterval) {
+          clearInterval(stretchInterval);
+          stretchInterval = null;
+          stretchEndTime = null;
+        }
+        stretchTotal = stretch.holdSec;
+        stretchRemaining = stretch.holdSec;
+        renderStretchPlayer();
+        renderStretchList();
+      };
+
+      window.setStretchHoldSec = function (secs) {
+        if (stretchInterval) {
+          clearInterval(stretchInterval);
+          stretchInterval = null;
+          stretchEndTime = null;
+        }
+        stretchTotal = secs;
+        stretchRemaining = secs;
+        renderStretchPlayer();
+        document.querySelectorAll('.sp-preset-btn').forEach(b => {
+          b.classList.toggle('active', +b.dataset.sec === secs);
+        });
+      };
+
+      window.prevStretch = function () {
+        const newIdx = currentStretchIdx > 0 ? currentStretchIdx - 1 : BEDTIME_STRETCHES.length - 1;
+        window.selectStretch(newIdx);
+      };
+
+      window.nextStretch = function (advanceAuto) {
+        const newIdx = currentStretchIdx < BEDTIME_STRETCHES.length - 1 ? currentStretchIdx + 1 : 0;
+        window.selectStretch(newIdx);
+        if (advanceAuto) {
+          window.startStretchTimer();
+        }
+      };
+
+      window.toggleStretchTimer = function () {
+        if (stretchInterval) {
+          window.pauseStretchTimer();
+        } else {
+          window.startStretchTimer();
+        }
+      };
+
+      window.startStretchTimer = function () {
+        if (stretchInterval) clearInterval(stretchInterval);
+        const card = document.getElementById('spCard');
+        if (card) card.classList.add('pulse-active');
+        stretchEndTime = Date.now() + stretchRemaining * 1000;
+        const playBtn = document.getElementById('spPlayBtn');
+        if (playBtn) {
+          playBtn.textContent = '⏸ Pause';
+          playBtn.classList.add('running');
+        }
+        renderStretchRing();
+
+        stretchInterval = setInterval(() => {
+          stretchRemaining = Math.ceil((stretchEndTime - Date.now()) / 1000);
+          if (stretchRemaining < 0) stretchRemaining = 0;
+          renderStretchRing();
+
+          if (stretchRemaining <= 0) {
+            clearInterval(stretchInterval);
+            stretchInterval = null;
+            stretchEndTime = null;
+            if (playBtn) {
+              playBtn.textContent = '▶ Start Hold';
+              playBtn.classList.remove('running');
+            }
+            if (card) card.classList.remove('pulse-active');
+            rtPing();
+
+            // Mark this stretch as checked
+            const tk = todayKey();
+            const stretchData = getStretchDataForDate(tk);
+            const stretch = BEDTIME_STRETCHES[currentStretchIdx];
+            if (!stretchData.checked.includes(stretch.id)) {
+              stretchData.checked.push(stretch.id);
+              if (stretchData.checked.length === BEDTIME_STRETCHES.length) {
+                stretchData.done = true;
+                stretchData.completedAt = new Date().toISOString();
+                awardStretchXP(tk);
+              }
+              saveStretchDataForDate(tk, stretchData);
+              renderStretchSection();
+            }
+
+            // Auto advance
+            if (currentStretchIdx < BEDTIME_STRETCHES.length - 1) {
+              setTimeout(() => {
+                window.nextStretch(true);
+              }, 1200);
+            } else {
+              const labelEl = document.getElementById('spTimerLabel');
+              if (labelEl) labelEl.textContent = 'DONE! 🎉';
+            }
+          }
+        }, 300);
+      };
+
+      window.pauseStretchTimer = function () {
+        if (stretchInterval) {
+          clearInterval(stretchInterval);
+          stretchInterval = null;
+          stretchEndTime = null;
+        }
+        const card = document.getElementById('spCard');
+        if (card) card.classList.remove('pulse-active');
+        const playBtn = document.getElementById('spPlayBtn');
+        if (playBtn) {
+          playBtn.textContent = '▶ Resume';
+          playBtn.classList.remove('running');
+        }
+        renderStretchRing();
+      };
+
+      function renderStretchRing() {
+        const pct = stretchTotal > 0 ? stretchRemaining / stretchTotal : 0;
+        const arc = document.getElementById('spRingArc');
+        if (arc) {
+          arc.style.strokeDashoffset = SP_CIRC * (1 - pct);
+          arc.style.stroke = pct > 0.5 ? 'var(--a2)' : pct > 0.25 ? 'var(--a3)' : '#ec4899';
+        }
+        const numEl = document.getElementById('spTimerNum');
+        if (numEl) numEl.textContent = Math.max(0, stretchRemaining);
+        const labelEl = document.getElementById('spTimerLabel');
+        if (labelEl) labelEl.textContent = stretchInterval ? 'HOLD' : 'READY';
+      }
+
+      window.completeAndNextStretch = function () {
+        const tk = todayKey();
+        const stretchData = getStretchDataForDate(tk);
+        const stretch = BEDTIME_STRETCHES[currentStretchIdx];
+        if (!stretchData.checked.includes(stretch.id)) {
+          stretchData.checked.push(stretch.id);
+          if (stretchData.checked.length === BEDTIME_STRETCHES.length) {
+            stretchData.done = true;
+            stretchData.completedAt = new Date().toISOString();
+            awardStretchXP(tk);
+          }
+          saveStretchDataForDate(tk, stretchData);
+        }
+        rtPing();
+        renderStretchSection();
+        if (currentStretchIdx < BEDTIME_STRETCHES.length - 1) {
+          window.nextStretch(false);
+        }
+      };
+
+      window.toggleStretchCheck = function (idx) {
+        const tk = todayKey();
+        const stretchData = getStretchDataForDate(tk);
+        const stretch = BEDTIME_STRETCHES[idx];
+        const exIdx = stretchData.checked.indexOf(stretch.id);
+        if (exIdx >= 0) {
+          stretchData.checked.splice(exIdx, 1);
+          stretchData.done = false;
+        } else {
+          stretchData.checked.push(stretch.id);
+          if (stretchData.checked.length === BEDTIME_STRETCHES.length) {
+            stretchData.done = true;
+            stretchData.completedAt = new Date().toISOString();
+            awardStretchXP(tk);
+          }
+        }
+        saveStretchDataForDate(tk, stretchData);
+        renderStretchSection();
+      };
+
+      window.toggleStretchRoutineDone = function () {
+        const tk = todayKey();
+        const stretchData = getStretchDataForDate(tk);
+        const newDone = !stretchData.done;
+        stretchData.done = newDone;
+        if (newDone) {
+          stretchData.checked = BEDTIME_STRETCHES.map(s => s.id);
+          stretchData.completedAt = new Date().toISOString();
+          awardStretchXP(tk);
+          rtPing();
+        } else {
+          stretchData.checked = [];
+        }
+        saveStretchDataForDate(tk, stretchData);
+        renderStretchSection();
+      };
+
+      function awardStretchXP(tk) {
+        let grindS = {};
+        try { grindS = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
+        const logs = Array.isArray(grindS.logs) ? grindS.logs : [];
+        const alreadyAwarded = logs.some(l => l && l.date === tk && (l.name === 'Bedtime Stretch' || (l.name || '').includes('Bedtime Stretch')));
+        if (!alreadyAwarded) {
+          logs.push({
+            name: 'Bedtime Stretch Routine 🌙',
+            xp: 25,
+            cat: 'wellness',
+            date: tk,
+            ts: Date.now()
+          });
+          grindS.logs = logs;
+          if (sync()) sync().save('grind_log_v1', grindS).catch(() => {});
+          else localStorage.setItem('grind_log_v1', JSON.stringify(grindS));
+          window.dispatchEvent(new Event('storage'));
+        }
+      }
+
+      function renderStretchPlayer() {
+        const stretch = BEDTIME_STRETCHES[currentStretchIdx];
+        if (!stretch) return;
+        const spIndex = document.getElementById('spIndex');
+        const spCat = document.getElementById('spCat');
+        const spName = document.getElementById('spName');
+        const spTarget = document.getElementById('spTarget');
+        const spCue = document.getElementById('spCue');
+        if (spIndex) spIndex.textContent = `Pose ${currentStretchIdx + 1} of ${BEDTIME_STRETCHES.length}`;
+        if (spCat) spCat.textContent = stretch.category;
+        if (spName) spName.textContent = stretch.name;
+        if (spTarget) spTarget.textContent = `🎯 ${stretch.target}`;
+        if (spCue) spCue.textContent = stretch.cue;
+        document.querySelectorAll('.sp-preset-btn').forEach(b => {
+          b.classList.toggle('active', +b.dataset.sec === stretchTotal);
+        });
+        renderStretchRing();
+      }
+
+      function renderStretchList() {
+        const list = document.getElementById('stretchList');
+        if (!list) return;
+        const tk = todayKey();
+        const stretchData = getStretchDataForDate(tk);
+        const checked = Array.isArray(stretchData.checked) ? stretchData.checked : [];
+
+        list.innerHTML = BEDTIME_STRETCHES.map((s, idx) => {
+          const isDone = checked.includes(s.id);
+          const isActive = idx === currentStretchIdx;
+          return `
+            <div class="stretch-item${isDone ? ' is-done' : ''}${isActive ? ' active-pose' : ''}" onclick="selectStretch(${idx})">
+              <div class="stretch-item-check" onclick="event.stopPropagation(); toggleStretchCheck(${idx})">
+                <span class="stretch-check-tick">✓</span>
+              </div>
+              <div class="stretch-item-body">
+                <div class="stretch-item-top">
+                  <span class="stretch-item-name">${s.name}</span>
+                  <span class="stretch-item-dur">${s.holdSec}s</span>
+                </div>
+                <div class="stretch-item-target">${s.target}</div>
+                <div class="stretch-item-cue">${s.cue}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderStretchHistoryStrip() {
+        const strip = document.getElementById('stretchHistoryStrip');
+        if (!strip) return;
+        const store = loadStretch();
+        const logs = store.logs || {};
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const days = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          const isToday = i === 0;
+          const entry = logs[key];
+          const isDone = entry && (entry.done || (Array.isArray(entry.checked) && entry.checked.length >= 6));
+          const dow = DOW_NAMES_SHORT[d.getDay()][0];
+          days.push(`
+            <div class="sh-day" title="${key}: ${isDone ? 'Completed' : 'Not done'}">
+              <span style="font-size:8px">${dow}</span>
+              <div class="sh-dot${isDone ? ' done' : ''}${isToday ? ' today' : ''}">${isDone ? '✓' : ''}</div>
+            </div>`);
+        }
+        strip.innerHTML = days.join('');
+      }
+
+      function renderStretchSection() {
+        const tk = todayKey();
+        const stretchData = getStretchDataForDate(tk);
+        const checked = Array.isArray(stretchData.checked) ? stretchData.checked : [];
+        const isDone = !!stretchData.done;
+
+        const doneCountEl = document.getElementById('stretchDoneCount');
+        const percentEl = document.getElementById('stretchPercent');
+        const progFill = document.getElementById('stretchProgFill');
+        const statusPill = document.getElementById('stretchStatusPill');
+        const streakPill = document.getElementById('stretchStreakPill');
+        const completeBtn = document.getElementById('stretchCompleteBtn');
+
+        const total = BEDTIME_STRETCHES.length;
+        const count = checked.length;
+        const pct = Math.round((count / total) * 100);
+
+        if (doneCountEl) doneCountEl.textContent = count;
+        if (percentEl) percentEl.textContent = pct + '%';
+        if (progFill) progFill.style.width = pct + '%';
+
+        if (statusPill) {
+          statusPill.textContent = isDone ? 'Done ✓' : count > 0 ? `${count}/${total} done` : 'Pending';
+          statusPill.className = 'stretch-pill' + (isDone ? ' done' : '');
+        }
+
+        const streak = calculateStretchStreak();
+        if (streakPill) {
+          streakPill.textContent = `🔥 ${streak}d streak`;
+          streakPill.style.display = streak > 0 ? 'inline-block' : 'none';
+        }
+
+        if (completeBtn) {
+          completeBtn.textContent = isDone ? '✓ Routine Completed Tonight' : 'Mark Bedtime Routine Complete ✓';
+          completeBtn.classList.toggle('is-done', isDone);
+        }
+
+        renderStretchPlayer();
+        renderStretchList();
+        renderStretchHistoryStrip();
+      }
+
       /* ─────────────────────────── SYNC ───────────────────────────────────── */       function persistGymWorkoutState() {
          if (!window.NexusWorkoutStore) return;
          const tk = todayKey();
@@ -3303,12 +4353,13 @@
         else try { localStorage.setItem('ibrahim_gym_done', JSON.stringify(parsed)); } catch { }
       }
 
-      const REMOTE_RENDER_KEYS = [LS, PR_LS, MEAS_LS, SCHED_LS, 'ibrahim_gym_done'];
+      const REMOTE_RENDER_KEYS = [LS, PR_LS, MEAS_LS, SCHED_LS, STRETCH_LS, 'ibrahim_gym_done'];
       window.addEventListener('storage', function (e) {
         if (!e.key || REMOTE_RENDER_KEYS.indexOf(e.key) === -1) return;
         if (e.key === LS) { S = load(); renderWorkout(); renderHistory(); renderHeatmap(); renderConsistencyChart(); }
         if (e.key === MEAS_LS) renderMeasurements();
         if (e.key === SCHED_LS) { updateDayTabLabels(); renderSchedPicker(); }
+        if (e.key === STRETCH_LS) renderStretchSection();
         if (e.key === 'ibrahim_gym_done') renderHeatmap();
       });
 
@@ -3344,13 +4395,14 @@
           console.warn('[NEXUS gym] cloud hydration failed', error);
         }
 
-        /* Cross-device hydration: pull all five tracker keys from Supabase
+        /* Cross-device hydration: pull all tracker keys from Supabase
            (user_id-filtered). Remote wins when present; localStorage is only
            the fallback when Supabase fails or the key doesn't exist yet. */
-        S = load(); loadLog(); loadWeight(); renderWorkout(); renderHistory(); renderHeatmap(); renderConsistencyChart();
+        S = load(); loadLog(); loadWeight(); renderWorkout(); renderHistory(); renderHeatmap(); renderConsistencyChart(); renderStretchSection();
         await nx.hydrate(PR_LS).catch(function (error) { console.warn('[NEXUS gym] PR hydration failed', error); });
         await nx.hydrate(MEAS_LS).then(function () { renderMeasurements(); }).catch(function (error) { console.warn('[NEXUS gym] measurement hydration failed', error); });
         await nx.hydrate(SCHED_LS).then(function () { updateDayTabLabels(); renderSchedPicker(); }).catch(function (error) { console.warn('[NEXUS gym] schedule hydration failed', error); });
+        await nx.hydrate(STRETCH_LS).then(function () { renderStretchSection(); }).catch(function (error) { console.warn('[NEXUS gym] stretch hydration failed', error); });
         await nx.hydrate('ibrahim_gym_done').then(function () { renderHeatmap(); }).catch(function (error) { console.warn('[NEXUS gym] done-map hydration failed', error); });
       }
 
@@ -3359,7 +4411,8 @@
         const todayDow = detectToday();
         setDay(todayDow != null ? todayDow : 0);
         loadLog(); loadWeight();
-        renderHistory(); renderHeatmap(); renderConsistencyChart(); renderMeasurements();
+        renderWorkout(); renderHistory(); renderHeatmap(); renderConsistencyChart(); renderMeasurements();
+        renderStretchSection();
         hydrateGymFromCloud();
       }
       init();

@@ -24,7 +24,7 @@ node scripts/build.js
 cd tests && npm test
 ```
 
-**Bump the service worker cache** — change `CACHE_VERSION` in `sw.js` (currently `nexus-v18`) to force clients to refetch.
+**Bump the service worker cache** — change `CACHE_VERSION` in `sw.js` (currently `nexus-v19`) to force clients to refetch.
 
 **Deploy** — push to Git remote, import on Vercel. The `vercel.json` at root runs `node scripts/build.js` and serves `dist/`.
 
@@ -36,7 +36,7 @@ nexus-os/
 │   ├── pages/
 │   │   ├── index.html           # Dashboard / home / energy ring
 │   │   ├── health.html          # Wellness & habit tracker (Sleep, Habits, Recovery, Dreams, Journal)
-│   │   ├── gym.html             # Calisthenics strength tracker + rest timer
+│   │   ├── gym.html             # Calisthenics strength tracker + rest timer + bedtime stretch
 │   │   ├── grind-log.html       # XP / productivity log
 │   │   └── progression-tab.html # Calisthenics skill progressions
 │   ├── scripts/
@@ -53,7 +53,7 @@ nexus-os/
 ├── scripts/
 │   └── build.js                 # Injects __SUPABASE_URL__ + __SUPABASE_KEY__ into sync.js, copies assets to dist/, builds root index.html
 ├── dist/                        # Build output (gitignored or Vercel-served)
-├── sw.js                        # Service worker — current version: nexus-v18
+├── sw.js                        # Service worker — current version: nexus-v19
 ├── vercel.json                  # Routing config & clean rewrites
 ├── CLAUDE.md                    # This file
 └── README.md                    # Public documentation
@@ -76,7 +76,7 @@ npm run build   # → node scripts/build.js
 
 ## Service Worker
 
-**Current version: `nexus-v18`**
+**Current version: `nexus-v19`**
 
 When modifying `sw.js`, always increment the version (`nexus-v19`, etc.).
 Static asset manifest in `sw.js` caches:
@@ -116,6 +116,7 @@ All colors must use CSS custom properties defined in `themes.css`.
 | `gym_pr_v1` | gym.html | Exercise PR history |
 | `gym_measurements_v1` | gym.html | Measurement history |
 | `gym_schedule_v1` | gym.html | Training day array (4 days of week) |
+| `ibrahim_stretch_v1` | gym.html | Bedtime stretch logs (`{ logs: { 'YYYY-MM-DD': { done: boolean, checked: string[], completedAt } } }`) |
 | `wellness:habits` | health.html | Array of habit definitions (`[{ id, icon, name }, ...]`) |
 | `wellness:done:YYYY-MM-DD` | health.html | Array of completed habit IDs for the date |
 | `wellness:sleep` | health.html | Sleep logs |
@@ -157,6 +158,7 @@ Triggered by `Meta+K` / `Ctrl+K` or topbar `COMMAND` button. Glassmorphism overl
 
 - **Habits → Grind:** When all daily habits in `health.html` are completed, automatically awards `+25 XP` (`focus` category) to `grind_log_v1` and chimes.
 - **Workout → Grind:** When a workout in `gym.html` is marked Done, automatically awards `+50 XP` (`fitness` category) to `grind_log_v1` and chimes.
+- **Bedtime Stretch → Grind:** When the full 12-pose bedtime stretch routine in `gym.html` is completed, automatically awards `+25 XP` (`wellness` category) to `grind_log_v1` (once per day).
 
 ---
 

@@ -41,6 +41,7 @@ Primary gradient: `linear-gradient(135deg, #7C3AED 0%, #A855F7 45%, #D946EF 100%
 Home screen and command center.
 
 - **Energy ring** — circular day-progress indicator. Fill color interpolates across the amethyst→magenta spectrum as the day progresses. Wake/sleep times are user-configurable via the ⚙ gear button (saved to `day_window_v1`).
+- **Quick actions** — "Lock in." log cards (Workout / Sleep / Mood) in a responsive 3-column grid, with per-day activity streaks that now include Bedtime Stretch.
 - **App dock** — five tiles linking to every app with live stats pulled from `localStorage`.
 - **Long-term goals** — add goals with a title, current value, target, unit, and direction (up = savings/reps, down = weight loss). Progress bar auto-calculates. Update current value inline at any time.
 
@@ -66,6 +67,7 @@ Four-day calisthenics-focused strength tracker.
   - ⚫ Day C: Handstand + Core
   - 🟡 Day D: Legs + Conditioning
 - **Rest Timer**: Circular countdown with presets (45/60/90s), warning state, and synthesized Web Audio chime (`880Hz → 1320Hz`) + haptic pulse on finish.
+- **Bedtime Stretch 🌙**: Guided 12-pose parasympathetic recovery routine (~10 min) with an SVG ring-timer player, per-pose cues, daily progress bar, streak pill, and history strip. Completing the full routine awards **+25 XP** to Grind Log (once per day) and syncs across devices.
 - **Grind XP Synergy**: Marking a workout as Done automatically rewards **+50 XP** to Grind Log.
 - **Analytics**: 8-week consistency chart, 16-week training heatmap, weight trendline, nutrition diary, and body measurements.
 
@@ -134,7 +136,7 @@ nexus/
 │       └── manifest.json        — PWA manifest
 ├── scripts/
 │   └── build.js                 — Credential injector & dist generator
-├── sw.js                        — Service worker (Cache version: nexus-v18)
+├── sw.js                        — Service worker (Cache version: nexus-v19)
 ├── vercel.json                  — Clean route rewrites
 ├── CLAUDE.md                    — Agent development guide
 └── README.md                    — Public documentation
@@ -159,6 +161,7 @@ nexus/
 | Gym | `gym_pr_v1` | PR history per exercise |
 | Gym | `gym_measurements_v1` | Body measurements |
 | Gym | `gym_schedule_v1` | 4-day training schedule array |
+| Gym | `ibrahim_stretch_v1` | Bedtime stretch logs per date (`{ done, checked, completedAt }`) |
 | Grind | `grind_log_v1` | XP log entries (`{ logs: [{ name, xp, cat, date, ts }] }`) |
 | Skills | `cali_skills_v1` | Per-skill level and session history |
 | Global | `nexus_theme` | Active theme identifier |
@@ -174,4 +177,4 @@ npm run dev     # build + serve dist/
 ```
 
 ### 2. Service Worker Cache
-Service worker cache version is currently **`nexus-v18`**.
+Service worker cache version is currently **`nexus-v19`**.

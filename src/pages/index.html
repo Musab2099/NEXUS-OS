@@ -657,10 +657,102 @@ body{
   animation:slideUp .52s cubic-bezier(.4,0,.2,1) forwards;
 }
 .quick-actions {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  gap: 14px;
   margin: 0 0 24px;
-  flex-wrap: wrap;
+}
+.quick-actions-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.quick-actions-eyebrow {
+  color: var(--a2);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.quick-actions-title {
+  margin-top: 3px;
+  color: var(--t1);
+  font-size: 25px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+.quick-actions-note {
+  max-width: 240px;
+  color: var(--t2);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: right;
+}
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.quick-actions-grid .qa-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 82px;
+  padding: 13px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--a1) 10%, var(--card)), var(--card));
+  color: var(--t1);
+  text-align: left;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.quick-actions-grid .qa-btn:hover {
+  border-color: color-mix(in srgb, var(--a2) 55%, var(--border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--a1) 18%, var(--card)), var(--card));
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--a1) 12%, transparent);
+  transform: translateY(-2px);
+}
+.quick-actions-grid .qa-btn:focus-visible {
+  outline: 2px solid var(--a2);
+  outline-offset: 3px;
+}
+.qa-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--a2) 22%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--a1) 16%, var(--sbg));
+  font-size: 19px;
+}
+.qa-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.qa-copy strong {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.qa-copy small {
+  color: var(--t2);
+  font-size: 9px;
+  line-height: 1.35;
+}
+.qa-arrow {
+  margin-left: auto;
+  color: var(--a2);
+  font-size: 14px;
 }
 
 .manage-goals-btn {
@@ -826,11 +918,24 @@ body{
   .c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-streak,.c-facescan{grid-column:span 1}
 }
 @media(max-width:520px){
+  .quick-actions { gap: 11px; }
+  .quick-actions-title { font-size: 23px; }
+  .quick-actions-note { max-width: 145px; font-size: 10px; }
+  .quick-actions-grid { gap: 8px; }
+  .quick-actions-grid .qa-btn { min-height: 112px; align-items: flex-start; flex-direction: column; gap: 9px; padding: 11px; border-radius: 15px; }
+  .qa-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
+  .qa-copy { gap: 2px; }
+  .qa-copy strong { font-size: 11px; }
+  .qa-copy small { font-size: 8px; }
+  .qa-arrow { position: absolute; right: 10px; bottom: 10px; font-size: 12px; }
   .bento{grid-template-columns:1fr}
   .c-goals,.c-gym,.c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan{grid-column:span 1}
   .greeting-h1{font-size:26px}
   .big-n{font-size:34px}
-  .ring-hero-card{flex-direction:column;align-items:flex-start}
+  .ring-hero-card{flex-direction:row;align-items:center;gap:14px;padding:16px}
+  .ring-hero-svg{width:88px;height:88px}
+  .ring-pct{font-size:18px}
+  .ring-status{font-size:12px}
   .week-strip{padding:14px 12px}
   .week-days{gap:5px}
   .week-day{padding:8px 2px;border-radius:10px}
@@ -842,6 +947,13 @@ body{
   .pulse-score{font-size:32px}
 }
 @media(max-width:360px){
+  .quick-actions-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .quick-actions-note { max-width: none; text-align: left; }
+  .quick-actions-grid .qa-btn { min-height: 92px; padding: 9px; }
+  .qa-copy small { display: none; }
+  .qa-icon { width: 32px; height: 32px; }
+  .ring-hero-card { gap: 10px; padding: 13px; }
+  .ring-hero-svg { width: 76px; height: 76px; }
   .pulse-layout{align-items:flex-start;flex-direction:column}
   .pulse-ring{width:106px;height:106px}
   .pulse-copy{width:100%}
@@ -912,11 +1024,17 @@ body{
     <div class="week-days" id="weekDays" role="list" aria-label="Activity by day this week"></div>
   </section>
 
-  <div class="quick-actions reveal d0">
-    <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span>💪</span> Workout</button>
-    <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span>😴</span> Sleep</button>
-    <button class="qa-btn" id="qaMood" title="Log good mood"><span>😊</span> Mood</button>
-  </div>
+  <section class="quick-actions reveal d0" aria-label="Quick log actions">
+    <div class="quick-actions-heading">
+      <div><p class="quick-actions-eyebrow">Your next move</p><h2 class="quick-actions-title">Lock in.</h2></div>
+      <p class="quick-actions-note">Small actions. Real momentum. Log one and keep your day moving.</p>
+    </div>
+    <div class="quick-actions-grid">
+      <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true">💪</span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+      <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true">😴</span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+      <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true">😊</span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+    </div>
+  </section>
 
   <!-- ── BENTO GRID ── -->
   <main class="bento" aria-label="NEXUS dashboard">
@@ -1536,6 +1654,7 @@ body{
     const gymDone = storeGet('ibrahim_gym_done') || {};
     const grind = storeGet('grind_log_v1') || {};
     const cali = storeGet('cali_skills_v1') || {};
+    const stretch = storeGet('ibrahim_stretch_v1') || {};
     const storedHabits = storeGet('wellness:habits');
     const habits = Array.isArray(storedHabits) ? storedHabits : [];
     const dates = new Map();
@@ -1548,6 +1667,11 @@ body{
     Object.keys(gymDone).forEach(key => { if (gymDone[key]) add(key, 'gym'); });
     (Array.isArray(grind.logs) ? grind.logs : []).forEach(log => add(log && log.date, 'grind'));
     Object.keys(cali).forEach(skill => (cali[skill] && Array.isArray(cali[skill].sessions) ? cali[skill].sessions : []).forEach(session => add(session && session.date, 'skills')));
+    const stretchLogs = stretch.logs || {};
+    Object.keys(stretchLogs).forEach(day => {
+      const entry = stretchLogs[day];
+      if (entry && (entry.done || (Array.isArray(entry.checked) && entry.checked.length >= 6))) add(day, 'stretch');
+    });
     localWorkoutLogs.forEach(row => {
       const data = row && row.data || {};
       if (data.finished || data.done || (data.session && Array.isArray(data.session.log) && data.session.log.length) || Array.isArray(data.log) && data.log.length) add(row.date, 'workout');
@@ -1557,7 +1681,7 @@ body{
       const done = storeGet('wellness:done:' + day);
       if (Array.isArray(done) && habits.some(habit => done.includes(habit.id))) add(day, 'habits');
     }
-    return { dates, habits, gym, grind, cali };
+    return { dates, habits, gym, grind, cali, stretch };
   }
 
   function shiftDateKey(key, amount) {
@@ -1615,7 +1739,8 @@ body{
     const items = [
       { icon: '⚡', name: 'Grind log', streak: activityStreak(day => logs.some(log => log.date === day)) },
       { icon: '💪', name: 'Gym & workouts', streak: activityStreak(day => activityHas('gym')(day) || activityHas('workout')(day)) },
-      { icon: '🤸', name: 'Skill practice', streak: activityStreak(activityHas('skills')) }
+      { icon: '🤸', name: 'Skill practice', streak: activityStreak(activityHas('skills')) },
+      { icon: '🌙', name: 'Bedtime stretch', streak: activityStreak(activityHas('stretch')) }
     ];
     data.habits.forEach(habit => {
       if (!habit || !habit.id) return;
@@ -2155,7 +2280,7 @@ body{
   (async function hydrateDashboardFromCloud() {
     const nx = window.NexusSync;
     if (!nx) return;
-    const KEYS = ['long_goals_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'cali_skills_v1', 'wellness:habits'];
+    const KEYS = ['long_goals_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1'];
     await Promise.all(KEYS.map(async key => {
       try { await nx.load(key); }
       catch (error) { console.warn('[NEXUS dashboard] load failed for ' + key, error); }
