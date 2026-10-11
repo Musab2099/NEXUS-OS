@@ -1,9 +1,11 @@
 // NEXUS single-user local-first sync. Credentials are injected only at build.
+// Remote access is passphrase-gated: every read/write goes through the
+// get_state/set_state SECURITY DEFINER RPCs (see supabase/migrations). The
+// passphrase is stored locally in localStorage and prompted once per device.
 (function initNexusSync() {
   'use strict';
-  const USER_ID = 'nexus-ibrahim';
-  const TABLE = 'nexus_state';
   const QUEUE_KEY = 'nexus_sync_queue_v1';
+  const PASS_KEY = 'nexus_passphrase_v1';
   const URL = '__SUPABASE_URL__';
   const KEY = '__SUPABASE_KEY__';
   const TIMEOUT = 10000;
@@ -14,9 +16,27 @@
   function read(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (error) { console.warn('[NEXUS sync] local save failed', error); return false; } }
   function online() { return navigator.onLine !== false; }
+  function getPass() { const value = read(PASS_KEY, null); return typeof value === 'string' && value.length ? value : null; }
+  function isAuthError(error) { return !!error && (error.code === 'P1001' || error.code === 'P0003' || error.code === 'P0004' || /passphrase/i.test(error.message || '')); }
+  function clearPass() { try { localStorage.removeItem(PASS_KEY); } catch (_) {} client = null; clientPromise = null; }
+  function setPassphrase(value) {
+    if (typeof value !== 'string' || value.length < 8) return false;
+    write(PASS_KEY, value); client = null; clientPromise = null; notify(); return true;
+  }
+  function ensurePass() {
+    const stored = getPass();
+    if (stored) return stored;
+    if (typeof window.prompt !== 'function') return null;
+    let answer = null;
+    try { answer = window.prompt('Enter your NEXUS sync passphrase (stored on this device):'); } catch (_) { return null; }
+    if (typeof answer !== 'string' || answer.length < 8) return null;
+    write(PASS_KEY, answer);
+    return answer;
+  }
   function queue() { const q = read(QUEUE_KEY, []); return Array.isArray(q) ? q.filter(e => e && typeof e.key === 'string') : []; }
   function status() {
     if (inflight) return 'pending';
+    if (!getPass()) return 'locked'; // a rejected passphrase outranks the connectivity signal
     if (!online() || lastOk === false) return 'offline';
     return queue().length || lastOk == null ? 'pending' : 'synced';
   }
@@ -42,10 +62,38 @@
     if (client) return Promise.resolve(client);
     if (clientPromise) return clientPromise;
     if (URL.includes('__SUPABASE') || KEY.includes('__SUPABASE') || !URL || !KEY) return Promise.reject(new Error('Supabase credentials missing'));
+    const pass = getPass();
+    if (!pass) return Promise.reject(new Error('Passphrase missing'));
     clientPromise = bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'))
-      .then(mod => { client = mod.createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: timedFetch } }); return client; })
+      .then(mod => {
+        client = mod.createClient(URL, KEY, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { fetch: timedFetch, headers: { 'x-nexus-passphrase': pass } }
+        });
+        return client;
+      })
       .catch(error => { clientPromise = null; throw error; });
     return clientPromise;
+  }
+  // Calls a passphrase-gated SECURITY DEFINER RPC. A rejected passphrase is
+  // cleared so the next flush prompts again instead of retrying forever.
+  async function rpc(fn, args) {
+    const pass = ensurePass();
+    if (!pass) throw new Error('Passphrase missing');
+    let result;
+    try {
+      const sb = await getClient();
+      result = await bounded(sb.rpc(fn, args));
+    } catch (error) {
+      if (isAuthError(error)) clearPass();
+      throw error;
+    }
+    if (result.error) {
+      if (isAuthError(result.error)) clearPass();
+      throw Object.assign(new Error(result.error.message || 'RPC failed'), result.error);
+    }
+    lastOk = true;
+    return result.data;
   }
   function enqueue(key, data) {
     const entry = { key, data, queuedAt: Date.now(), id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) };
@@ -61,21 +109,17 @@
     flushPromise = serialize(async () => {
       if (!online()) { notify(); return false; }
       const snapshot = queue();
-      if (!snapshot.length) {
-        inflight++; notify();
-        try { await bounded(getClient()); lastOk = true; return true; }
-        catch (_) { lastOk = false; return false; }
-        finally { inflight--; notify(); }
-      }
       inflight++; notify();
       try {
-        const sb = await getClient();
-        const latest = new Map(snapshot.map(e => [e.key, e]));
-        const rows = Array.from(latest.values(), e => ({ user_id: USER_ID, key: e.key, data: e.data, updated_at: new Date(e.queuedAt).toISOString() }));
-        const result = await bounded(sb.from(TABLE).upsert(rows, { onConflict: 'user_id,key' }));
-        if (result.error) throw result.error;
-        removeSent(snapshot); lastOk = true; return true;
-      } catch (error) { lastOk = false; console.warn('[NEXUS sync] writes retained for retry', error); return false; }
+        if (!snapshot.length) { await rpc('nexus_state_updated_at', { p_key: '__probe__' }); return true; }
+        for (const entry of snapshot) await rpc('set_state', { p_key: entry.key, p_data: entry.data });
+        removeSent(snapshot); return true;
+      } catch (error) {
+        lastOk = false;
+        if (!getPass() && online()) { notify(); return false; } // wrong passphrase: stays locked, data retained
+        console.warn('[NEXUS sync] writes retained for retry', error);
+        return false;
+      }
       finally { inflight--; notify(); }
     }).finally(() => { flushPromise = null; if (lastOk === true && queue().length && online()) setTimeout(flushQueue, 0); });
     return flushPromise;
@@ -89,17 +133,19 @@
   async function load(key) {
     await backfillPromise;
     const revision = revisions.get(key) || 0;
-    if (!online() || queue().some(e => e.key === key)) return { data: read(key, null), source: 'local', error: null };
+    if (!online() || !getPass() || queue().some(e => e.key === key)) return { data: read(key, null), source: 'local', error: null };
     inflight++; notify();
     try {
-      const sb = await getClient();
-      const result = await bounded(sb.from(TABLE).select('data').eq('user_id', USER_ID).eq('key', key).maybeSingle());
-      if (result.error) throw result.error;
-      lastOk = true;
+      const rows = await rpc('get_state', { p_key: key });
+      const row = Array.isArray(rows) ? rows[0] : rows;
       if (revision !== (revisions.get(key) || 0) || queue().some(e => e.key === key)) return { data: read(key, null), source: 'local', error: null };
-      if (result.data && result.data.data != null) { write(key, result.data.data); return { data: result.data.data, source: 'remote', error: null }; }
+      if (row && row.data != null) { write(key, row.data); return { data: row.data, source: 'remote', error: null }; }
       return { data: read(key, null), source: 'local', error: null };
-    } catch (error) { lastOk = false; return { data: read(key, null), source: 'local', error }; }
+    } catch (error) {
+      if (!isAuthError(error)) lastOk = false;
+      if (getPass()) console.warn('[NEXUS sync] load failed; using local copy', error);
+      return { data: read(key, null), source: 'local', error };
+    }
     finally { inflight--; notify(); }
   }
   async function hydrate(key, merge) {
@@ -113,8 +159,8 @@
     if (merged != null && JSON.stringify(merged) !== JSON.stringify(result.data)) await save(key, merged);
     return merged;
   }
-  // Insert-only migration: an existing remote row always wins, even if a
-  // second device inserts it between discovery and this request.
+  // Insert-only backfill: an existing remote row always wins, even if a second
+  // device inserts it between discovery and this request.
   const BACKFILL_KEY = 'nexus_backfill_v1';
   const fixedKeys = new Set(['ibrahim_gym_v1','ibrahim_gym_done','gym_pr_v1','gym_measurements_v1','gym_schedule_v1','grind_log_v1','cali_skills_v1','long_goals_v1','day_window_v1','wellness:habits','wellness:sleep','wellness:recovery','wellness:dreams','wellness:journal']);
   function isDataKey(key) { return fixedKeys.has(key) || /^wellness:done:\d{4}-\d{2}-\d{2}$/.test(key) || /^nexus_workout_\d{4}-\d{2}-\d{2}$/.test(key); }
@@ -122,28 +168,30 @@
   try {
     for (let i=0;i<localStorage.length;i++) {
       const key=localStorage.key(i); if (!isDataKey(key)) continue;
-      const data=read(key,null); if(data!=null) legacyRows.push({user_id:USER_ID,key,data});
+      const data=read(key,null); if(data!=null) legacyRows.push({key,data});
     }
   } catch (_) {}
   async function backfill() {
-    if(read(BACKFILL_KEY,false) || !online()) return false;
+    if(read(BACKFILL_KEY,false) || !online() || !getPass()) return false;
     inflight++;notify();
     try {
-      const sb=await getClient();
-      for(let i=0;i<legacyRows.length;i+=50) {
-        const result=await bounded(sb.from(TABLE).upsert(legacyRows.slice(i,i+50),{onConflict:'user_id,key',ignoreDuplicates:true}));
-        if(result.error)throw result.error;
+      for(const row of legacyRows) {
+        const rows = await rpc('get_state', { p_key: row.key });
+        const existing = Array.isArray(rows) ? rows[0] : rows;
+        if (existing && existing.data != null) continue;
+        await rpc('set_state', { p_key: row.key, p_data: row.data, p_insert_only: true });
       }
-      write(BACKFILL_KEY,{completedAt:new Date().toISOString()});lastOk=true;return true;
-    } catch(error) {lastOk=false;console.warn('[NEXUS sync] backfill will retry',error);return false;}
+      write(BACKFILL_KEY,{completedAt:new Date().toISOString()});return true;
+    } catch(error) { if(!getPass()) return false; lastOk=false; console.warn('[NEXUS sync] backfill will retry',error); return false; }
     finally {inflight--;notify();}
   }
   const backfillPromise=serialize(backfill);
   window.addEventListener('online',()=>serialize(backfill));
 
   window.NexusSync = {
-    USER_ID, save, load, hydrate, flush: flushQueue, getStatus: status, isOnline: online,
-    _getClient: getClient,
+    save, load, hydrate, flush: flushQueue, getStatus: status, isOnline: online,
+    getPassphrase: getPass, setPassphrase,
+    _rpc: rpc,
     _dropQueued: key => { write(QUEUE_KEY, queue().filter(e => e.key !== key)); notify(); },
     onStatusChange: fn => { listeners.push(fn); return () => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
   };

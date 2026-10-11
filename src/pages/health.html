@@ -654,6 +654,8 @@
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
 <script src="/scripts/theme.js" defer></script>
 <script src="/scripts/sync.js"></script>
+  <script src="/scripts/events.js" defer></script>
+  <script src="/scripts/nexus-stats.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="/scripts/topbar.js" defer></script>
 <script src="/scripts/github-health.js" defer></script>
@@ -1009,9 +1011,9 @@
   /* HABITS */
   const DEFAULT_HABITS=[{id:'h_water',icon:'💧',name:'Drink 2L water'},{id:'h_stretch',icon:'🤸',name:'Morning stretch'},{id:'h_sun',icon:'☀️',name:'Get sunlight 10+ min'},{id:'h_phone',icon:'📵',name:'No phone 1hr before bed'},{id:'h_read',icon:'📚',name:'Read 15+ min'},{id:'h_shower',icon:'🚿',name:'Cold shower'}];
   function getHabits(){const s=get('wellness:habits');if(!s)return DEFAULT_HABITS;return s;}
-  function setHabits(h){set('wellness:habits',h);}
+  function setHabits(h){set('wellness:habits',h);if(window.NexusEvents)window.NexusEvents.appendLocal(h.map(habit=>({id:'habit-definition:'+habit.id,module:'habits',type:'habit_defined',value:{habitId:habit.id}})));}
   function getDone(d){return get(`wellness:done:${d}`)||[];}
-  function setDone(d,a){set(`wellness:done:${d}`,a);}
+  function setDone(d,a){const prev=get(`wellness:done:${d}`)||[];set(`wellness:done:${d}`,a);if(window.NexusEvents){a.filter(id=>!prev.includes(id)).forEach(id=>window.NexusEvents.appendLocal(window.NexusEvents.eventFromHabit(id,d)));}}
   function habitStreak(id){let s=0;for(let i=1;i<=90;i++){const d=new Date();d.setDate(d.getDate()-i);const k=`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;if(getDone(k).includes(id))s++;else break;}return s;}
 
   function checkHabitsXPSynergy(habits, done) {
@@ -1028,6 +1030,7 @@
       if (S.logs.some(log => log && log.date === today() && /All daily habits/.test(log.name || ''))) return;
       S.logs.push({ name: 'All daily habits → grind XP synergy', xp: 25, cat: 'focus', date: today(), ts: Date.now() });
       set('grind_log_v1', S);
+      if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(S.logs[S.logs.length - 1]));
       window.dispatchEvent(new Event('storage'));
       if (typeof window.nexusChime === 'function') window.nexusChime();
     } catch (e) {}

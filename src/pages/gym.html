@@ -2452,6 +2452,8 @@
   </noscript>
   <script src="/scripts/theme.js" defer></script>
   <script src="/scripts/sync.js"></script>
+  <script src="/scripts/events.js" defer></script>
+  <script src="/scripts/nexus-stats.js" defer></script>
   <script src="/scripts/workout-persistence.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="/scripts/topbar.js" defer></script>
@@ -3658,19 +3660,15 @@
           const logs = Array.isArray(grindS.logs) ? grindS.logs : [];
           const dayTag = WORKOUT_LABELS[currentDay] || 'Workout';
           const alreadyAwarded = logs.some(l => l && l.date === tk && (l.name === 'Gym Workout' || (l.name || '').startsWith('Completed workout')));
+          const workoutEvent = { name: 'Completed workout (' + dayTag + ')', xp: 50, cat: 'fitness', date: tk, ts: Date.now() };
           if (!alreadyAwarded) {
-            logs.push({
-              name: 'Completed workout (' + dayTag + ')',
-              xp: 50,
-              cat: 'fitness',
-              date: tk,
-              ts: Date.now()
-            });
+            logs.push(workoutEvent);
             grindS.logs = logs;
             if (sync()) sync().save('grind_log_v1', grindS).catch(() => {});
             else localStorage.setItem('grind_log_v1', JSON.stringify(grindS));
             window.dispatchEvent(new Event('storage'));
           }
+          if (!alreadyAwarded && window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(workoutEvent));
           if (typeof window.nexusChime === 'function') window.nexusChime();
         }
 
@@ -4200,19 +4198,15 @@
         try { grindS = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
         const logs = Array.isArray(grindS.logs) ? grindS.logs : [];
         const alreadyAwarded = logs.some(l => l && l.date === tk && (l.name === 'Bedtime Stretch' || (l.name || '').includes('Bedtime Stretch')));
+        const stretchEvent = { name: 'Bedtime Stretch Routine 🌙', xp: 25, cat: 'wellness', date: tk, ts: Date.now() };
         if (!alreadyAwarded) {
-          logs.push({
-            name: 'Bedtime Stretch Routine 🌙',
-            xp: 25,
-            cat: 'wellness',
-            date: tk,
-            ts: Date.now()
-          });
+          logs.push(stretchEvent);
           grindS.logs = logs;
           if (sync()) sync().save('grind_log_v1', grindS).catch(() => {});
           else localStorage.setItem('grind_log_v1', JSON.stringify(grindS));
           window.dispatchEvent(new Event('storage'));
         }
+        if (!alreadyAwarded && window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(stretchEvent));
       }
 
       function renderStretchPlayer() {

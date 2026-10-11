@@ -963,6 +963,8 @@ body{
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
 <script src="/scripts/theme.js" defer></script>
 <script src="/scripts/sync.js"></script>
+  <script src="/scripts/events.js" defer></script>
+  <script src="/scripts/nexus-stats.js" defer></script>
 <script src="/scripts/workout-persistence.js"></script>
 <script src="/scripts/progression.js" defer></script>
 <script src="/scripts/topbar.js" defer></script>
@@ -1342,7 +1344,7 @@ body{
   /* Dashboard sync status — driven solely by NexusSync's public status API. */
   const syncStatusBadge = document.getElementById('syncStatusBadge');
   const syncStatusLabel = document.getElementById('syncStatusLabel');
-  const SYNC_STATUS_LABELS = { synced: 'Synced', offline: 'Offline', pending: 'Syncing' };
+  const SYNC_STATUS_LABELS = { synced: 'Synced', offline: 'Offline', pending: 'Syncing', locked: 'Locked' };
   function renderSyncStatus(status) {
     if (!syncStatusBadge || !syncStatusLabel) return;
     const state = Object.prototype.hasOwnProperty.call(SYNC_STATUS_LABELS, status) ? status : 'offline';
@@ -2180,9 +2182,11 @@ body{
     let grindS = {}; try { grindS = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
     const logs = Array.isArray(grindS.logs) ? grindS.logs : [];
     const alreadyAwarded = logs.some(l => l.date === td && (l.name === 'Gym Workout' || (l.name || '').startsWith('Completed workout')));
+    const xpEvent = { name: 'Gym Workout', xp: 50, cat: 'fitness', date: td, ts: Date.now() };
     if (!alreadyAwarded) {
-      logs.push({ name: 'Gym Workout', xp: 50, cat: 'fitness', date: td, ts: Date.now() });
+      logs.push(xpEvent);
       grindS.logs = logs;
+      if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(xpEvent));
       storeSet('grind_log_v1', grindS);
     }
     updateGymCard();

@@ -64,7 +64,7 @@ export const test = base.extend({
     });
 
     // 3. Seeded storage.
-    const seed = makeStorageSeed(det.storage || {});
+    const seed = makeStorageSeed({ nexus_passphrase_v1: JSON.stringify('correct-passphrase'), ...(det.storage || {}) });
     await page.addInitScript(seed.initScript);
 
     // 4. Network mocks.

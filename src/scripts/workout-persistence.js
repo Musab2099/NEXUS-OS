@@ -86,6 +86,8 @@
       data: mergeWorkoutData((readWorkout(dateKey) || {}).data, workoutData),
     };
 
+    if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromWorkout(storageKey, payload.data) || []);
+
     // Preserve fast local availability; NexusSync mirrors this same key to
     // nexus_state with user_id=NEXUS_USER_ID or queues it while offline.
     const nx = window.NexusSync;

@@ -176,10 +176,15 @@ npm run build   # = node scripts/build.js
 npm run dev     # build + serve dist/
 ```
 
-### 2. Service Worker Cache
+### 2. Passphrase-gated cloud sync
+Apply `supabase/migrations/20261007000000_rls_passphrase_events.sql` using the database owner's SQL editor, then initialize the passphrase with `select public.set_passphrase(null, 'YOUR-PASSPHRASE');`. Use a long, unique passphrase. Each browser prompts once and stores it in `nexus_passphrase_v1`; every RPC sends it over HTTPS. Rejected credentials leave writes queued and show **Locked**. Passphrase changes are administrator-only; the migration does not provide brute-force throttling. Device storage and same-origin scripts can access the saved passphrase.
+
+State and event tables deny direct anonymous/authenticated access. Event IDs are text, matching the client's deterministic IDs, and replay is idempotent. Original state documents remain intact. The migration is tested locally with PostgreSQL via PGlite; applying it to a live Supabase project is a separate operation.
+
+### 3. Service Worker Cache
 `npm run build` generates a `nexus-<content hash>` cache name and precache inventory from all shipped files. Missing local HTML, CSS, or manifest references fail the build. Serve `dist/`, not the source worker template. No manual version bumps are needed.
 
-### 3. Required checks before pushing
+### 4. Required checks before pushing
 ```bash
 npm --prefix tests install
 cd tests && npx playwright install chromium && cd ..

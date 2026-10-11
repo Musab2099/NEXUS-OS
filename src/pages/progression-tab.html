@@ -738,6 +738,8 @@
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
 <script src="/scripts/theme.js" defer></script>
   <script src="/scripts/sync.js"></script>
+  <script src="/scripts/events.js" defer></script>
+  <script src="/scripts/nexus-stats.js" defer></script>
   <script src="/scripts/topbar.js" defer></script>
 <link rel="stylesheet" href="/styles/animations.css">
 <script src="/scripts/animations.js" defer></script>
@@ -1127,7 +1129,7 @@
   </div>`;
 
         // Sessions
-        const recentSessions = sessions.slice().reverse().slice(0, 10);
+        const recentSessions = sessions.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 10);
         const bestVal = sessions.length ? Math.max(...sessions.map(s => s.value)) : null;
         const sparkHTML = sessions.length >= 2 ? `<div class="sparkline-wrap">${sparkSVG(sessions.slice(-10), unit)}</div>` : '';
         const sessionListHTML = recentSessions.length
@@ -1182,6 +1184,7 @@
         sd.sessions.push({ date: todayKey(), value: val, unit, note, ts: Date.now() });
         sd.sessions.sort((a, b) => a.ts - b.ts);
         setSkillData(sk.key, sd);
+        if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromSession(sk.key, sd.sessions[sd.sessions.length - 1]));
         document.getElementById('logVal').value = '';
         document.getElementById('logNote').value = '';
         renderOverview(); renderPanel();

@@ -649,6 +649,8 @@
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
 <script src="/scripts/theme.js" defer></script>
 <script src="/scripts/sync.js"></script>
+  <script src="/scripts/events.js" defer></script>
+  <script src="/scripts/nexus-stats.js" defer></script>
 <script src="/scripts/workout-persistence.js"></script>
 <script src="/scripts/progression.js" defer></script>
 <script src="/scripts/topbar.js" defer></script>
@@ -1017,8 +1019,10 @@
       const units=goalIdx!=null?(parseFloat(unitsInput?.value)||1):null;
 
       const logs=getAllLogs();
-      logs.push({name,xp,cat:selectedCat,date:dateKey(),ts:Date.now(),goalIdx:goalIdx!=null?goalIdx:undefined,goalUnits:units!=null?units:undefined});
+      const entry={name,xp,cat:selectedCat,date:dateKey(),ts:Date.now(),goalIdx:goalIdx!=null?goalIdx:undefined,goalUnits:units!=null?units:undefined};
+      logs.push(entry);
       ss('logs',logs);
+      if(window.NexusEvents)window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(entry));
 
       // Update linked goal current value
       if(goalIdx!=null&&units!=null){
