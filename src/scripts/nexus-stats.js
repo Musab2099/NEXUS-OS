@@ -2,10 +2,10 @@
 // NEXUS derived values (src/scripts/nexus-stats.js)
 //
 // Single source of truth for OVR, rank, tier, XP, attribute scores, streaks
-// and muscle-set ranks. Pure functions read from the NEXUS event log shape
-// ({id, ts, module, type, value, meta}) with no DOM and no sync calls.
-// Formula stays aligned with the legacy progression.js rules; Phase 3 UI,
-// grind-log and dashboard must all read numbers from here.
+// and muscle-set ranks. Event helpers accept {id, ts, module, type, value,
+// meta}; fromStorage derives current UI state from editable tracker documents.
+// No DOM or sync calls. Dashboard and grind use fromStorage through the
+// progression adapter so legacy bonuses, undo and deletion remain correct.
 // ============================================================================
 
 const NexusStats = (function initNexusStats() {
@@ -174,6 +174,51 @@ const NexusStats = (function initNexusStats() {
     return Math.round(list.reduce((sum, a) => sum + a.score, 0) / (list.length || 1));
   }
 
+  // Current tracker documents remain authoritative: unlike the audit log,
+  // they can represent undo, edits and deleted entries. Keep legacy bonuses
+  // and configured targets intact while sharing the calculation with the UI.
+  function fromStorage(storage, now = new Date()) {
+    const read = (key, fallback) => { try { const value = JSON.parse(storage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } };
+    const rows = key => { const value = read(key, []); return Array.isArray(value) ? value : []; };
+    const valid = date => validDate(date, now);
+    const week = days(7, now), logs = read('grind_log_v1', {}).logs || [], gym = read('ibrahim_gym_v1', {}), done = read('ibrahim_gym_done', {}), skills = read('cali_skills_v1', {});
+    const workoutDays = new Set(), skillDays = new Set(), focusDays = new Set(), bonus = new Map(), seenLogs = new Set();
+    Object.entries(done).forEach(([date, count]) => { if (valid(date) && Number(count) > 0) workoutDays.add(date); });
+    Object.entries(gym).forEach(([key, value]) => { const match = key.match(/^done_\d_(\d{4}-\d{2}-\d{2})$/); if (match && value && valid(match[1])) workoutDays.add(match[1]); });
+    Object.values(skills).forEach(skill => (skill && Array.isArray(skill.sessions) ? skill.sessions : []).forEach(s => { if (s && valid(s.date) && Number(s.value) > 0) skillDays.add(s.date); }));
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i); if (!/^nexus_workout_\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      const date = key.slice(14), record = read(key, {}), data = record.data || {};
+      if (valid(date) && (data.done || (data.finished && Array.isArray(data.log) && data.log.length))) workoutDays.add(date);
+      (Array.isArray(data.sessions) ? data.sessions : []).forEach(session => { if (session && (session.done || (session.finished && Array.isArray(session.log) && session.log.length)) && valid(date)) workoutDays.add(date); });
+    }
+    let loggedXP = 0;
+    (Array.isArray(logs) ? logs : []).forEach(log => {
+      if (!log || !valid(log.date) || !Number.isFinite(Number(log.xp)) || Number(log.xp) <= 0) return;
+      const id = log.ts != null ? 'log:' + log.ts : JSON.stringify(log); if (seenLogs.has(id)) return; seenLogs.add(id);
+      const workout = log.name === 'Gym Workout' || /^Completed workout/.test(log.name || '');
+      const habit = /All daily habits/.test(log.name || '');
+      if (workout || habit) { bonus.set((workout ? 'workout:' : 'habits:') + log.date, workout ? 50 : 25); if (workout) workoutDays.add(log.date); }
+      else { loggedXP += Math.floor(Number(log.xp)); if (['code', 'study', 'content', 'focus', 'other'].includes(log.cat)) focusDays.add(log.date); }
+    });
+    workoutDays.forEach(date => { if (!bonus.has('workout:' + date)) bonus.set('workout:' + date, 50); });
+    skillDays.forEach(date => bonus.set('skill:' + date, 10));
+    const habits = Array.from(new Map(rows('wellness:habits').filter(h => h && typeof h.id === 'string').map(h => [h.id, h])).values());
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i); if (!/^wellness:done:\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      const date = key.slice(14), completed = rows(key);
+      if (valid(date) && habits.length && habits.every(h => completed.includes(h.id)) && !bonus.has('habits:' + date)) bonus.set('habits:' + date, 25);
+    }
+    ['wellness:sleep', 'wellness:recovery', 'wellness:journal'].forEach(key => rows(key).forEach(row => { if (row && valid(row.date) && (key !== 'wellness:sleep' || Number(row.dur) > 0) && (key !== 'wellness:journal' || String(row.content || '').trim())) bonus.set(key + ':' + row.date, 5); }));
+    const totalXP = Math.floor(loggedXP + Array.from(bonus.values()).reduce((a, b) => a + b, 0));
+    const schedule = read('gym_schedule_v1', [1, 2, 4, 5]);
+    const target = Array.isArray(schedule) ? new Set(schedule.filter(day => Number.isInteger(day) && day >= 0 && day <= 6)).size : 4;
+    const habitCount = week.reduce((sum, date) => sum + habits.filter(h => rows('wellness:done:' + date).includes(h.id)).length, 0);
+    const attr = (name, count, target, unit) => ({ name, count, target, unit, score: target ? Math.round(Math.min(1, count / target) * 100) : 0 });
+    const attributes = [attr('Training', week.filter(d => workoutDays.has(d)).length, target, 'workout days'), attr('Focus', week.filter(d => focusDays.has(d)).length, 5, 'productive days'), attr('Discipline', habitCount, habits.length * 7, 'habit completions'), attr('Skill practice', week.filter(d => skillDays.has(d)).length, 3, 'practice days')];
+    return Object.assign({ totalXP, level: Math.floor(totalXP / 500) + 1, xpIntoLevel: totalXP % 500, attributes, ovr: Math.round(attributes.reduce((sum, a) => sum + a.score, 0) / 4), loggedXP, bonusXP: totalXP - loggedXP }, rankFor(totalXP));
+  }
+
   function all(events, now) {
     return Object.assign(totalCurve(events), { attributes: attributes(events, now), ovr: overall(events, now), muscles: muscleRanks(events) });
   }
@@ -181,7 +226,7 @@ const NexusStats = (function initNexusStats() {
   return {
     TIERS, SUBS, XP_PER_RANK, RANKS, MAX_XP, GROUPS,
     dateKeyOf, days, validDate, dedupe, xpOf, totalXP, loggedXP, rankFor,
-    totalCurve, muscleSetCount, muscleRanks, streak, attributes, overall, all
+    totalCurve, muscleSetCount, muscleRanks, streak, attributes, overall, fromStorage, all
   };
 })();
 

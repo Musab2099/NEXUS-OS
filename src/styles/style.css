@@ -285,8 +285,6 @@ html[data-initial-route] .nav-link:not(.active):not(.is-active) {
   box-shadow: var(--shadow, 0 14px 34px rgba(0,0,0,.3));
 }
 
-.theme-dropdown:hover .dropdown-menu,
-.theme-dropdown:focus-within .dropdown-menu,
 .theme-dropdown.is-open .dropdown-menu {
   display: grid;
 }
@@ -709,6 +707,9 @@ html[data-theme] body :is(.tab-btn.active, .skill-tab.active, .day-tab.active, .
   color: var(--pill-tc) !important;
   border-color: transparent !important;
   box-shadow: var(--accent-glow) !important;
+}
+html[data-theme] body .day-tab.active .day-tab-label {
+  color: var(--pill-tc) !important;
 }
 html[data-theme] body :is(.btn-primary, .log-add-btn, .log-save-btn, .weight-save-btn, .logger-save-btn, .sched-save-btn, .pr-save-btn, .modal-btn.primary, .set-level-btn:not(.is-current), .done-btn:not(.is-done), #logAddBtn, #slLogBtn, #recSaveBtn, #jSaveBtn, #dreamLogBtn, [onclick="saveLog()"], [onclick="saveWeight()"], [onclick="saveMeasurement()"], [onclick="logSession()"]) {
   background: var(--ag) !important;

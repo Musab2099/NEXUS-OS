@@ -81,7 +81,10 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeThemeMenu(themeControl, themeButton);
+      if (event.key === 'Escape' && themeControl.classList.contains('is-open')) {
+        closeThemeMenu(themeControl, themeButton);
+        themeButton.focus();
+      }
     });
 
     markSelectedTheme(themeMenu, window.NexusTheme ? window.NexusTheme.get() : 'nexus-dark');

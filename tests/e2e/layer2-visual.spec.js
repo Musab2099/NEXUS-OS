@@ -127,10 +127,17 @@ test.describe('visual — components in isolation', () => {
   test('theme dropdown — open state', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     await page.locator(SEL.themeButton).first().click();
     await page.locator(SEL.themeMenu).first().waitFor({ state: 'visible' });
+    await page.mouse.move(0, 0);
+    // The union includes the neighboring live sync badge behind the menu.
+    await page.addStyleTag({ content: HIDE_DYNAMIC_CSS + '#syncStatusBadge { visibility: hidden !important; }' });
     await freezeForShot(page);
-    await expect(page.locator(`${SEL.themeControl}`).first()).toHaveScreenshot('component-theme-dropdown.png', { maxDiffPixelRatio: 0.01 });
+    // The absolutely positioned menu lies outside the control's bounds.
+    // Capture the actual menu, not the button or unrelated content beneath it.
+    await expect(page.locator(SEL.themeButton).first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator(SEL.themeMenu).first()).toHaveScreenshot('component-theme-menu-open.png', { maxDiffPixelRatio: 0.01 });
   });
 
   test('command palette modal — open state', async ({ deterministic }) => {

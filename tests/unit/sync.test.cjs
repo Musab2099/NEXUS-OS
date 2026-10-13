@@ -52,6 +52,27 @@ test('offline writes collapse, load protects pending local data, reconnect flush
   r.context.navigator.onLine = true; r.emit('online'); await r.nx.flush();
   assert.equal(r.remote.get('x').count, 2); assert.equal(r.nx.getStatus(), 'synced');
 });
+test('simultaneous same-key reads share one RPC without losing a newer local write', async () => {
+  const r = runtime();
+  await unlock(r);
+  let reads = 0, release;
+  const original = r.client.rpc;
+  r.client.rpc = (fn, args) => {
+    if (fn !== 'get_state') return original(fn, args);
+    reads++;
+    return new Promise(resolve => { release = () => resolve({ data: { data: { old: true } }, error: null }); });
+  };
+  const first = r.nx.load('shared'), second = r.nx.load('shared');
+  assert.equal(first, second);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(reads, 1);
+  r.context.navigator.onLine = false;
+  await r.nx.save('shared', { newer: true });
+  release();
+  assert.equal((await first).source, 'local');
+  assert.equal((await second).data.newer, true);
+});
+
 test('hydrate captures local data before remote mirror updates', async () => {
   const r = runtime(new Map([['x', [1]]])); r.values.set('x', '[2]');
   await unlock(r);

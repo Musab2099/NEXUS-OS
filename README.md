@@ -187,9 +187,13 @@ State and event tables deny direct anonymous/authenticated access. Event IDs are
 ### 4. Required checks before pushing
 ```bash
 npm --prefix tests install
-cd tests && npx playwright install chromium && cd ..
+cd tests && npx playwright install chromium webkit && cd ..
 npm test
 ```
 Root `npm test` runs the existing Node unit tests and the complete Playwright suite against a fresh build. Every human or agent push must follow a green run; do not skip tests. Browser tests isolate Supabase calls and external Chart.js/font requests from live services. No production state is used. The three runtime themes are NEXUS Dark, Arctic White, and Focus (`periwinkle`).
+
+The suite includes all eight regression layers: page health, visual baselines, animation behavior, feature logic, RPC sync, real service-worker/offline behavior, measured performance budgets, and axe WCAG A/AA checks plus keyboard focus. Accessibility audits cover each page in the default theme on desktop Chromium, mobile Chromium, and mobile WebKit; they are not a certification of every tab, modal, or theme. Performance budgets are local mocked-network guardrails, not real-device or live-network benchmarks. Run an individual layer with `npm --prefix tests run test:pwa`, `test:performance`, or `test:a11y`.
+
+Dashboard and Grind share `NexusStats.fromStorage` through `NexusProgression`. Editable tracker documents remain authoritative for undo/delete and configured targets; the append-only event log is an audit trail, not a substitute for current state.
 
 For a deployed preview, run `BASE_URL=https://your-preview.vercel.app npm --prefix tests test` separately. A local pass is not verification of Vercel routing.

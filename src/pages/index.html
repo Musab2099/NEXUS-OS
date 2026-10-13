@@ -1900,6 +1900,7 @@ body{
         for (let s = 0; s < 4; s++) if (gymS['done_' + s + '_' + key]) lvl = Math.max(lvl, s + 1);
         cell.className = 'hm-c' + (lvl > 0 ? ' l' + Math.min(lvl, 4) : '');
         cell.title = key + (lvl ? ' · ' + lvl + ' activity source' + (lvl === 1 ? '' : 's') : ' · no activity');
+        cell.setAttribute('role', 'img');
         cell.setAttribute('aria-label', cell.title);
         col.appendChild(cell);
       }

@@ -478,7 +478,7 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(199, 125, 255, 0.75);
+      color: var(--t2);
       font-family: var(--font-mono);
       margin-bottom: 8px;
       display: flex;
@@ -722,7 +722,7 @@
       <div class="goal-link-wrap" id="goalLinkWrap">
         <div class="goal-link-eyebrow">🎯 Link to a goal (optional)</div>
         <div class="goal-link-row">
-          <select class="goal-link-select" id="goalLinkSelect">
+          <select class="goal-link-select" id="goalLinkSelect" aria-label="Link task to a goal">
             <option value="">— No goal link —</option>
           </select>
           <div class="goal-units-wrap" id="goalUnitsWrap" style="display:none">

@@ -1070,7 +1070,7 @@
 
         // Ladder
         const ladderHTML = `<div class="divider"><span>Progression Ladder</span></div>
-  <div class="ladder-wrap">
+  <div class="ladder-wrap" tabindex="0" role="region" aria-label="Skill progression levels">
     <div class="ladder">
       ${sk.levels.map((l, i) => {
           let cls = 'locked';

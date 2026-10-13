@@ -13,6 +13,7 @@
   let flushPromise = null, serial = Promise.resolve();
   const listeners = [];
   const revisions = new Map();
+  const loads = new Map();
   function read(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (error) { console.warn('[NEXUS sync] local save failed', error); return false; } }
   function online() { return navigator.onLine !== false; }
@@ -130,7 +131,15 @@
     const entry = enqueue(key, JSON.parse(JSON.stringify(data)));
     return flushQueue().then(ok => ({ ok: ok && !queue().some(e => e.id === entry.id), local, queued: queue().some(e => e.key === key), error: ok ? null : new Error('Remote save pending') }));
   }
-  async function load(key) {
+  function load(key) {
+    const revision = revisions.get(key) || 0;
+    const pending = loads.get(key);
+    if (pending && pending.revision === revision) return pending.promise;
+    const promise = loadRemote(key).finally(() => { if (loads.get(key)?.promise === promise) loads.delete(key); });
+    loads.set(key, { revision, promise });
+    return promise;
+  }
+  async function loadRemote(key) {
     await backfillPromise;
     const revision = revisions.get(key) || 0;
     if (!online() || !getPass() || queue().some(e => e.key === key)) return { data: read(key, null), source: 'local', error: null };

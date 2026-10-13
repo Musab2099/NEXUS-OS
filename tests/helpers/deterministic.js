@@ -42,13 +42,13 @@ export function makeStorageSeed(entries = {}) {
 
 export const test = base.extend({
   /** Options: storage — localStorage seed; fixedNow — Date to pin the clock to. */
-  det: [{ storage: {}, fixedNow: null }, { option: true }],
+  det: [{ storage: {}, fixedNow: null, realClock: false }, { option: true }],
 
   deterministic: async ({ page, det }, use) => {
     const fixedNow = det.fixedNow instanceof Date ? det.fixedNow : FIXED_NOW;
 
     // 1. Wall clock — pinned Date, real timers (keeps rAF + sync timeouts alive).
-    await page.clock.setFixedTime(fixedNow);
+    if (!det.realClock) await page.clock.setFixedTime(fixedNow);
 
     // 2. Math.random seed + silent service-worker stub (the real SW is
     //    exercised by the PWA layer with serviceWorkers: 'allow').

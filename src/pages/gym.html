@@ -730,14 +730,14 @@
       border-radius: 6px;
       background: var(--sbg);
       border: 1px solid var(--a1);
-      color: var(--a2);
+      color: var(--t2);
       font-family: var(--mono);
       cursor: pointer;
       flex-shrink: 0;
       transition: all 0.15s;
       margin-top: 2px;
       letter-spacing: 0.04em;
-      opacity: 0.65;
+      opacity: 1;
     }
 
     .ex-pr-btn:hover {
@@ -2346,7 +2346,7 @@
       font-family: var(--mono);
       font-size: 10.5px;
       font-weight: 700;
-      color: var(--a3);
+      color: var(--t2);
       padding: 1px 6px;
       border-radius: 4px;
       background: rgba(138, 43, 226, 0.15);
@@ -2834,7 +2834,7 @@
       <div class="pr-modal-exname" id="prModalExName">—</div>
       <div class="pr-log-row">
         <input type="number" class="pr-input" id="prVal" placeholder="Value" step="0.5" min="0">
-        <select class="pr-unit-sel" id="prUnit">
+        <select class="pr-unit-sel" id="prUnit" aria-label="Personal record unit">
           <option value="reps">reps</option>
           <option value="sec">sec</option>
           <option value="lbs">lbs</option>

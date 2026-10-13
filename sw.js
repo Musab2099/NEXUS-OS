@@ -3,6 +3,14 @@
 const CACHE_VERSION = '__NEXUS_CACHE_NAME__';
 const NETWORK_TIMEOUT_MS = 10000;
 
+async function offlinePage(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const path = new URL(request.url).pathname;
+  const alias = path === '/' ? '/index.html' : !path.split('/').pop().includes('.') ? path.replace(/\/$/, '') + '/index.html' : null;
+  return (alias && await caches.match(alias)) || (!path.split('/').pop().includes('.') && await caches.match(path.replace(/\/$/, '') + '.html')) || await caches.match('/offline.html');
+}
+
 function cacheResponse(request, response) {
   return caches.open(CACHE_VERSION)
     .then((cache) => cache.put(request, response))
@@ -66,7 +74,7 @@ self.addEventListener('fetch', (event) => {
           if (res.ok) event.waitUntil(cacheResponse(req, res.clone()));
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('/offline.html')))
+        .catch(() => offlinePage(req))
     );
     return;
   }

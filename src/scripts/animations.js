@@ -494,6 +494,7 @@
     var results = backdrop.querySelector('.nx-command-results');
     var selected = 0;
     var isOpen = false;
+    var previousFocus = null;
 
     function visibleCommands() {
       var query = input.value;
@@ -512,11 +513,13 @@
     function close() {
       if (!isOpen) return;
       isOpen = false;
+      if (previousFocus && previousFocus.isConnected) previousFocus.focus();
       backdrop.classList.remove('is-open');
       backdrop.setAttribute('aria-hidden', 'true');
       window.setTimeout(function () { if (!isOpen) backdrop.style.display = 'none'; }, 220);
     }
     function open() {
+      previousFocus = document.activeElement;
       isOpen = true;
       backdrop.style.display = 'flex';
       backdrop.setAttribute('aria-hidden', 'false');
@@ -553,6 +556,12 @@
     document.addEventListener('keydown', function (event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); isOpen ? close() : open(); }
       else if (event.key === 'Escape' && isOpen) close();
+      else if (event.key === 'Tab' && isOpen) {
+        var controls = Array.from(backdrop.querySelectorAll('input, button')).filter(function (el) { return !el.disabled && el.getClientRects().length; });
+        var index = controls.indexOf(document.activeElement);
+        if (event.shiftKey && index <= 0) { event.preventDefault(); controls[controls.length - 1].focus(); }
+        else if (!event.shiftKey && (index < 0 || index === controls.length - 1)) { event.preventDefault(); controls[0].focus(); }
+      }
     });
     window.NexusCommandPalette = { open: open, close: close };
   }

@@ -9,6 +9,7 @@
     "test:unit": "node --test unit/",
     "test:visual": "playwright test e2e/layer2-visual.spec.js",
     "test:pwa": "playwright test e2e/layer6-pwa.spec.js",
+    "test:performance": "playwright test e2e/layer7-performance.spec.js",
     "test:a11y": "playwright test e2e/layer8-accessibility.spec.js",
     "test:ci": "playwright test --reporter=github",
     "test:update-snapshots": "playwright test e2e/layer2-visual.spec.js --update-snapshots",
