@@ -1,0 +1,1559 @@
+
+Running 18 tests using 4 workers
+
+  ✓   4 [chromium-desktop] › e2e\layer6-pwa.spec.js:51:1 › manifest and install icons are served with valid metadata (41ms)
+  ✘   5 [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — / (1.5s)
+  ✘   6 [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /gym (1.2s)
+  ✘   7 [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /grind (1.1s)
+  ✘   1 [chromium-desktop] › e2e\layer6-pwa.spec.js:14:1 › built worker precaches every shipped asset and removes only obsolete NEXUS caches (5.4s)
+  ✓   3 [chromium-desktop] › e2e\layer6-pwa.spec.js:45:1 › redirected document navigation remains usable with an active worker (6.2s)
+  ✘   8 [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /live-workout.html (888ms)
+  ✘   9 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — dashboard (2.4s)
+  ✘  11 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — gym (1.6s)
+  ✘  10 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — wellness (2.7s)
+  ✓  14 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — facescan (728ms)
+  ✓  12 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — calisthenics (1.3s)
+  ✓  16 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — offline (623ms)
+  ✘  13 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — grind (1.4s)
+  ✘  15 [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — live-workout (826ms)
+  ✘  18 [chromium-desktop] › e2e\layer8-accessibility.spec.js:33:1 › command palette contains keyboard focus and restores it on Escape (1.3s)
+  ✘   2 [chromium-desktop] › e2e\layer6-pwa.spec.js:29:1 › fresh offline clean routes, cached reload and unknown-page fallback work (14.9s)
+  ✘  17 [chromium-desktop] › e2e\layer8-accessibility.spec.js:21:1 › theme chooser operates by keyboard and Escape returns focus (9.7s)
+
+
+  1) [chromium-desktop] › e2e\layer6-pwa.spec.js:14:1 › built worker precaches every shipped asset and removes only obsolete NEXUS caches 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "/skills.html"
+    Received array: ["/apple-touch-icon-180.png", "/data/manifest.json", "/facescan.html", "/favicon-32.png", "/grind-log.html", "/grind/index.html", "/gym.html", "/health.html", "/icon-192.png", "/icon-512.png", …]
+
+      24 |     return (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname);
+      25 |   });
+    > 26 |   for (const path of ['/index.html', '/gym.html', '/health.html', '/skills.html', '/grind.html', '/offline.html', '/scripts/nexus-stats.js', '/scripts/events.js']) expect(assets).toContain(path);
+         |                                                                                                                                                                                    ^
+      27 | });
+      28 |
+      29 | test('fresh offline clean routes, cached reload and unknown-page fallback work', async ({ page, context }) => {
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer6-pwa.spec.js:26:180
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer6-pwa-built-worker-pr-dda54--only-obsolete-NEXUS-caches-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer6-pwa-built-worker-pr-dda54--only-obsolete-NEXUS-caches-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer6-pwa-built-worker-pr-dda54--only-obsolete-NEXUS-caches-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer6-pwa-built-worker-pr-dda54--only-obsolete-NEXUS-caches-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer6-pwa-built-worker-pr-dda54--only-obsolete-NEXUS-caches-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium-desktop] › e2e\layer6-pwa.spec.js:29:1 › fresh offline clean routes, cached reload and unknown-page fallback work 
+
+    Error: Protocol error (Page.handleJavaScriptDialog): Not attached to an active page
+
+    Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+    Call log:
+      - navigating to "http://127.0.0.1:3100/gym", waiting until "load"
+
+
+      31 |   await context.setOffline(true);
+      32 |   for (const route of ['/gym', '/health', '/skills', '/grind']) {
+    > 33 |     await page.goto(route);
+         |                ^
+      34 |     await expect(page.locator('header[data-navbar]')).toBeVisible();
+      35 |   }
+      36 |   await page.reload();
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer6-pwa.spec.js:33:16
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer6-pwa-fresh-offline-c-60db9--unknown-page-fallback-work-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer6-pwa-fresh-offline-c-60db9--unknown-page-fallback-work-chromium-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer6-pwa-fresh-offline-c-60db9--unknown-page-fallback-work-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer6-pwa-fresh-offline-c-60db9--unknown-page-fallback-work-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — / ─────────────
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'domContentLoadedEventEnd')
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer7-performance.spec.js:14:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—--chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—--chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer7-performance-performance-budgets-—--chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—--chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer7-performance-performance-budgets-—--chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /gym ──────────
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'domContentLoadedEventEnd')
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer7-performance.spec.js:14:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-gym-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-gym-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer7-performance-performance-budgets-—-gym-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-gym-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer7-performance-performance-budgets-—-gym-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /grind ────────
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'domContentLoadedEventEnd')
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer7-performance.spec.js:14:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-grind-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-grind-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer7-performance-performance-budgets-—-grind-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-grind-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer7-performance-performance-budgets-—-grind-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /live-workout.html 
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'domContentLoadedEventEnd')
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:311:30), <anonymous>:2:64)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer7-performance.spec.js:14:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-live-workout-html-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-live-workout-html-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer7-performance-performance-budgets-—-live-workout-html-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer7-performance-performance-budgets-—-live-workout-html-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer7-performance-performance-budgets-—-live-workout-html-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — dashboard ───────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 792
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "aria-prohibited-attr",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-24 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-25 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-26 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-27 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-28 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-29 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-11-30 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-01 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-02 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-03 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-04 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-05 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-06 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-07 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-08 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-09 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-10 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-11 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-12 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-13 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-14 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-15 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-16 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-17 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-18 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-19 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-20 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-21 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-22 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-23 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-24 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-25 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-26 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-27 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-28 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-29 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-30 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2025-12-31 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-01 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-02 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-03 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-04 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-05 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-06 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-07 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-08 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-09 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-10 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-11 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-12 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-13 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-14 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-15 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-16 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-17 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-18 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-19 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-20 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-21 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-22 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-23 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-24 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-25 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-26 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-27 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-28 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-29 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-30 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-01-31 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-01 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-02 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-03 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-04 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-05 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-06 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-07 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-08 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-09 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-10 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-11 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-12 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-13 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-14 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-15 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-16 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-17 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-18 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-19 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-20 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-21 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-22 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-23 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-24 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-25 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-26 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-27 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-02-28 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-01 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-02 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-03 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-04 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-05 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-06 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-07 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-08 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-09 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-10 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-11 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-12 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-13 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-14 · no activity\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix all of the following:
+    +   aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+    +         "target": Array [
+    +           "div[title=\"2026-03-15 · no activity\"]",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      15 |       return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+      16 |     });
+    > 17 |     expect(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
+         |                                                                                                                                                       ^
+      18 |   });
+      19 | }
+      20 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:17:151
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-dashboard-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-dashboard-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-WCAG-A-AA-audit-—-dashboard-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-dashboard-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-WCAG-A-AA-audit-—-dashboard-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — wellness ────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 34
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "label",
+    +     "impact": "critical",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element does not have an implicit (wrapped) <label>
+    +   Element does not have an explicit <label>
+    +   aria-label attribute does not exist or is empty
+    +   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+    +   Element has no title attribute
+    +   Element has no placeholder attribute
+    +   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+    +         "target": Array [
+    +           "#slBed",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element does not have an implicit (wrapped) <label>
+    +   Element does not have an explicit <label>
+    +   aria-label attribute does not exist or is empty
+    +   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+    +   Element has no title attribute
+    +   Element has no placeholder attribute
+    +   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+    +         "target": Array [
+    +           "#slWake",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      15 |       return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+      16 |     });
+    > 17 |     expect(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
+         |                                                                                                                                                       ^
+      18 |   });
+      19 | }
+      20 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:17:151
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-wellness-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-wellness-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-WCAG-A-AA-audit-—-wellness-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-wellness-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-WCAG-A-AA-audit-—-wellness-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — gym ─────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 194
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Wrist Circles\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Scapular Push-Ups\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Shoulder CARs\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Arm Swings\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Planche Leans\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Chest-to-Wall Handstand Hold\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Pseudo-Planche Push-Ups\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Feet-Elevated Push-Ups\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Pike Push-Ups\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Lateral Raise\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Diamond Push-Ups\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.8 (foreground color: #7e77bb, background color: #1f2343, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "button[data-ex=\"Hollow Body Hold\"]",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #361c5f, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".active-pose > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(1)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(2)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(3)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(4)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(5)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(6)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(7)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(8)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(9)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(10)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.31 (foreground color: #a176f5, background color: #2e2355, font size: 7.9pt (10.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           "div[onclick=\"selectStretch(11)\"] > .stretch-item-body > .stretch-item-top > .stretch-item-dur",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "select-name",
+    +     "impact": "critical",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element does not have an implicit (wrapped) <label>
+    +   Element does not have an explicit <label>
+    +   aria-label attribute does not exist or is empty
+    +   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+    +   Element has no title attribute
+    +   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+    +         "target": Array [
+    +           "#prUnit",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      15 |       return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+      16 |     });
+    > 17 |     expect(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
+         |                                                                                                                                                       ^
+      18 |   });
+      19 | }
+      20 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:17:151
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-gym-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-gym-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-WCAG-A-AA-audit-—-gym-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-gym-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-WCAG-A-AA-audit-—-gym-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — grind ──────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 33
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 4.12 (foreground color: #9c64cd, background color: #1a1938, font size: 7.1pt (9.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".goal-link-eyebrow",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "select-name",
+    +     "impact": "critical",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element does not have an implicit (wrapped) <label>
+    +   Element does not have an explicit <label>
+    +   aria-label attribute does not exist or is empty
+    +   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
+    +   Element has no title attribute
+    +   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+    +         "target": Array [
+    +           "#goalLinkSelect",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      15 |       return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+      16 |     });
+    > 17 |     expect(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
+         |                                                                                                                                                       ^
+      18 |   });
+      19 | }
+      20 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:17:151
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-grind-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-grind-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-WCAG-A-AA-audit-—-grind-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-grind-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-WCAG-A-AA-audit-—-grind-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — live-workout ───
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 28
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   Element has insufficient color contrast of 3.71 (foreground color: #ffffff, background color: #7775f6, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "target": Array [
+    +           ".is-active",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "meta-viewport",
+    +     "impact": "moderate",
+    +     "nodes": Array [
+    +       Object {
+    +         "summary": "Fix any of the following:
+    +   user-scalable=no on <meta> tag disables zooming on mobile devices",
+    +         "target": Array [
+    +           "meta[name=\"viewport\"]",
+    +         ],
+    +       },
+    +     ],
+    +   },
+    + ]
+
+      15 |       return axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+      16 |     });
+    > 17 |     expect(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
+         |                                                                                                                                                       ^
+      18 |   });
+      19 | }
+      20 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:17:151
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-live-workout-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-live-workout-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-WCAG-A-AA-audit-—-live-workout-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-WCAG-A-AA-audit-—-live-workout-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-WCAG-A-AA-audit-—-live-workout-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [chromium-desktop] › e2e\layer8-accessibility.spec.js:21:1 › theme chooser operates by keyboard and Escape returns focus 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('[data-theme-menu]').first()
+    Expected: hidden
+    Received: visible
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toBeHidden" with timeout 8000ms
+      - waiting for locator('[data-theme-menu]').first()
+        19 × locator resolved to <div role="menu" data-theme-menu="" class="dropdown-menu" aria-label="Choose theme">…</div>
+           - unexpected value "visible"
+
+
+      27 |   await expect(page.locator('[data-theme-menu]').first()).toBeVisible();
+      28 |   await page.keyboard.press('Escape');
+    > 29 |   await expect(page.locator('[data-theme-menu]').first()).toBeHidden();
+         |                                                           ^
+      30 |   await expect(trigger).toBeFocused();
+      31 | });
+      32 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:29:59
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-theme-5884f-rd-and-Escape-returns-focus-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-theme-5884f-rd-and-Escape-returns-focus-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-theme-5884f-rd-and-Escape-returns-focus-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-theme-5884f-rd-and-Escape-returns-focus-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-theme-5884f-rd-and-Escape-returns-focus-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [chromium-desktop] › e2e\layer8-accessibility.spec.js:33:1 › command palette contains keyboard focus and restores it on Escape 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      40 |   for (let i = 0; i < 12; i++) {
+      41 |     await page.keyboard.press('Tab');
+    > 42 |     expect(await page.evaluate(() => !!document.activeElement.closest('.nx-command-panel'))).toBe(true);
+         |                                                                                              ^
+      43 |   }
+      44 |   await page.keyboard.press('Escape');
+      45 |   await expect(trigger).toBeFocused();
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer8-accessibility.spec.js:42:94
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-comma-479aa-s-and-restores-it-on-Escape-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-comma-479aa-s-and-restores-it-on-Escape-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer8-accessibility-comma-479aa-s-and-restores-it-on-Escape-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer8-accessibility-comma-479aa-s-and-restores-it-on-Escape-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer8-accessibility-comma-479aa-s-and-restores-it-on-Escape-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13 failed
+    [chromium-desktop] › e2e\layer6-pwa.spec.js:14:1 › built worker precaches every shipped asset and removes only obsolete NEXUS caches 
+    [chromium-desktop] › e2e\layer6-pwa.spec.js:29:1 › fresh offline clean routes, cached reload and unknown-page fallback work 
+    [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — / ──────────────
+    [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /gym ───────────
+    [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /grind ─────────
+    [chromium-desktop] › e2e\layer7-performance.spec.js:4:3 › performance budgets — /live-workout.html 
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — dashboard ────────
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — wellness ─────────
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — gym ──────────────
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — grind ────────────
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:8:3 › WCAG A/AA audit — live-workout ─────
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:21:1 › theme chooser operates by keyboard and Escape returns focus 
+    [chromium-desktop] › e2e\layer8-accessibility.spec.js:33:1 › command palette contains keyboard focus and restores it on Escape 
+  5 passed (23.7s)
+Exit code: 1

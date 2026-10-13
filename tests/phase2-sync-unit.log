@@ -1,0 +1,31 @@
+✔ offline writes collapse, load protects pending local data, reconnect flushes (32.2499ms)
+✔ hydrate captures local data before remote mirror updates (2.0066ms)
+✔ new writes arriving during flush survive its acknowledgement (11.4583ms)
+✔ backfill inserts missing data once, never overwrites remote, ignores private config (2.5768ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hung CDN import settles offline instead of pending (28.2774ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+[NEXUS sync] writes retained for retry Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hung queries time out and keep offline writes queued (62.5077ms)
+✔ empty reconnect finishes with a settled status (2.3478ms)
+✔ hydration cannot wipe writes made while a read is pending (4.2889ms)
+✔ missing passphrase gates remote access and prompts once per device (1.5321ms)
+✔ rejected passphrase is dropped until the user re-enters it (1.6833ms)
+✔ too-short passphrase prompt answer is ignored (1.5705ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 236.036

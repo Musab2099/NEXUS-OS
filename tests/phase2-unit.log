@@ -1,0 +1,65 @@
+✔ build generates reproducible content-hash inventory and rejects missing assets (2521.8746ms)
+✔ eventFromLog maps normal XP, workout bonus and habit bonus to the right modules (2.2258ms)
+✔ event ids are deterministic per source so replays never duplicate (1.1381ms)
+✔ eventFromSession and eventFromHabit validate shape and dates (1.5222ms)
+✔ eventFromWorkout marks done/finished sessions only (2.6171ms)
+✔ appendLocal persists locally and dedupes by id (1.7232ms)
+✔ remote acknowledgements survive new appends and pulls (2.4817ms)
+✔ separate equal-valued skill sessions retain their identities and level zero (1.5251ms)
+✔ normalize rejects malformed events and fills ids/timestamps (1.1487ms)
+✔ migration preserves legacy data, gates every RPC and accepts idempotent client events (4090.2577ms)
+✔ rank ladder is 15 ranks at 500 XP with exact boundaries (2.2659ms)
+✔ totalXP counts grind XP plus fixed bonuses, deduped by id (1.1891ms)
+✔ muscle ranks: first set is Opal III and every 10 further sets advances a step (2.3805ms)
+✔ streak counts consecutive days back from today (1.3085ms)
+✔ attributes use the 7-day window and OVR is the average score (1.9328ms)
+✔ empty state produces zero XP, bottom rank, zero OVR (1.669ms)
+✔ validDate rejects malformed dates and future dates (0.9289ms)
+✔ muscle map is unranked without snapshots and excludes warmups/unknown legacy sets (5.8638ms)
+✔ rank boundaries and max rank are exact (9.9878ms)
+✔ all XP sources dedupe by date with fixed fixtures (2.2749ms)
+✔ retained Gym completion survives a new unfinished live session (2.2541ms)
+✔ zero targets and null rows do not throw or create fake scores (1.313ms)
+✔ empty progression is zero with 15 ranks (1.2924ms)
+✔ rank boundaries use 500 XP with uncapped levels (2.3325ms)
+✔ workout evidence and legacy synergy award only one bonus per date (2.4917ms)
+✔ four attributes saturate equally and wellness bonuses are date-deduplicated (2.0399ms)
+✔ offline writes collapse, load protects pending local data, reconnect flushes (24.3441ms)
+✔ hydrate captures local data before remote mirror updates (2.0676ms)
+✔ new writes arriving during flush survive its acknowledgement (23.4474ms)
+✔ backfill inserts missing data once, never overwrites remote, ignores private config (2.9095ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hung CDN import settles offline instead of pending (29.6361ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+[NEXUS sync] writes retained for retry Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hung queries time out and keep offline writes queued (61.3077ms)
+✔ empty reconnect finishes with a settled status (1.3988ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hydration cannot wipe writes made while a read is pending (10018.1253ms)
+✔ missing passphrase gates remote access and prompts once per device (1.9314ms)
+✔ rejected passphrase is dropped until the user re-enters it (1.8717ms)
+✔ too-short passphrase prompt answer is ignored (1.4526ms)
+✔ same-day saves retain distinct sessions and update rather than duplicate (3.3743ms)
+✔ legacy payloads migrate without discarding finished history (1.4141ms)
+✔ rejected sync save cannot falsely report a successful local save (1.0163ms)
+✔ cloud saves receive all retained sessions (1.112ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10291.8286

@@ -1,0 +1,153 @@
+
+Running 76 tests using 4 workers
+
+  ✓   1 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels (1.5s)
+  ✓   2 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:47:3 › Layer 4 — gym tracker › switching day tabs swaps the exercise list (1.6s)
+  ✓   4 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:94:3 › Layer 4 — gym tracker › completion state persists across reload (2.1s)
+  ✓   5 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs (949ms)
+  ✓   6 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:138:3 › Layer 4 — live-workout flow › reload resumes at the next set without duplicating completed sets (998ms)
+  ✓   7 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:158:3 › Layer 4 — live-workout flow › set logs carry units and a stable session identity across exercises (1.1s)
+  ✓   3 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:62:3 › Layer 4 — gym tracker › marking workout done awards +50 XP exactly once and writes the done map (3.3s)
+  ✘   9 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:210:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly (1.8s)
+  ✓   8 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:190:3 › Layer 4 — grind log › logging a task through the form persists and renders the total (2.4s)
+  ✓  10 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:220:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals (1.9s)
+  ✓  11 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:239:3 › Layer 4 — wellness habits › toggle persists to wellness:done:<today> and syncs habit definitions (2.4s)
+  ✓  12 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:294:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap (2.0s)
+  ✓  15 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:349:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history (1.4s)
+  ✓  14 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:313:3 › Layer 4 — skills tracker › logging a session persists into cali_skills_v1 and re-renders (2.6s)
+  ✓  16 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in grind_log_v1 degrades to empty state without page errors (1.5s)
+  ✓  17 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors (1.4s)
+  ✓  18 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors (1.7s)
+  ✓  20 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors (1.3s)
+  ✓  19 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors (1.6s)
+  ✓  21 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in long_goals_v1 degrades to empty state without page errors (1.8s)
+  ✓  22 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors (1.6s)
+  ✓  23 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors (1.6s)
+  ✓  24 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:411:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere (1.4s)
+  ✓  25 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL / resolves to the NEXUS|Dashboard|Home page (1.8s)
+  ✓  26 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /health resolves to the Wellness|Health page (1.7s)
+  ✓  27 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Calisthenics Strength — NEXUS page (1.8s)
+  ✓  13 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:257:3 › Layer 4 — wellness habits › completing every habit awards +25 XP synergy exactly once (9.3s)
+  ✓  28 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /grind resolves to the Grind page (1.6s)
+  ✓  29 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /skills resolves to the Skills|Progress|Calisthenics page (1.6s)
+  ✓  31 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:460:3 › Layer 4 — navigation and routing › unknown path returns a 404 status (394ms)
+  ✓  30 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:454:3 › Layer 4 — navigation and routing › legacy .html URLs still resolve (1.7s)
+  ✓  34 [chromium-desktop] › e2e\layer5-sync.spec.js:37:3 › layer5 — sync RPC protocol › a rejected passphrase locks the client and retains writes until re-entry (1.2s)
+  ✓  33 [chromium-desktop] › e2e\layer5-sync.spec.js:16:3 › layer5 — sync RPC protocol › saves via set_state RPC after one passphrase prompt, hydrates from get_state (1.4s)
+  ✓  36 [chromium-desktop] › e2e\layer5-sync.spec.js:70:3 › layer5 — sync RPC protocol › NexusEvents pushes the migration event shape through append_events (1.6s)
+  ✓  32 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:466:3 › Layer 4 — navigation and routing › navbar link navigates with the exit-transition and lands intact (3.0s)
+  ✓  35 [chromium-desktop] › e2e\layer5-sync.spec.js:55:3 › layer5 — sync RPC protocol › offline writes collapse to one queued entry and flush on reconnect (2.0s)
+  ✓  37 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels (2.8s)
+  ✓  39 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:47:3 › Layer 4 — gym tracker › switching day tabs swaps the exercise list (2.6s)
+  ✓  40 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:94:3 › Layer 4 — gym tracker › completion state persists across reload (2.4s)
+  ✓  41 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs (1.5s)
+  ✓  38 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:62:3 › Layer 4 — gym tracker › marking workout done awards +50 XP exactly once and writes the done map (3.7s)
+  ✓  42 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:138:3 › Layer 4 — live-workout flow › reload resumes at the next set without duplicating completed sets (2.0s)
+  ✓  43 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:158:3 › Layer 4 — live-workout flow › set logs carry units and a stable session identity across exercises (2.0s)
+  ✘  45 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:210:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly (2.7s)
+  ✓  44 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:190:3 › Layer 4 — grind log › logging a task through the form persists and renders the total (4.5s)
+  ✓  46 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:220:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals (4.3s)
+  ✓  47 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:239:3 › Layer 4 — wellness habits › toggle persists to wellness:done:<today> and syncs habit definitions (4.3s)
+  ✓  49 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:294:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap (3.8s)
+  ✓  51 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:349:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history (3.8s)
+  ✓  50 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:313:3 › Layer 4 — skills tracker › logging a session persists into cali_skills_v1 and re-renders (4.2s)
+  ✓  52 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in grind_log_v1 degrades to empty state without page errors (3.3s)
+  ✓  53 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors (2.1s)
+  ✓  48 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:257:3 › Layer 4 — wellness habits › completing every habit awards +25 XP synergy exactly once (8.1s)
+  ✓  54 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors (2.7s)
+  ✓  55 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors (2.7s)
+  ✓  56 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors (3.2s)
+  ✓  58 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors (2.7s)
+  ✓  57 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in long_goals_v1 degrades to empty state without page errors (3.4s)
+  ✓  59 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:378:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors (2.8s)
+  ✓  60 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:411:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere (3.2s)
+  ✓  61 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL / resolves to the NEXUS|Dashboard|Home page (3.2s)
+  ✓  62 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /health resolves to the Wellness|Health page (3.1s)
+  ✓  63 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Calisthenics Strength — NEXUS page (2.7s)
+  ✓  67 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:460:3 › Layer 4 — navigation and routing › unknown path returns a 404 status (257ms)
+  ✓  64 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /grind resolves to the Grind page (2.3s)
+  ✓  65 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:446:5 › Layer 4 — navigation and routing › clean URL /skills resolves to the Skills|Progress|Calisthenics page (2.2s)
+  ✓  66 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:454:3 › Layer 4 — navigation and routing › legacy .html URLs still resolve (3.0s)
+  ✓  69 [chromium-mobile] › e2e\layer5-sync.spec.js:16:3 › layer5 — sync RPC protocol › saves via set_state RPC after one passphrase prompt, hydrates from get_state (3.0s)
+  ✓  70 [chromium-mobile] › e2e\layer5-sync.spec.js:37:3 › layer5 — sync RPC protocol › a rejected passphrase locks the client and retains writes until re-entry (3.0s)
+  ✓  68 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:466:3 › Layer 4 — navigation and routing › navbar link navigates with the exit-transition and lands intact (5.1s)
+  ✓  71 [chromium-mobile] › e2e\layer5-sync.spec.js:55:3 › layer5 — sync RPC protocol › offline writes collapse to one queued entry and flush on reconnect (3.3s)
+  ✓  72 [chromium-mobile] › e2e\layer5-sync.spec.js:70:3 › layer5 — sync RPC protocol › NexusEvents pushes the migration event shape through append_events (3.8s)
+  ✓  73 [webkit-mobile] › e2e\layer5-sync.spec.js:16:3 › layer5 — sync RPC protocol › saves via set_state RPC after one passphrase prompt, hydrates from get_state (3.2s)
+  ✓  74 [webkit-mobile] › e2e\layer5-sync.spec.js:37:3 › layer5 — sync RPC protocol › a rejected passphrase locks the client and retains writes until re-entry (3.5s)
+  ✓  75 [webkit-mobile] › e2e\layer5-sync.spec.js:55:3 › layer5 — sync RPC protocol › offline writes collapse to one queued entry and flush on reconnect (3.5s)
+  ✓  76 [webkit-mobile] › e2e\layer5-sync.spec.js:70:3 › layer5 — sync RPC protocol › NexusEvents pushes the migration event shape through append_events (3.2s)
+
+
+  1) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:210:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /XP to next rank|Top rank reached/
+    Received string:  "1 XP to Diamond I"
+
+      215 |       await expect(page.locator('#xpTotal')).toHaveText('6,999');
+      216 |       const right = await page.locator('#xpBarRight').textContent();
+    > 217 |       expect(right).toMatch(/XP to next rank|Top rank reached/);
+          |                     ^
+      218 |     });
+      219 |
+      220 |     test('max rank shows "Top rank reached" and the dashboard mirrors totals', async ({ deterministic }) => {
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:217:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:210:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /XP to next rank|Top rank reached/
+    Received string:  "1 XP to Diamond I"
+
+      215 |       await expect(page.locator('#xpTotal')).toHaveText('6,999');
+      216 |       const right = await page.locator('#xpBarRight').textContent();
+    > 217 |       expect(right).toMatch(/XP to next rank|Top rank reached/);
+          |                     ^
+      218 |     });
+      219 |
+      220 |     test('max rank shows "Top rank reached" and the dashboard mirrors totals', async ({ deterministic }) => {
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:217:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:210:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:210:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+  74 passed (56.1s)

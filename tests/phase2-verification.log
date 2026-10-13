@@ -1,0 +1,1568 @@
+
+> nexus@1.0.0 test
+> npm run test:unit && npm --prefix tests test
+
+
+> nexus@1.0.0 test:unit
+> node --test tests/unit/*.test.cjs
+
+✔ build generates reproducible content-hash inventory and rejects missing assets (1873.4457ms)
+✔ eventFromLog maps normal XP, workout bonus and habit bonus to the right modules (1.9769ms)
+✔ event ids are deterministic per source so replays never duplicate (0.9775ms)
+✔ eventFromSession and eventFromHabit validate shape and dates (1.7514ms)
+✔ eventFromWorkout marks done/finished sessions only (1.4344ms)
+✔ appendLocal persists locally and dedupes by id (0.8714ms)
+✔ normalize rejects malformed events and fills ids/timestamps (0.7478ms)
+✔ migration preserves legacy data, gates every RPC and accepts idempotent client events (3013.5681ms)
+✔ rank ladder is 15 ranks at 500 XP with exact boundaries (2.4135ms)
+✔ totalXP counts grind XP plus fixed bonuses, deduped by id (1.0944ms)
+✔ muscle ranks: first set is Opal III and every 10 further sets advances a step (1.5921ms)
+✔ streak counts consecutive days back from today (1.4725ms)
+✔ attributes use the 7-day window and OVR is the average score (1.441ms)
+✔ empty state produces zero XP, bottom rank, zero OVR (0.9105ms)
+✔ validDate rejects malformed dates and future dates (0.6684ms)
+✔ muscle map is unranked without snapshots and excludes warmups/unknown legacy sets (25.1297ms)
+✔ rank boundaries and max rank are exact (6.2455ms)
+✔ all XP sources dedupe by date with fixed fixtures (1.1026ms)
+✔ retained Gym completion survives a new unfinished live session (1.3492ms)
+✔ zero targets and null rows do not throw or create fake scores (0.8693ms)
+✔ empty progression is zero with 15 ranks (0.7873ms)
+✔ rank boundaries use 500 XP with uncapped levels (1.3015ms)
+✔ workout evidence and legacy synergy award only one bonus per date (1.3459ms)
+✔ four attributes saturate equally and wellness bonuses are date-deduplicated (1.5397ms)
+✔ offline writes collapse, load protects pending local data, reconnect flushes (20.9024ms)
+✔ hydrate captures local data before remote mirror updates (1.7695ms)
+✔ new writes arriving during flush survive its acknowledgement (12.2385ms)
+✔ backfill inserts missing data once, never overwrites remote, ignores private config (2.5469ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hung CDN import settles offline instead of pending (29.7073ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+[NEXUS sync] writes retained for retry Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hung queries time out and keep offline writes queued (61.7787ms)
+✔ empty reconnect finishes with a settled status (1.1537ms)
+[NEXUS sync] load failed; using local copy Error: NEXUS sync timed out
+    at Timeout.<anonymous> (evalmachine.<anonymous>:46:113)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+✔ hydration cannot wipe writes made while a read is pending (10008.0187ms)
+✔ missing passphrase gates remote access and prompts once per device (1.1023ms)
+✔ rejected passphrase is dropped until the user re-enters it (0.9449ms)
+✔ too-short passphrase prompt answer is ignored (0.7128ms)
+✔ same-day saves retain distinct sessions and update rather than duplicate (4.3979ms)
+✔ legacy payloads migrate without discarding finished history (0.8209ms)
+✔ rejected sync save cannot falsely report a successful local save (0.9377ms)
+✔ cloud saves receive all retained sessions (0.9299ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10234.4488
+
+> nexus-os-tests@1.0.0 test
+> playwright test
+
+
+Running 313 tests using 4 workers
+
+  ✓    4 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › calisthenics — clean load, landmarks, fonts (nexus-dark, desktop) (1.2s)
+  ✓    3 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › wellness — clean load, landmarks, fonts (nexus-dark, desktop) (1.4s)
+  ✓    2 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › gym — clean load, landmarks, fonts (nexus-dark, desktop) (1.5s)
+  ✓    1 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › dashboard — clean load, landmarks, fonts (nexus-dark, desktop) (1.5s)
+  ✓    8 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › offline — clean load, landmarks, fonts (nexus-dark, desktop) (349ms)
+  ✓    6 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › facescan — clean load, landmarks, fonts (nexus-dark, desktop) (734ms)
+  ✓    7 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › live-workout — clean load, landmarks, fonts (nexus-dark, desktop) (838ms)
+  ✓    5 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › grind — clean load, landmarks, fonts (nexus-dark, desktop) (1.4s)
+  ✓    9 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › dashboard — clean load, landmarks, fonts (arctic-white, desktop) (1.2s)
+  ✓   10 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › wellness — clean load, landmarks, fonts (arctic-white, desktop) (1.3s)
+  ✓   11 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › gym — clean load, landmarks, fonts (arctic-white, desktop) (1.4s)
+  ✓   12 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › calisthenics — clean load, landmarks, fonts (arctic-white, desktop) (1.3s)
+  ✓   14 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › facescan — clean load, landmarks, fonts (arctic-white, desktop) (793ms)
+  ✓   16 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › offline — clean load, landmarks, fonts (arctic-white, desktop) (375ms)
+  ✓   13 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › grind — clean load, landmarks, fonts (arctic-white, desktop) (1.3s)
+  ✓   15 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › live-workout — clean load, landmarks, fonts (arctic-white, desktop) (1.2s)
+  ✓   18 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › wellness — clean load, landmarks, fonts (periwinkle, desktop) (1.2s)
+  ✓   17 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › dashboard — clean load, landmarks, fonts (periwinkle, desktop) (1.3s)
+  ✓   19 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › gym — clean load, landmarks, fonts (periwinkle, desktop) (1.3s)
+  ✓   20 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › calisthenics — clean load, landmarks, fonts (periwinkle, desktop) (1.0s)
+  ✓   22 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › facescan — clean load, landmarks, fonts (periwinkle, desktop) (617ms)
+  ✓   24 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › offline — clean load, landmarks, fonts (periwinkle, desktop) (308ms)
+  ✓   21 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › grind — clean load, landmarks, fonts (periwinkle, desktop) (1.1s)
+  ✓   23 [chromium-desktop] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › live-workout — clean load, landmarks, fonts (periwinkle, desktop) (917ms)
+  ✓   25 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › dashboard — tokens resolve + body contrast (nexus-dark) (1.5s)
+  ✓   26 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › wellness — tokens resolve + body contrast (nexus-dark) (1.4s)
+  ✓   28 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › calisthenics — tokens resolve + body contrast (nexus-dark) (1.4s)
+  ✓   27 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › gym — tokens resolve + body contrast (nexus-dark) (1.6s)
+  ✓   30 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › facescan — tokens resolve + body contrast (nexus-dark) (840ms)
+  ✓   31 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › live-workout — tokens resolve + body contrast (nexus-dark) (1.0s)
+  ✓   29 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › grind — tokens resolve + body contrast (nexus-dark) (1.5s)
+  ✓   32 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › dashboard — tokens resolve + body contrast (arctic-white) (1.7s)
+  ✓   33 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › wellness — tokens resolve + body contrast (arctic-white) (1.5s)
+  ✓   35 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › calisthenics — tokens resolve + body contrast (arctic-white) (1.5s)
+  ✓   37 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › facescan — tokens resolve + body contrast (arctic-white) (732ms)
+  ✓   34 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › gym — tokens resolve + body contrast (arctic-white) (1.7s)
+  ✓   36 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › grind — tokens resolve + body contrast (arctic-white) (1.4s)
+  ✓   38 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › live-workout — tokens resolve + body contrast (arctic-white) (1.0s)
+  ✓   40 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › wellness — tokens resolve + body contrast (periwinkle) (1.2s)
+  ✓   39 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › dashboard — tokens resolve + body contrast (periwinkle) (1.2s)
+  ✓   44 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › facescan — tokens resolve + body contrast (periwinkle) (515ms)
+  ✓   42 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › calisthenics — tokens resolve + body contrast (periwinkle) (838ms)
+  ✓   41 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › gym — tokens resolve + body contrast (periwinkle) (1.3s)
+  ✓   43 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › grind — tokens resolve + body contrast (periwinkle) (1.2s)
+  ✓   45 [chromium-desktop] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › live-workout — tokens resolve + body contrast (periwinkle) (992ms)
+  ✓   47 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › dashboard — clean load, overflow, tap targets (nexus-dark, mobile) (946ms)
+  ✓   48 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › wellness — clean load, overflow, tap targets (nexus-dark, mobile) (962ms)
+  ✓   50 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › calisthenics — clean load, overflow, tap targets (nexus-dark, mobile) (790ms)
+  ✓   49 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › gym — clean load, overflow, tap targets (nexus-dark, mobile) (913ms)
+  ✓   52 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › facescan — clean load, overflow, tap targets (nexus-dark, mobile) (362ms)
+  ✓   53 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › live-workout — clean load, overflow, tap targets (nexus-dark, mobile) (495ms)
+  ✓   54 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › offline — clean load, overflow, tap targets (nexus-dark, mobile) (219ms)
+  ✓   51 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › grind — clean load, overflow, tap targets (nexus-dark, mobile) (907ms)
+  ✓   56 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › wellness — clean load, overflow, tap targets (arctic-white, mobile) (900ms)
+  ✓   55 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › dashboard — clean load, overflow, tap targets (arctic-white, mobile) (1.1s)
+  ✓   57 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › gym — clean load, overflow, tap targets (arctic-white, mobile) (1.0s)
+  ✓   60 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › facescan — clean load, overflow, tap targets (arctic-white, mobile) (401ms)
+  ✓   58 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › calisthenics — clean load, overflow, tap targets (arctic-white, mobile) (898ms)
+  ✓   59 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › grind — clean load, overflow, tap targets (arctic-white, mobile) (886ms)
+  ✓   62 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › offline — clean load, overflow, tap targets (arctic-white, mobile) (244ms)
+  ✓   61 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › live-workout — clean load, overflow, tap targets (arctic-white, mobile) (567ms)
+  ✓   65 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › gym — clean load, overflow, tap targets (periwinkle, mobile) (755ms)
+  ✓   63 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › dashboard — clean load, overflow, tap targets (periwinkle, mobile) (862ms)
+  ✓   64 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › wellness — clean load, overflow, tap targets (periwinkle, mobile) (886ms)
+  ✓   68 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › facescan — clean load, overflow, tap targets (periwinkle, mobile) (342ms)
+  ✓   66 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › calisthenics — clean load, overflow, tap targets (periwinkle, mobile) (681ms)
+  ✓   67 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › grind — clean load, overflow, tap targets (periwinkle, mobile) (801ms)
+  ✓   70 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › offline — clean load, overflow, tap targets (periwinkle, mobile) (224ms)
+  ✓   69 [chromium-desktop] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › live-workout — clean load, overflow, tap targets (periwinkle, mobile) (512ms)
+  ✓   72 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › wellness — nexus-dark (desktop) (2.4s)
+  ✓   71 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › dashboard — nexus-dark (desktop) (2.6s)
+  ✓   46 [chromium-desktop] › e2e\layer1-page-health.spec.js:292:5 › page health — desktop matrix › live theme switching › switching themes causes no layout shift and persists after reload (8.7s)
+  ✓   73 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › gym — nexus-dark (desktop) (2.7s)
+  ✓   76 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › facescan — nexus-dark (desktop) (1.2s)
+  ✓   77 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › live-workout — nexus-dark (desktop) (1.3s)
+  ✓   78 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › offline — nexus-dark (desktop) (494ms)
+  ✓   75 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › grind — nexus-dark (desktop) (1.9s)
+  ✓   74 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — nexus-dark › calisthenics — nexus-dark (desktop) (2.1s)
+  ✓   79 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › dashboard — arctic-white (desktop) (2.4s)
+  ✓   82 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › calisthenics — arctic-white (desktop) (2.0s)
+  ✓   81 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › gym — arctic-white (desktop) (2.6s)
+  ✓   80 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › wellness — arctic-white (desktop) (3.2s)
+  ✓   84 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › facescan — arctic-white (desktop) (1.3s)
+  ✓   86 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › offline — arctic-white (desktop) (521ms)
+  ✓   85 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › live-workout — arctic-white (desktop) (1.3s)
+  ✓   83 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — arctic-white › grind — arctic-white (desktop) (2.4s)
+  ✓   87 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › dashboard — periwinkle (desktop) (1.9s)
+  ✓   88 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › wellness — periwinkle (desktop) (2.2s)
+  ✓   89 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › gym — periwinkle (desktop) (2.1s)
+  ✓   90 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › calisthenics — periwinkle (desktop) (1.6s)
+  ✓   94 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › offline — periwinkle (desktop) (410ms)
+  ✓   92 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › facescan — periwinkle (desktop) (909ms)
+  ✓   91 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › grind — periwinkle (desktop) (1.6s)
+  ✓   93 [chromium-desktop] › e2e\layer2-visual.spec.js:84:9 › visual — full pages › pages — periwinkle › live-workout — periwinkle (desktop) (1.3s)
+  ✓   95 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › dashboard — nexus-dark (mobile) (1.5s)
+  ✓   96 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › wellness — nexus-dark (mobile) (1.7s)
+  ✓   98 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › calisthenics — nexus-dark (mobile) (1.2s)
+  ✓   97 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › gym — nexus-dark (mobile) (1.7s)
+  ✓  102 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › offline — nexus-dark (mobile) (289ms)
+  ✓  100 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › facescan — nexus-dark (mobile) (733ms)
+  ✓  101 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › live-workout — nexus-dark (mobile) (757ms)
+  ✓   99 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — nexus-dark › grind — nexus-dark (mobile) (1.4s)
+  ✓  103 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › dashboard — arctic-white (mobile) (1.4s)
+  ✓  106 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › calisthenics — arctic-white (mobile) (1.2s)
+  ✓  104 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › wellness — arctic-white (mobile) (1.6s)
+  ✓  105 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › gym — arctic-white (mobile) (1.9s)
+  ✓  108 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › facescan — arctic-white (mobile) (682ms)
+  ✓  109 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › live-workout — arctic-white (mobile) (818ms)
+  ✓  110 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › offline — arctic-white (mobile) (321ms)
+  ✓  107 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — arctic-white › grind — arctic-white (mobile) (1.4s)
+  ✓  111 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › dashboard — periwinkle (mobile) (1.2s)
+  ✓  114 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › calisthenics — periwinkle (mobile) (1.1s)
+  ✓  112 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › wellness — periwinkle (mobile) (1.5s)
+  ✓  113 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › gym — periwinkle (mobile) (1.5s)
+  ✓  118 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › offline — periwinkle (mobile) (286ms)
+  ✓  116 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › facescan — periwinkle (mobile) (605ms)
+  ✓  115 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › grind — periwinkle (mobile) (1.2s)
+  ✓  117 [chromium-desktop] › e2e\layer2-visual.spec.js:97:11 › visual — full pages › pages — mobile viewports › mobile — periwinkle › live-workout — periwinkle (mobile) (761ms)
+  ✓  122 [chromium-desktop] › e2e\layer2-visual.spec.js:150:5 › visual — components in isolation › seeded-state components › dashboard bento card — seeded data (2.5s)
+  ✓  121 [chromium-desktop] › e2e\layer2-visual.spec.js:136:3 › visual — components in isolation › command palette modal — open state (3.0s)
+  ✓  120 [chromium-desktop] › e2e\layer2-visual.spec.js:127:3 › visual — components in isolation › theme dropdown — open state (3.5s)
+  ✓  123 [chromium-desktop] › e2e\layer2-visual.spec.js:158:5 › visual — components in isolation › seeded-state components › grind log — category grid with seeded XP (2.1s)
+  ✓  119 [chromium-desktop] › e2e\layer2-visual.spec.js:117:3 › visual — components in isolation › navbar — each theme (5.2s)
+  ✓  127 [chromium-desktop] › e2e\layer2-visual.spec.js:196:3 › visual — components in isolation › offline page — card (419ms)
+  ✓  124 [chromium-desktop] › e2e\layer2-visual.spec.js:166:3 › visual — components in isolation › dashboard goals with long content (2.5s)
+  ✓  125 [chromium-desktop] › e2e\layer2-visual.spec.js:181:3 › visual — components in isolation › gym tracker — exercise list rows (2.4s)
+  ✓  126 [chromium-desktop] › e2e\layer2-visual.spec.js:189:3 › visual — components in isolation › skills progression — panel and tabs (1.8s)
+  ✓  131 [chromium-desktop] › e2e\layer3-animations.spec.js:93:5 › Layer 3 — ambient orbs › wellness: real click at orb center reaches underlying interactive content (3.5s)
+  ✓  130 [chromium-desktop] › e2e\layer3-animations.spec.js:44:5 › Layer 3 — ambient orbs › wellness: orbs are decorative, behind content and click-through (4.4s)
+  ✓  128 [chromium-desktop] › e2e\layer3-animations.spec.js:44:5 › Layer 3 — ambient orbs › dashboard: orbs are decorative, behind content and click-through (5.5s)
+  ✓  129 [chromium-desktop] › e2e\layer3-animations.spec.js:93:5 › Layer 3 — ambient orbs › dashboard: real click at orb center reaches underlying interactive content (5.8s)
+  ✓  133 [chromium-desktop] › e2e\layer3-animations.spec.js:93:5 › Layer 3 — ambient orbs › gym: real click at orb center reaches underlying interactive content (2.4s)
+  ✓  132 [chromium-desktop] › e2e\layer3-animations.spec.js:44:5 › Layer 3 — ambient orbs › gym: orbs are decorative, behind content and click-through (2.5s)
+  ✓  134 [chromium-desktop] › e2e\layer3-animations.spec.js:44:5 › Layer 3 — ambient orbs › calisthenics: orbs are decorative, behind content and click-through (2.2s)
+  ✓  135 [chromium-desktop] › e2e\layer3-animations.spec.js:93:5 › Layer 3 — ambient orbs › calisthenics: real click at orb center reaches underlying interactive content (2.1s)
+  ✓  137 [chromium-desktop] › e2e\layer3-animations.spec.js:93:5 › Layer 3 — ambient orbs › grind: real click at orb center reaches underlying interactive content (2.2s)
+  ✓  136 [chromium-desktop] › e2e\layer3-animations.spec.js:44:5 › Layer 3 — ambient orbs › grind: orbs are decorative, behind content and click-through (2.4s)
+  ✓  138 [chromium-desktop] › e2e\layer3-animations.spec.js:115:5 › Layer 3 — animation liveness › dashboard: CSS animations run and finite entrance animations settle (2.6s)
+  ✓  139 [chromium-desktop] › e2e\layer3-animations.spec.js:159:5 › Layer 3 — animation liveness › dashboard: no elements stuck at opacity 0 after entrance (2.7s)
+  ✓  140 [chromium-desktop] › e2e\layer3-animations.spec.js:115:5 › Layer 3 — animation liveness › wellness: CSS animations run and finite entrance animations settle (2.2s)
+  ✓  141 [chromium-desktop] › e2e\layer3-animations.spec.js:159:5 › Layer 3 — animation liveness › wellness: no elements stuck at opacity 0 after entrance (2.6s)
+  ✓  142 [chromium-desktop] › e2e\layer3-animations.spec.js:115:5 › Layer 3 — animation liveness › gym: CSS animations run and finite entrance animations settle (2.6s)
+  ✓  143 [chromium-desktop] › e2e\layer3-animations.spec.js:159:5 › Layer 3 — animation liveness › gym: no elements stuck at opacity 0 after entrance (2.6s)
+  ✓  144 [chromium-desktop] › e2e\layer3-animations.spec.js:115:5 › Layer 3 — animation liveness › calisthenics: CSS animations run and finite entrance animations settle (2.0s)
+  ✓  145 [chromium-desktop] › e2e\layer3-animations.spec.js:159:5 › Layer 3 — animation liveness › calisthenics: no elements stuck at opacity 0 after entrance (2.0s)
+  ✓  148 [chromium-desktop] › e2e\layer3-animations.spec.js:187:3 › Layer 3 — animation liveness › skeleton shimmer stops once real content mounts (1.3s)
+  ✓  150 [chromium-desktop] › e2e\layer3-animations.spec.js:215:3 › Layer 3 — easing tokens › --nx-anim-spring is consumed by interactive animation rules (1ms)
+  ✓  149 [chromium-desktop] › e2e\layer3-animations.spec.js:204:3 › Layer 3 — easing tokens › overshoot easing token resolves on every page that loads animations.css (1.2s)
+  ✓  146 [chromium-desktop] › e2e\layer3-animations.spec.js:115:5 › Layer 3 — animation liveness › grind: CSS animations run and finite entrance animations settle (2.5s)
+  ✓  147 [chromium-desktop] › e2e\layer3-animations.spec.js:159:5 › Layer 3 — animation liveness › grind: no elements stuck at opacity 0 after entrance (2.3s)
+  ✓  151 [chromium-desktop] › e2e\layer3-animations.spec.js:228:5 › Layer 3 — prefers-reduced-motion › dashboard: reduced motion kills ambient layers + infinite loops, UI stays usable (1.6s)
+  ✓  154 [chromium-desktop] › e2e\layer3-animations.spec.js:228:5 › Layer 3 — prefers-reduced-motion › calisthenics: reduced motion kills ambient layers + infinite loops, UI stays usable (1.4s)
+  ✓  152 [chromium-desktop] › e2e\layer3-animations.spec.js:228:5 › Layer 3 — prefers-reduced-motion › wellness: reduced motion kills ambient layers + infinite loops, UI stays usable (2.0s)
+  ✓  153 [chromium-desktop] › e2e\layer3-animations.spec.js:228:5 › Layer 3 — prefers-reduced-motion › gym: reduced motion kills ambient layers + infinite loops, UI stays usable (2.1s)
+  ✓  155 [chromium-desktop] › e2e\layer3-animations.spec.js:228:5 › Layer 3 — prefers-reduced-motion › grind: reduced motion kills ambient layers + infinite loops, UI stays usable (1.4s)
+  ✓  157 [chromium-desktop] › e2e\layer3-animations.spec.js:322:3 › Layer 3 — overlays open/close cleanly › theme dropdown: open/close leaves no overlay and no scroll lock (2.1s)
+  ✓  158 [chromium-desktop] › e2e\layer3-animations.spec.js:354:3 › Layer 3 — overlays open/close cleanly › wellness tabs: switching tabs swaps panels without stuck classes or errors (2.4s)
+  ✓  159 [chromium-desktop] › e2e\layer3-animations.spec.js:374:3 › Layer 3 — overlays open/close cleanly › gym day tabs: clicking tabs updates active state and exercise list re-renders (2.6s)
+  ✓  156 [chromium-desktop] › e2e\layer3-animations.spec.js:281:3 › Layer 3 — overlays open/close cleanly › command palette: focus input, filter results, close via Escape, no scroll lock (3.8s)
+  ✓  161 [chromium-desktop] › e2e\layer3-animations.spec.js:397:5 › Layer 3 — layout stability (CLS) › wellness: no cumulative layout shift during animated load (2.0s)
+  ✓  160 [chromium-desktop] › e2e\layer3-animations.spec.js:397:5 › Layer 3 — layout stability (CLS) › dashboard: no cumulative layout shift during animated load (2.9s)
+  ✓  163 [chromium-desktop] › e2e\layer3-animations.spec.js:397:5 › Layer 3 — layout stability (CLS) › calisthenics: no cumulative layout shift during animated load (2.3s)
+  ✓  162 [chromium-desktop] › e2e\layer3-animations.spec.js:397:5 › Layer 3 — layout stability (CLS) › gym: no cumulative layout shift during animated load (2.6s)
+  ✓  164 [chromium-desktop] › e2e\layer3-animations.spec.js:397:5 › Layer 3 — layout stability (CLS) › grind: no cumulative layout shift during animated load (2.6s)
+  ✓  165 [chromium-desktop] › e2e\layer3-animations.spec.js:432:3 › Layer 3 — rAF / timer / DOM leaks › cursor-glow rAF loop stays at a constant per-frame rate (3.3s)
+  ✘  168 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels (1.3s)
+  ✓  166 [chromium-desktop] › e2e\layer3-animations.spec.js:465:3 › Layer 3 — rAF / timer / DOM leaks › repeated ripple interactions do not accumulate transient nodes (3.3s)
+  ✓  169 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:47:3 › Layer 4 — gym tracker › switching day tabs swaps the exercise list (1.6s)
+  ✓  167 [chromium-desktop] › e2e\layer3-animations.spec.js:491:3 › Layer 3 — rAF / timer / DOM leaks › open/close palette 5 times leaves no orphaned animation frames or panels (4.8s)
+  ✓  170 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:94:3 › Layer 4 — gym tracker › completion state persists across reload (1.7s)
+  ✘  172 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs (928ms)
+  ✓  171 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:62:3 › Layer 4 — gym tracker › marking workout done awards +50 XP exactly once and writes the done map (2.1s)
+  ✓  173 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:137:3 › Layer 4 — live-workout flow › reload resumes at the next set without duplicating completed sets (984ms)
+  ✘  175 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:209:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly (331ms)
+  ✓  174 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:157:3 › Layer 4 — live-workout flow › set logs carry units and a stable session identity across exercises (1.1s)
+  ✘  177 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:219:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals (231ms)
+  ✓  176 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:189:3 › Layer 4 — grind log › logging a task through the form persists and renders the total (1.6s)
+  ✓  179 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:238:3 › Layer 4 — wellness habits › toggle persists to wellness:done:<today> and syncs habit definitions (1.7s)
+  ✓  181 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:310:3 › Layer 4 — skills tracker › logging a session persists into cali_skills_v1 and re-renders (1.7s)
+  ✘  182 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:346:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history (1.2s)
+  ✓  183 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in grind_log_v1 degrades to empty state without page errors (1.2s)
+  ✓  178 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:255:3 › Layer 4 — wellness habits › completing every habit awards +25 XP synergy exactly once (7.5s)
+  ✘  180 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:292:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap (9.6s)
+  ✘  184 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors (8.9s)
+  ✘  185 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors (9.3s)
+  ✓  188 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in long_goals_v1 degrades to empty state without page errors (1.3s)
+  ✘  186 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors (9.3s)
+  ✘  191 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:408:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere (1.4s)
+  ✘  187 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors (9.2s)
+  ✓  192 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL / resolves to the NEXUS|Dashboard|Home page (1.1s)
+  ✓  194 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /health resolves to the Wellness|Health page (1.1s)
+  ✓  195 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /grind resolves to the Grind page (1.1s)
+  ✘  189 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors (9.1s)
+  ✓  196 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /skills resolves to the Skills|Progress|Calisthenics page (1.1s)
+  ✓  198 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:455:3 › Layer 4 — navigation and routing › unknown path returns a 404 status (284ms)
+  ✘  190 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors (9.6s)
+  ✓  197 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:449:3 › Layer 4 — navigation and routing › legacy .html URLs still resolve (1.2s)
+  ✓  200 [chromium-desktop] › e2e\layer5-sync.spec.js:38:3 › layer5 — sync RPC protocol › a rejected passphrase locks the client and retains writes until re-entry (1.1s)
+  ✓  201 [chromium-desktop] › e2e\layer5-sync.spec.js:16:3 › layer5 — sync RPC protocol › saves via set_state RPC after one passphrase prompt, hydrates from get_state (1.3s)
+  ✓  199 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:461:3 › Layer 4 — navigation and routing › navbar link navigates with the exit-transition and lands intact (3.1s)
+  ✓  202 [chromium-desktop] › e2e\layer5-sync.spec.js:54:3 › layer5 — sync RPC protocol › offline writes collapse to one queued entry and flush on reconnect (1.4s)
+  ✓  203 [chromium-desktop] › e2e\layer5-sync.spec.js:69:3 › layer5 — sync RPC protocol › NexusEvents pushes the migration event shape through append_events (1.2s)
+  ✘  193 [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Gym page (9.3s)
+  ✓  205 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:47:3 › Layer 4 — gym tracker › switching day tabs swaps the exercise list (2.7s)
+  ✘  204 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels (2.5s)
+  ✓  206 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:62:3 › Layer 4 — gym tracker › marking workout done awards +50 XP exactly once and writes the done map (3.1s)
+  ✓  207 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:94:3 › Layer 4 — gym tracker › completion state persists across reload (2.2s)
+  ✘  208 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs (1.7s)
+  ✓  209 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:137:3 › Layer 4 — live-workout flow › reload resumes at the next set without duplicating completed sets (1.4s)
+  ✓  210 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:157:3 › Layer 4 — live-workout flow › set logs carry units and a stable session identity across exercises (1.6s)
+  ✘  212 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:219:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals (193ms)
+  ✘  214 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:209:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly (268ms)
+  ✓  211 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:189:3 › Layer 4 — grind log › logging a task through the form persists and renders the total (2.6s)
+  ✓  213 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:238:3 › Layer 4 — wellness habits › toggle persists to wellness:done:<today> and syncs habit definitions (2.9s)
+  ✓  217 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:310:3 › Layer 4 — skills tracker › logging a session persists into cali_skills_v1 and re-renders (2.3s)
+  ✘  218 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:346:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history (1.6s)
+  ✓  215 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:255:3 › Layer 4 — wellness habits › completing every habit awards +25 XP synergy exactly once (5.9s)
+  ✓  219 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in grind_log_v1 degrades to empty state without page errors (2.3s)
+  ✘  216 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:292:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap (10.8s)
+  ✘  220 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors (9.8s)
+  ✘  221 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors (11.0s)
+  ✘  222 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors (11.1s)
+  ✓  224 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in long_goals_v1 degrades to empty state without page errors (2.2s)
+  ✘  225 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:408:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere (2.2s)
+  ✓  228 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL / resolves to the NEXUS|Dashboard|Home page (2.1s)
+  ✘  223 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors (10.7s)
+  ✓  229 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /health resolves to the Wellness|Health page (2.1s)
+  ✓  231 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /grind resolves to the Grind page (2.2s)
+  ✓  232 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /skills resolves to the Skills|Progress|Calisthenics page (1.8s)
+  ✘  226 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors (11.2s)
+  ✘  227 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors (11.5s)
+  ✓  234 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:455:3 › Layer 4 — navigation and routing › unknown path returns a 404 status (248ms)
+  ✓  233 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:449:3 › Layer 4 — navigation and routing › legacy .html URLs still resolve (3.1s)
+  ✓  235 [chromium-mobile] › e2e\layer5-sync.spec.js:16:3 › layer5 — sync RPC protocol › saves via set_state RPC after one passphrase prompt, hydrates from get_state (2.2s)
+  ✓  236 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:461:3 › Layer 4 — navigation and routing › navbar link navigates with the exit-transition and lands intact (3.6s)
+  ✓  237 [chromium-mobile] › e2e\layer5-sync.spec.js:38:3 › layer5 — sync RPC protocol › a rejected passphrase locks the client and retains writes until re-entry (2.8s)
+  ✓  238 [chromium-mobile] › e2e\layer5-sync.spec.js:54:3 › layer5 — sync RPC protocol › offline writes collapse to one queued entry and flush on reconnect (2.9s)
+  ✘  230 [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Gym page (11.5s)
+  -  240 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › dashboard — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  242 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › gym — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  241 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › wellness — clean load, landmarks, fonts (nexus-dark, desktop)
+  ✓  239 [chromium-mobile] › e2e\layer5-sync.spec.js:69:3 › layer5 — sync RPC protocol › NexusEvents pushes the migration event shape through append_events (2.9s)
+  -  243 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › calisthenics — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  244 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › grind — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  245 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › facescan — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  246 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › live-workout — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  247 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: NEXUS Dark › offline — clean load, landmarks, fonts (nexus-dark, desktop)
+  -  249 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › wellness — clean load, landmarks, fonts (arctic-white, desktop)
+  -  248 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › dashboard — clean load, landmarks, fonts (arctic-white, desktop)
+  -  250 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › gym — clean load, landmarks, fonts (arctic-white, desktop)
+  -  252 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › facescan — clean load, landmarks, fonts (arctic-white, desktop)
+  -  251 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › calisthenics — clean load, landmarks, fonts (arctic-white, desktop)
+  -  253 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › grind — clean load, landmarks, fonts (arctic-white, desktop)
+  -  254 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › live-workout — clean load, landmarks, fonts (arctic-white, desktop)
+  -  255 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Arctic White › offline — clean load, landmarks, fonts (arctic-white, desktop)
+  -  256 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › dashboard — clean load, landmarks, fonts (periwinkle, desktop)
+  -  257 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › wellness — clean load, landmarks, fonts (periwinkle, desktop)
+  -  258 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › gym — clean load, landmarks, fonts (periwinkle, desktop)
+  -  259 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › calisthenics — clean load, landmarks, fonts (periwinkle, desktop)
+  -  262 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › live-workout — clean load, landmarks, fonts (periwinkle, desktop)
+  -  260 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › grind — clean load, landmarks, fonts (periwinkle, desktop)
+  -  261 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › facescan — clean load, landmarks, fonts (periwinkle, desktop)
+  -  264 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › dashboard — tokens resolve + body contrast (nexus-dark)
+  -  263 [webkit-mobile] › e2e\layer1-page-health.spec.js:209:9 › page health — desktop matrix › theme: Focus › offline — clean load, landmarks, fonts (periwinkle, desktop)
+  -  266 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › gym — tokens resolve + body contrast (nexus-dark)
+  -  265 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › wellness — tokens resolve + body contrast (nexus-dark)
+  -  267 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › calisthenics — tokens resolve + body contrast (nexus-dark)
+  -  268 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › grind — tokens resolve + body contrast (nexus-dark)
+  -  270 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › live-workout — tokens resolve + body contrast (nexus-dark)
+  -  269 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — nexus-dark › facescan — tokens resolve + body contrast (nexus-dark)
+  -  272 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › wellness — tokens resolve + body contrast (arctic-white)
+  -  273 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › gym — tokens resolve + body contrast (arctic-white)
+  -  271 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › dashboard — tokens resolve + body contrast (arctic-white)
+  -  274 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › calisthenics — tokens resolve + body contrast (arctic-white)
+  -  275 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › grind — tokens resolve + body contrast (arctic-white)
+  -  276 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › facescan — tokens resolve + body contrast (arctic-white)
+  -  277 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — arctic-white › live-workout — tokens resolve + body contrast (arctic-white)
+  -  278 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › dashboard — tokens resolve + body contrast (periwinkle)
+  -  280 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › gym — tokens resolve + body contrast (periwinkle)
+  -  279 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › wellness — tokens resolve + body contrast (periwinkle)
+  -  282 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › grind — tokens resolve + body contrast (periwinkle)
+  -  281 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › calisthenics — tokens resolve + body contrast (periwinkle)
+  -  283 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › facescan — tokens resolve + body contrast (periwinkle)
+  -  285 [webkit-mobile] › e2e\layer1-page-health.spec.js:292:5 › page health — desktop matrix › live theme switching › switching themes causes no layout shift and persists after reload
+  -  284 [webkit-mobile] › e2e\layer1-page-health.spec.js:256:11 › page health — desktop matrix › theme tokens and contrast per page › tokens — periwinkle › live-workout — tokens resolve + body contrast (periwinkle)
+  ✓  286 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › dashboard — clean load, overflow, tap targets (nexus-dark, mobile) (4.4s)
+  ✓  287 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › wellness — clean load, overflow, tap targets (nexus-dark, mobile) (4.1s)
+  ✓  289 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › calisthenics — clean load, overflow, tap targets (nexus-dark, mobile) (4.1s)
+  ✓  288 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › gym — clean load, overflow, tap targets (nexus-dark, mobile) (4.3s)
+  ✓  293 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › offline — clean load, overflow, tap targets (nexus-dark, mobile) (1.6s)
+  ✓  290 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › grind — clean load, overflow, tap targets (nexus-dark, mobile) (4.9s)
+  ✓  291 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › facescan — clean load, overflow, tap targets (nexus-dark, mobile) (4.5s)
+  ✓  292 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: NEXUS Dark › live-workout — clean load, overflow, tap targets (nexus-dark, mobile) (4.6s)
+  ✓  294 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › dashboard — clean load, overflow, tap targets (arctic-white, mobile) (3.9s)
+  ✓  297 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › calisthenics — clean load, overflow, tap targets (arctic-white, mobile) (4.9s)
+  ✓  295 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › wellness — clean load, overflow, tap targets (arctic-white, mobile) (5.3s)
+  ✓  296 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › gym — clean load, overflow, tap targets (arctic-white, mobile) (5.2s)
+  ✓  298 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › grind — clean load, overflow, tap targets (arctic-white, mobile) (5.5s)
+  ✓  301 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › offline — clean load, overflow, tap targets (arctic-white, mobile) (1.9s)
+  ✓  303 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › wellness — clean load, overflow, tap targets (periwinkle, mobile) (1.5s)
+  ✓  299 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › facescan — clean load, overflow, tap targets (arctic-white, mobile) (4.5s)
+  ✓  304 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › gym — clean load, overflow, tap targets (periwinkle, mobile) (1.2s)
+  ✓  302 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › dashboard — clean load, overflow, tap targets (periwinkle, mobile) (3.0s)
+  ✓  300 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Arctic White › live-workout — clean load, overflow, tap targets (arctic-white, mobile) (4.9s)
+  ✓  307 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › facescan — clean load, overflow, tap targets (periwinkle, mobile) (934ms)
+  ✓  309 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › offline — clean load, overflow, tap targets (periwinkle, mobile) (870ms)
+  ✓  306 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › grind — clean load, overflow, tap targets (periwinkle, mobile) (1.9s)
+  ✓  305 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › calisthenics — clean load, overflow, tap targets (periwinkle, mobile) (2.1s)
+  ✓  308 [webkit-mobile] › e2e\layer1-page-health.spec.js:342:9 › page health — mobile matrix › theme: Focus › live-workout — clean load, overflow, tap targets (periwinkle, mobile) (4.6s)
+  ✓  310 [webkit-mobile] › e2e\layer5-sync.spec.js:16:3 › layer5 — sync RPC protocol › saves via set_state RPC after one passphrase prompt, hydrates from get_state (4.2s)
+  ✓  311 [webkit-mobile] › e2e\layer5-sync.spec.js:38:3 › layer5 — sync RPC protocol › a rejected passphrase locks the client and retains writes until re-entry (4.2s)
+  ✓  312 [webkit-mobile] › e2e\layer5-sync.spec.js:54:3 › layer5 — sync RPC protocol › offline writes collapse to one queued entry and flush on reconnect (4.4s)
+  ✓  313 [webkit-mobile] › e2e\layer5-sync.spec.js:69:3 › layer5 — sync RPC protocol › NexusEvents pushes the migration event shape through append_events (4.5s)
+
+
+  1) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   "Mon · Push",
+    -   "Tue · Pull",
+    -   "Thu · Legs",
+    -   "Fri · Full",
+    +   "Mon · Push + Core",
+    +   "Tue · Pull + Core",
+    +   "Thu · Legs + Core",
+    +   "Fri · Arms + Aesthetics",
+      ]
+
+      36 |
+      37 |     const labels = await page.locator('.day-tab-label').allTextContents();
+    > 38 |     expect(labels.map((t) => t.trim())).toEqual([
+         |                                         ^
+      39 |       'Mon · Push', 'Tue · Pull', 'Thu · Legs', 'Fri · Full',
+      40 |     ]);
+      41 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:38:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      131 |
+      132 |     expect(result.logCount).toBe(3);
+    > 133 |     expect(result.finishedSession).toBe(true);
+          |                                    ^
+      134 |     expect(result.sessions).toBeGreaterThanOrEqual(1);
+      135 |   });
+      136 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:133:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:209:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+
+    Error: Playwright Test did not expect test.use() to be called here.
+    Most common reasons include:
+    - You are calling test.use() in a configuration file.
+    - You are calling test.use() in a file that is imported by the configuration file.
+    - You have two different versions of @playwright/test. This usually happens
+      when one of the dependencies in your package.json depends on @playwright/test.
+    - You are calling test.use() from an async test.describe() block. Only sync ones are supported.
+
+      210 |       const { page } = deterministic;
+      211 |       // 6999 XP → still one rank below max; progress bar shows remaining XP.
+    > 212 |       await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 6999, cat: 'code', date: '2026-03-14', ts: 1 }] })));
+          |                  ^
+      213 |       await openPage({ page }, '/grind');
+      214 |       await expect(page.locator('#xpTotal')).toHaveText('6,999');
+      215 |       const right = await page.locator('#xpBarRight').textContent();
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:212:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:219:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals 
+
+    Error: Playwright Test did not expect test.use() to be called here.
+    Most common reasons include:
+    - You are calling test.use() in a configuration file.
+    - You are calling test.use() in a file that is imported by the configuration file.
+    - You have two different versions of @playwright/test. This usually happens
+      when one of the dependencies in your package.json depends on @playwright/test.
+    - You are calling test.use() from an async test.describe() block. Only sync ones are supported.
+
+      219 |     test('max rank shows "Top rank reached" and the dashboard mirrors totals', async ({ deterministic }) => {
+      220 |       const { page } = deterministic;
+    > 221 |       await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 9000, cat: 'code', date: '2026-03-14', ts: 1 }] })));
+          |                  ^
+      222 |
+      223 |       await openPage({ page }, '/grind');
+      224 |       await expect(page.locator('#xpTotal')).toHaveText('9,000');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:221:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:292:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.habit-streak').first()
+    Expected: "4d"
+    Received: "🔥3d"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveText" with timeout 8000ms
+      - waiting for locator('.habit-streak').first()
+        20 × locator resolved to <span class="habit-streak hot">🔥3d</span>
+           - unexpected value "🔥3d"
+
+
+      300 |       // Completing today extends the displayed streak.
+      301 |       await page.locator('.habit-check').first().click();
+    > 302 |       await expect(streak).toHaveText('4d');
+          |                            ^
+      303 |     });
+      304 |   });
+      305 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:302:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:346:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "yesterday"
+    Received string:    "
+            Fri Mar 13
+            20
+            sec
+            earlier
+            🏆 Best
+            ×
+          "
+
+      352 |       expect(notes.length).toBeGreaterThanOrEqual(2);
+      353 |       // Rendered newest-first (most recent session at the top).
+    > 354 |       expect(notes[0]).toContain('yesterday');
+          |                        ^
+      355 |       expect(notes[1]).toContain('earlier');
+      356 |     });
+      357 |   });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:354:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      385 |       await expect(page.locator('body')).toBeVisible();
+    > 386 |       await expect(page.locator('#syncStatusBadge')).toBeAttached();
+          |                                                      ^
+      387 |     });
+      388 |   }
+      389 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      385 |       await expect(page.locator('body')).toBeVisible();
+    > 386 |       await expect(page.locator('#syncStatusBadge')).toBeAttached();
+          |                                                      ^
+      387 |     });
+      388 |   }
+      389 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      385 |       await expect(page.locator('body')).toBeVisible();
+    > 386 |       await expect(page.locator('#syncStatusBadge')).toBeAttached();
+          |                                                      ^
+      387 |     });
+      388 |   }
+      389 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      385 |       await expect(page.locator('body')).toBeVisible();
+    > 386 |       await expect(page.locator('#syncStatusBadge')).toBeAttached();
+          |                                                      ^
+      387 |     });
+      388 |   }
+      389 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      385 |       await expect(page.locator('body')).toBeVisible();
+    > 386 |       await expect(page.locator('#syncStatusBadge')).toBeAttached();
+          |                                                      ^
+      387 |     });
+      388 |   }
+      389 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      385 |       await expect(page.locator('body')).toBeVisible();
+    > 386 |       await expect(page.locator('#syncStatusBadge')).toBeAttached();
+          |                                                      ^
+      387 |     });
+      388 |   }
+      389 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:408:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere 
+
+    Error: NaN-flavoured text leaked into dashboard:
+    (function () {
+      'use strict';
+
+      // ───────────────────────────────────────────
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "(function () {
+    +   'use strict';
+    +
+    +   // ───────────────────────────────────────────",
+    + ]
+
+      422 |         return out;
+      423 |       });
+    > 424 |       expect(bad, `NaN-flavoured text leaked into dashboard:\n${bad.join('\n')}`).toEqual([]);
+          |                                                                                   ^
+      425 |     });
+      426 |   });
+      427 | });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:424:83
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Gym page 
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected pattern: /Gym/i
+    Received string:  "Calisthenics Strength — NEXUS"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 8000ms
+        19 × locator resolved to <html lang="en" data-theme="nexus-dark" data-initial-route="gym" class="nexus-ready nx-motion-ready">…</html>
+           - unexpected value "Calisthenics Strength — NEXUS"
+
+
+      442 |       const { page } = deterministic;
+      443 |       await openPage({ page }, url);
+    > 444 |       await expect(page).toHaveTitle(title);
+          |                          ^
+      445 |       await expect(page.locator('header.navbar[data-navbar]')).toBeVisible();
+      446 |     });
+      447 |   }
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:444:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-desktop\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-desktop\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   "Mon · Push",
+    -   "Tue · Pull",
+    -   "Thu · Legs",
+    -   "Fri · Full",
+    +   "Mon · Push + Core",
+    +   "Tue · Pull + Core",
+    +   "Thu · Legs + Core",
+    +   "Fri · Arms + Aesthetics",
+      ]
+
+      36 |
+      37 |     const labels = await page.locator('.day-tab-label').allTextContents();
+    > 38 |     expect(labels.map((t) => t.trim())).toEqual([
+         |                                         ^
+      39 |       'Mon · Push', 'Tue · Pull', 'Thu · Legs', 'Fri · Full',
+      40 |     ]);
+      41 |
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:38:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-dbae8-ith-the-expected-day-labels-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      131 |     });
+      132 |
+    > 133 |     expect(result.logCount).toBe(3);
+          |                                    ^
+      134 |     expect(result.finishedSession).toBe(true);
+      135 |     expect(result.sessions).toBeGreaterThanOrEqual(1);
+      136 |   });
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:133:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-62888--session-persists-with-logs-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:209:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+
+    Error: Playwright Test did not expect test.use() to be called here.
+    Most common reasons include:
+    - You are calling test.use() in a configuration file.
+    - You are calling test.use() in a file that is imported by the configuration file.
+    - You have two different versions of @playwright/test. This usually happens
+      when one of the dependencies in your package.json depends on @playwright/test.
+    - You are calling test.use() from an async test.describe() block. Only sync ones are supported.
+
+      210 |     test('diamond-boundary XP renders rank + next-rank labels exactly', async ({ deterministic }) => {
+      211 |       const { page } = deterministic;
+    > 212 |       // 6999 XP → still one rank below max; progress bar shows remaining XP.
+          |                  ^
+      213 |       await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 6999, cat: 'code', date: '2026-03-14', ts: 1 }] })));
+      214 |       await openPage({ page }, '/grind');
+      215 |       await expect(page.locator('#xpTotal')).toHaveText('6,999');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:212:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-99577-nk-next-rank-labels-exactly-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  18) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:219:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals 
+
+    Error: Playwright Test did not expect test.use() to be called here.
+    Most common reasons include:
+    - You are calling test.use() in a configuration file.
+    - You are calling test.use() in a file that is imported by the configuration file.
+    - You have two different versions of @playwright/test. This usually happens
+      when one of the dependencies in your package.json depends on @playwright/test.
+    - You are calling test.use() from an async test.describe() block. Only sync ones are supported.
+
+      219 |
+      220 |     test('max rank shows "Top rank reached" and the dashboard mirrors totals', async ({ deterministic }) => {
+    > 221 |       const { page } = deterministic;
+          |                  ^
+      222 |       await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 9000, cat: 'code', date: '2026-03-14', ts: 1 }] })));
+      223 |
+      224 |       await openPage({ page }, '/grind');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:221:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-6ccbd-he-dashboard-mirrors-totals-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  19) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:292:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.habit-streak').first()
+    Expected: "4d"
+    Received: "🔥3d"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveText" with timeout 8000ms
+      - waiting for locator('.habit-streak').first()
+        20 × locator resolved to <span class="habit-streak hot">🔥3d</span>
+           - unexpected value "🔥3d"
+
+
+      300 |       await expect(streak).toHaveText('🔥3d');
+      301 |
+    > 302 |       // This label counts completed prior days; today is shown by the check.
+          |                            ^
+      303 |       await page.locator('.habit-check').first().click();
+      304 |       await expect(page.locator('.habit-check').first()).toHaveClass(/on/);
+      305 |       await expect(streak).toHaveText('🔥3d');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:302:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-14d3c-d-streak-and-break-on-a-gap-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  20) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:346:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "yesterday"
+    Received string:    "
+            Fri Mar 13
+            20
+            sec
+            earlier
+            🏆 Best
+            ×
+          "
+
+      352 |       await page.waitForFunction(() => !document.querySelector('#skillPanel .nx-skeleton-stack'));
+      353 |
+    > 354 |       const notes = await page.locator('.session-item').allTextContents();
+          |                        ^
+      355 |       expect(notes.length).toBeGreaterThanOrEqual(2);
+      356 |       // Rendered newest-first (most recent session at the top).
+      357 |       expect(notes[0]).toContain('yesterday');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:354:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-b2ec3-by-ts-and-summarize-history-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  21) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |
+      385 |       await openPage({ page }, pageUrl);
+    > 386 |
+          | ^
+      387 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      388 |       await expect(page.locator('body')).toBeVisible();
+      389 |       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-706ae-y-state-without-page-errors-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  22) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |
+      385 |       await openPage({ page }, pageUrl);
+    > 386 |
+          | ^
+      387 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      388 |       await expect(page.locator('body')).toBeVisible();
+      389 |       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-ea6c4-y-state-without-page-errors-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  23) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |
+      385 |       await openPage({ page }, pageUrl);
+    > 386 |
+          | ^
+      387 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      388 |       await expect(page.locator('body')).toBeVisible();
+      389 |       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-aefe8-y-state-without-page-errors-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  24) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |
+      385 |       await openPage({ page }, pageUrl);
+    > 386 |
+          | ^
+      387 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      388 |       await expect(page.locator('body')).toBeVisible();
+      389 |       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-d939a-y-state-without-page-errors-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  25) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |
+      385 |       await openPage({ page }, pageUrl);
+    > 386 |
+          | ^
+      387 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      388 |       await expect(page.locator('body')).toBeVisible();
+      389 |       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-26cf8-y-state-without-page-errors-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  26) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#syncStatusBadge')
+    Expected: attached
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" with timeout 8000ms
+      - waiting for locator('#syncStatusBadge')
+
+
+      384 |
+      385 |       await openPage({ page }, pageUrl);
+    > 386 |
+          | ^
+      387 |       expect(problems, `loading with corrupt ${key} must not throw`).toEqual([]);
+      388 |       await expect(page.locator('body')).toBeVisible();
+      389 |       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:386:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-1234a-y-state-without-page-errors-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  27) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:408:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere 
+
+    Error: NaN-flavoured text leaked into dashboard:
+    (function () {
+      'use strict';
+
+      // ───────────────────────────────────────────
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "(function () {
+    +   'use strict';
+    +
+    +   // ───────────────────────────────────────────",
+    + ]
+
+      422 |           const parent = walker.currentNode.parentElement;
+      423 |           if (!parent || parent.closest('script, style') || !parent.checkVisibility()) continue;
+    > 424 |           const text = walker.currentNode.textContent;
+          |                                                                                   ^
+      425 |           if (hops.some((h) => text.includes(h))) out.push(text.trim().slice(0, 80));
+      426 |         }
+      427 |         return out;
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:424:83
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-b41a1--or-object-renders-anywhere-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  28) [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Gym page 
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected pattern: /Gym/i
+    Received string:  "Calisthenics Strength — NEXUS"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 8000ms
+        19 × locator resolved to <html lang="en" data-theme="nexus-dark" data-initial-route="gym" class="nexus-ready nx-motion-ready">…</html>
+           - unexpected value "Calisthenics Strength — NEXUS"
+
+
+      442 |     { url: '/skills', title: /Skills|Progress|Calisthenics/i },
+      443 |   ];
+    > 444 |
+          | ^
+      445 |   for (const { url, title } of ROUTES) {
+      446 |     test(`clean URL ${url} resolves to the ${title.source} page`, async ({ deterministic }) => {
+      447 |       const { page } = deterministic;
+        at C:\Users\ibrah\OneDrive\Documents\NEXUS-OS\tests\e2e\layer4-feature-logic.spec.js:444:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-mobile\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-mobile\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\layer4-feature-logic-Layer-d0e37-ym-resolves-to-the-Gym-page-chromium-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  28 failed
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:209:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:219:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:292:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:346:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:408:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere 
+    [chromium-desktop] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Gym page 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:33:3 › Layer 4 — gym tracker › 4-day split tabs render with the expected day labels 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:110:3 › Layer 4 — live-workout flow › start → complete sets → session persists with logs 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:209:5 › Layer 4 — grind log › seeded XP totals › diamond-boundary XP renders rank + next-rank labels exactly 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:219:5 › Layer 4 — grind log › seeded XP totals › max rank shows "Top rank reached" and the dashboard mirrors totals 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:292:5 › Layer 4 — wellness habits › streak across midnight (frozen clock) › 3 completed prior days render a 🔥3d streak and break on a gap 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:346:5 › Layer 4 — skills tracker › seeded sessions › sessions render sorted ascending by ts and summarize history 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in cali_skills_v1 degrades to empty state without page errors 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_v1 degrades to empty state without page errors 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in ibrahim_gym_done degrades to empty state without page errors 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in wellness:habits degrades to empty state without page errors 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in nexus_workout_2026-03-15 degrades to empty state without page errors 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:375:5 › Layer 4 — corrupted storage fallbacks › invalid JSON in gym_schedule_v1 degrades to empty state without page errors 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:408:5 › Layer 4 — dashboard NaN scan › edge-case storage › no NaN, undefined, Infinity or [object renders anywhere 
+    [chromium-mobile] › e2e\layer4-feature-logic.spec.js:441:5 › Layer 4 — navigation and routing › clean URL /gym resolves to the Gym page 
+  46 skipped
+  239 passed (3.1m)
