@@ -126,6 +126,10 @@ All colors must use CSS custom properties defined in `themes.css`.
 | `cali_skills_v1` | progression-tab.html | `{ [skill]: { level: number, sessions: [{ date, value, unit, level, note }] } }` |
 | `long_goals_v1` | index.html | Long-term goal definitions |
 | `day_window_v1` | index.html | Wake/sleep times for energy ring |
+| `facescan_history_v1` | facescan.html | Weekly check-in history (`[{ date, rating, ts }]`), synced across devices |
+| `facescan_last_scan` | facescan.html | Latest check-in mirror (`{ date, rating, timestamp }`) read by the dashboard |
+| `nexus_deletions_v1` | sync.js | Synced delete log (`{ [key]: epochMs }`). Tombstoned keys stay deleted on every device |
+| `nexus_sync_written_v1` | sync.js | Device-local last write time per key, used to resolve a delete against a later edit |
 | `nexus-theme` | theme.js | Active theme identifier (`nexus-dark`, `arctic-white`, `periwinkle`); legacy `nexus_theme` remains readable |
 
 ---
@@ -148,6 +152,12 @@ Triggered by `Meta+K` / `Ctrl+K` or topbar `COMMAND` button. Glassmorphism overl
 `window.NEXUS_BACKUP` — globally accessible object:
 - `NEXUS_BACKUP.exportJSON()` → bundles all NEXUS keys into a JSON blob, triggers download `nexus-backup-YYYY-MM-DD.json`.
 - `NEXUS_BACKUP.importJSON(jsonString)` → parses, validates, writes to localStorage, and fires storage event.
+
+### Cloud Delete Propagation (`sync.js`)
+
+`window.NexusSync.remove(key)` deletes the local copy, cancels its queued writes, clears the cloud row (`set_state` with `p_data: null`) and records a tombstone in `nexus_deletions_v1`. Every device reads that log before hydrating or backfilling, so it deletes its own copy and never re-inserts it from legacy data. A local write or backup restore newer than the tombstone wins and removes the tombstone. `load()` resolves `{ deleted: true, data: null }` for tombstoned keys, `hydrate()` returns `null` instead of merging, and `restore()` treats a `null` backup value as a deletion.
+
+The log is re-read on focus, on `online`, and when a tab becomes visible (15s TTL). When applying tombstones removes local keys, `sync.js` dispatches a deferred `nexus:sync-deleted` event on `window` with `detail.keys`, so an already-open page redraws without a reload. Pages that render tracker data listen for it — keep that listener when adding a new synced page.
 
 ### Web Audio Chime & Haptics (`topbar.js`)
 

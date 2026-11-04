@@ -150,6 +150,8 @@ nexus/
 |---|---|---|
 | Goals | `long_goals_v1` | Array of goal objects |
 | Goals | `day_window_v1` | Wake/sleep times for energy ring |
+| FaceScan | `facescan_history_v1` | Weekly check-in history (`[{ date, rating, ts }]`) |
+| FaceScan | `facescan_last_scan` | Latest check-in mirror (`{ date, rating, timestamp }`) |
 | Wellness | `wellness:habits` | Habit item definitions |
 | Wellness | `wellness:done:YYYY-MM-DD` | Array of completed habit IDs |
 | Wellness | `wellness:sleep` | Sleep log entries |
@@ -176,8 +178,12 @@ npm run build   # = node scripts/build.js
 npm run dev     # build + serve dist/
 ```
 
-### 2. Passphrase-gated cloud sync
-Apply `supabase/migrations/20261007000000_rls_passphrase_events.sql` using the database owner's SQL editor, then initialize the passphrase with `select public.set_passphrase(null, 'YOUR-PASSPHRASE');`. Use a long, unique passphrase. Each browser prompts once and stores it in `nexus_passphrase_v1`; every RPC sends it over HTTPS. Rejected credentials leave writes queued and show **Locked**. Passphrase changes are administrator-only; the migration does not provide brute-force throttling. Device storage and same-origin scripts can access the saved passphrase.
+### 2. Server-only cloud sync
+Apply the existing `supabase/migrations/20261007000000_rls_passphrase_events.sql`, then `supabase/migrations/20261012000000_server_only_state.sql` as database owner. Set **server runtime environment variables** on Vercel: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a long unique `NEXUS_SECRET` (at least 8 characters). Do not put service credentials in public assets. No database passphrase initialization is needed for the new transport.
+
+`api/state.js` serves `POST /api/state`. Requests require `X-Nexus-Key` matching `NEXUS_SECRET`. JSON actions: `{ action: 'read', key }`, `{ action: 'write', key, data, insertOnly?: boolean }` (`data: null` deletes), `{ action: 'probe', key }`, `{ action: 'events_read', since?: ISO timestamp }`, and `{ action: 'events_append', events }`. Success is `{ data }`; failures are `{ error }`. Responses are never cached. The service role alone can execute the state/event RPCs; RLS has no allow policies.
+
+Each browser prompts once for the device key and retains it in the existing `nexus_passphrase_v1` storage key for compatibility. Rejected keys are cleared, leave writes queued, and show **Locked**. Device storage and same-origin scripts can access this key; no brute-force throttling is claimed. The static `npm run dev` server does not execute Vercel functions: use a Vercel development runtime for real sync, or keep working locally/offline. Applying migrations and configuring/deploying Vercel are separate operations.
 
 State and event tables deny direct anonymous/authenticated access. Event IDs are text, matching the client's deterministic IDs, and replay is idempotent. Original state documents remain intact. The migration is tested locally with PostgreSQL via PGlite; applying it to a live Supabase project is a separate operation.
 
@@ -190,7 +196,7 @@ npm --prefix tests install
 cd tests && npx playwright install chromium webkit && cd ..
 npm test
 ```
-Root `npm test` runs the existing Node unit tests and the complete Playwright suite against a fresh build. Every human or agent push must follow a green run; do not skip tests. Browser tests isolate Supabase calls and external Chart.js/font requests from live services. No production state is used. The three runtime themes are NEXUS Dark, Arctic White, and Focus (`periwinkle`).
+Root `npm test` runs the existing Node unit tests and the complete Playwright suite against a fresh build. Every human or agent push must follow a green run; do not skip tests. Browser tests isolate Supabase calls and external Chart.js/font requests from live services. No production state is used. The four themes are LOCK IN (`lock-in`), NEXUS Dark, Arctic White, and Focus (`periwinkle`). LOCK IN is a neutral black/white minimal theme. Existing devices switch to it once via `nexus_lock_in_migration_v1`; subsequent user choices persist normally. Live Workout retains its legacy IDs for the original three themes.
 
 The suite includes all eight regression layers: page health, visual baselines, animation behavior, feature logic, RPC sync, real service-worker/offline behavior, measured performance budgets, and axe WCAG A/AA checks plus keyboard focus. Accessibility audits cover each page in the default theme on desktop Chromium, mobile Chromium, and mobile WebKit; they are not a certification of every tab, modal, or theme. Performance budgets are local mocked-network guardrails, not real-device or live-network benchmarks. Run an individual layer with `npm --prefix tests run test:pwa`, `test:performance`, or `test:a11y`.
 

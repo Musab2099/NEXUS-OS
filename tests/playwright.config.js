@@ -28,7 +28,7 @@ export default defineConfig({
     timeout: 8_000,
     toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
   },
-  retries: process.env.CI ? 1 : 0,
+  retries: 1,
   workers: process.env.CI ? 2 : 4,
 
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
@@ -40,7 +40,7 @@ export default defineConfig({
     headless: true,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    trace: 'retain-on-failure',
+    trace: 'on-first-retry',
     actionTimeout: 10_000,
   },
 

@@ -7,6 +7,9 @@
     "build": "node scripts/build.js",
     "test": "npm run test:unit && npm --prefix tests test",
     "test:unit": "node --test tests/unit/*.test.cjs",
+    "test:e2e": "npm --prefix tests test --",
+    "test:headed": "npm --prefix tests run test:headed --",
+    "test:visual": "npm --prefix tests run test:visual --",
     "dev": "node scripts/build.js && npx serve dist",
     "clean": "rm -rf dist"
   },

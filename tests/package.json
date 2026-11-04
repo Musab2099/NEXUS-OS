@@ -6,6 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "test:e2e": "playwright test",
+    "test:headed": "playwright test --headed",
     "test:unit": "node --test unit/",
     "test:visual": "playwright test e2e/layer2-visual.spec.js",
     "test:pwa": "playwright test e2e/layer6-pwa.spec.js",
