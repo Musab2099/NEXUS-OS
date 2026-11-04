@@ -48,6 +48,12 @@
   }
 
   function updateCircadianTinting() {
+    // LOCK IN owns neutral text tokens; circadian tinting must not override them.
+    if (document.documentElement.dataset.theme === 'lock-in') {
+      document.documentElement.style.removeProperty('--t1');
+      document.documentElement.style.removeProperty('--t2');
+      return;
+    }
     var win = getDayWindow();
     var wakeH = timeStrToDecimal(win.wake);
     var sleepH = timeStrToDecimal(win.sleep);
@@ -84,6 +90,7 @@
 
   function initCircadianEngine() {
     updateCircadianTinting();
+    window.addEventListener('nexus-theme-change', updateCircadianTinting);
     /* Store the interval ID so it can be cleared if the engine is ever torn down. */
     var circadianTimer = setInterval(updateCircadianTinting, 60 * 1000);
     // Re-check when window regains focus

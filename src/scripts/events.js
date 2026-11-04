@@ -11,7 +11,11 @@
 (function initNexusEvents() {
   'use strict';
   const LS_KEY = 'nexus_events_v1';
+  // The log is append-only but bounded: a very long history must not grow
+  // localStorage without limit. Oldest events fall off first.
+  const MAX_EVENTS = 5000;
   const MODULES = ['gym', 'grind', 'skills', 'habits'];
+  const listeners = new Map(); // event type (or '*') -> Set<handler>
   const VALID_TYPES = {
     gym: ['workout_done', 'workout_bonus', 'session'],
     grind: ['xp', 'workout_bonus', 'habit_bonus'],
@@ -126,12 +130,39 @@
     return out;
   }
 
+  function cap(events) {
+    return events.length > MAX_EVENTS ? events.slice(events.length - MAX_EVENTS) : events;
+  }
+
+  // In-process pub/sub. `on` returns its own unsubscribe; `'*'` receives every
+  // event. Handlers never break the append that triggered them.
+  function on(type, handler) {
+    if (typeof type !== 'string' || !type || typeof handler !== 'function') return () => {};
+    if (!listeners.has(type)) listeners.set(type, new Set());
+    const group = listeners.get(type);
+    group.add(handler);
+    return () => { group.delete(handler); if (!group.size) listeners.delete(type); };
+  }
+
+  function emit(type, payload) {
+    if (typeof type !== 'string' || !type) return;
+    for (const key of [type, '*']) {
+      const group = listeners.get(key);
+      if (!group) continue;
+      for (const handler of Array.from(group)) {
+        try { handler(payload, type); } catch (error) { console.warn('[NEXUS events] handler failed for ' + type, error); }
+      }
+    }
+  }
+
   function appendLocal(events) {
     const normalized = (Array.isArray(events) ? events : [events]).map(normalize).filter(Boolean);
     if (!normalized.length) return store();
-    const merged = dedupe(store().concat(normalized));
+    const merged = cap(dedupe(store().concat(normalized)));
     persist(merged);
     window.dispatchEvent(new CustomEvent('nexus-events-append', { detail: { count: normalized.length } }));
+    normalized.forEach(event => emit(event.type, event));
+    emit('append', { count: normalized.length, events: normalized });
     return merged;
   }
 
@@ -142,7 +173,7 @@
     return nx._rpc('get_events', {}).then(rows => {
       if (!Array.isArray(rows)) return store();
       const remote = rows.map(row => normalize({ id: row.id, ts: row.ts, module: row.module, type: row.type, value: row.value, meta: row.meta })).filter(Boolean);
-      const merged = dedupe(store().concat(remote));
+      const merged = cap(dedupe(store().concat(remote)));
       persist(merged);
       return merged;
     }).catch(error => { console.warn('[NEXUS events] remote pull failed', error); return store(); });
@@ -173,7 +204,7 @@
   window.NexusSync?.onStatusChange(status => { if (status === 'synced') pushRemote(); });
 
   window.NexusEvents = {
-    LS_KEY, MODULES, normalize, eventFromLog, eventFromSession, eventFromHabit,
-    eventFromWorkout, appendLocal, all, pullRemote, pushRemote, dateKeyOf
+    LS_KEY, MODULES, MAX_EVENTS, normalize, eventFromLog, eventFromSession, eventFromHabit,
+    eventFromWorkout, appendLocal, all, pullRemote, pushRemote, dateKeyOf, emit, on
   };
 })();

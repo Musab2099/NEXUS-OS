@@ -791,3 +791,66 @@ body.topbar-modal-open {
 @media (max-width: 768px) {
   html { touch-action: pan-y; }
 }
+
+/* ── Rank-up moment (progression.js) ─────────────────────────────────────── */
+.rank-up {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.rank-up-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(420px, 90vw);
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--glass-shadow);
+  color: var(--text-primary);
+  pointer-events: auto;
+  animation: rank-up-in 520ms var(--ease-pop) both;
+}
+
+.rank-up-card svg {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  color: var(--a2);
+}
+
+.rank-up-copy { display: flex; flex-direction: column; gap: 2px; }
+.rank-up-kicker { font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--a2); }
+.rank-up-copy strong { font-size: 19px; letter-spacing: -.01em; }
+.rank-up-copy span:last-child { font-size: 11px; color: var(--text-secondary); }
+
+.rank-up-burst {
+  position: absolute;
+  inset: -18px;
+  z-index: -1;
+  border-radius: 30px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--a2) 26%, transparent), transparent 68%);
+  animation: rank-up-glow 1200ms ease-out both;
+}
+
+@keyframes rank-up-in {
+  from { opacity: 0; transform: scale(.82) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes rank-up-glow {
+  from { opacity: 0; transform: scale(.9); }
+  35% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-up-card, .rank-up-burst { animation: none; }
+}

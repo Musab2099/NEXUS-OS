@@ -22,6 +22,7 @@ export const NAV_PAGES = APP_PAGES.filter((p) => p.route !== null);
 
 // ─── Themes ──────────────────────────────────────────────────────────────────
 export const THEMES = [
+  { key: 'lock-in', label: 'LOCK IN' },
   { key: 'nexus-dark', label: 'NEXUS Dark' },
   { key: 'arctic-white', label: 'Arctic White' },
   { key: 'periwinkle', label: 'Focus' },
@@ -56,6 +57,7 @@ export const REQUIRED_CSS_VARS = ['--bg', '--card', '--border', '--t1', '--t2', 
 
 // Expected theme-token values per theme (spot-check tokens, not the full sheet).
 export const THEME_EXPECTATIONS = {
+  'lock-in': { colorScheme: 'dark' },
   'nexus-dark': { colorScheme: 'dark' },
   'arctic-white': { colorScheme: 'light' },
   periwinkle: { colorScheme: 'dark' },

@@ -673,6 +673,7 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
           <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
           <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
           <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
@@ -1253,6 +1254,18 @@
 
   /* INIT */
   renderSleep();renderHabits();loadTodayRec();renderRecHist();refreshRing();renderDreams();loadTodayJournal();renderJHist();
+
+  /* Another device deleted wellness data: sync.js removed the local copies, so
+     redraw from storage. The journal editor is only refilled when the journal
+     itself was deleted, so in-progress typing survives other deletions. */
+  window.addEventListener('nexus:sync-deleted',function(event){
+    var keys=event&&event.detail&&Array.isArray(event.detail.keys)?event.detail.keys:[];
+    renderSleep();renderHabits();loadTodayRec();renderRecHist();refreshRing();renderDreams();
+    if(!keys.length||keys.indexOf('wellness:journal')!==-1){
+      loadTodayJournal();renderJHist();
+      if(activeTab==='journal')renderMoodTrendChart();
+    }
+  });
 
   /* Cross-device hydration: pull wellness keys from Supabase
      (user_id-filtered). Remote wins when present; localStorage is the

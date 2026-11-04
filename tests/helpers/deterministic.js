@@ -7,7 +7,7 @@
  *   2. A seeded Math.random.
  *   3. Seeded localStorage (per test, never shared between tests).
  *   4. Mocked network: fonts (local @font-face), Chart.js (vendored fixture),
- *      Supabase (in-memory store with controllable scenarios).
+ *      the /api/state gateway (in-memory store with controllable scenarios).
  */
 
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, expect } from '@playwright/test';
 import { INTER_FONTFACE_CSS, todayKey } from './index.js';
-import { createSupabaseMock, stubSupabaseModule } from './supabase-mock.js';
+import { createStateGatewayMock } from './supabase-mock.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHART_FIXTURE = fs.readFileSync(path.join(HERE, '../fixtures/chart.umd.min.js'), 'utf8');
@@ -31,6 +31,8 @@ export function makeStorageSeed(entries = {}) {
   return {
     entries: serialized,
     initScript: `(() => {
+      if (sessionStorage.getItem('nexus-test-storage-seeded')) return;
+      sessionStorage.setItem('nexus-test-storage-seeded', '1');
       const seed = ${JSON.stringify(serialized)};
       for (const [key, value] of Object.entries(seed)) {
         try { window.localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)); }
@@ -64,7 +66,7 @@ export const test = base.extend({
     });
 
     // 3. Seeded storage.
-    const seed = makeStorageSeed({ nexus_passphrase_v1: JSON.stringify('correct-passphrase'), ...(det.storage || {}) });
+    const seed = makeStorageSeed({ 'nexus-theme': 'nexus-dark', nexus_lock_in_migration_v1: '1', nexus_passphrase_v1: JSON.stringify('correct-test-key'), ...(det.storage || {}) });
     await page.addInitScript(seed.initScript);
 
     // 4. Network mocks.
@@ -75,9 +77,8 @@ export const test = base.extend({
     await page.route('https://cdn.jsdelivr.net/npm/chart.js@**', (route) =>
       route.fulfill({ contentType: 'application/javascript', body: CHART_FIXTURE })
     );
-    await stubSupabaseModule(page);
-    const supabase = createSupabaseMock();
-    await supabase.attach(page);
+    const gateway = createStateGatewayMock();
+    await gateway.attach(page);
 
     // 5. Failure collectors for assertions.
     const problems = [];
@@ -89,7 +90,7 @@ export const test = base.extend({
     page.on('requestfailed', (r) => failedRequests.push(`${r.url()} → ${r.failure()?.errorText}`));
     page.on('response', (r) => { if (r.status() >= 400) failedRequests.push(`${r.url()} → HTTP ${r.status()}`); });
 
-    await use({ page, supabase, problems: () => problems, failedRequests: () => failedRequests, seed: seed.entries });
+    await use({ page, gateway, problems: () => problems, failedRequests: () => failedRequests, seed: seed.entries });
   },
 });
 

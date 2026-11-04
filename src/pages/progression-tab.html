@@ -754,6 +754,7 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
           <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
           <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
           <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
@@ -1227,6 +1228,14 @@
           renderOverview(); renderTabs(); renderPanel();
         } catch (error) { console.warn('[NEXUS skills] hydration failed', error); }
       }
+      // Another device deleted progression data: the local copy is already gone,
+      // so redraw the overview and clamp the open level to what still exists.
+      window.addEventListener('nexus:sync-deleted', function (event) {
+        const keys = event && event.detail && Array.isArray(event.detail.keys) ? event.detail.keys : [];
+        if (keys.length && keys.indexOf(LS_KEY) === -1) return;
+        renderOverview(); renderTabs(); renderPanel();
+      });
+
       init();
     })();
   </script>

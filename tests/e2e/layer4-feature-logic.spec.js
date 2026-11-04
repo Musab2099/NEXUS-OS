@@ -2,7 +2,7 @@
  * NEXUS-OS — Layer 4: Feature Logic Regression
  *
  * Verifies data flows and business rules across modules, with a frozen clock
- * and mocked Supabase so every assertion is deterministic:
+ * and mocked gateway so every assertion is deterministic:
  *
  *   - Gym: 4-day split tabs, mark-done → +50 XP awarded exactly once,
  *     `ibrahim_gym_done` map written, completion persists across reload.
@@ -21,6 +21,8 @@
  *
  * Runs on chromium-desktop + chromium-mobile (see config testIgnore lists).
  */
+
+import fs from 'node:fs';
 
 import { test, expect, openPage } from '../helpers/deterministic.js';
 
@@ -60,7 +62,7 @@ test.describe('Layer 4 — gym tracker', () => {
   });
 
   test('marking workout done awards +50 XP exactly once and writes the done map', async ({ deterministic }) => {
-    const { page, supabase } = deterministic;
+    const { page, gateway } = deterministic;
     await openPage({ page }, '/gym');
 
     const button = page.locator('#doneBtnEl');
@@ -88,7 +90,7 @@ test.describe('Layer 4 — gym tracker', () => {
     });
     expect(logsAfter.filter((l) => l.xp === 50 && l.date === TODAY)).toHaveLength(1);
 
-    expect(supabase.writes.some((w) => w.key === 'ibrahim_gym_done')).toBe(true);
+    expect(gateway.writes.some((w) => w.key === 'ibrahim_gym_done')).toBe(true);
   });
 
   test('completion state persists across reload', async ({ deterministic }) => {
@@ -233,11 +235,101 @@ test.describe('Layer 4 — grind log', () => {
   });
 });
 
+// ─── Command palette actions ──────────────────────────────────────────────────
+
+test.describe('Layer 4 — command palette actions', () => {
+  test('palette logs +30 focus XP and exposes the chime engine', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/');
+    expect(await page.evaluate(() => typeof window.nexusChime)).toBe('function');
+
+    await page.keyboard.press('Control+k');
+    await page.locator('.nx-command-search input').fill('30 xp');
+    await page.locator('.nx-command-item:has-text("Log 30 XP Deep Work")').click();
+
+    const logs = await page.evaluate(() => JSON.parse(localStorage.getItem('grind_log_v1')).logs);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ name: 'Deep Work', xp: 30, cat: 'focus', date: TODAY });
+    await expect(page.locator('#nexusToast')).toContainText('+30 XP');
+  });
+
+  test('backup export downloads every data key and import restores only allowlisted keys', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => localStorage.setItem('long_goals_v1', JSON.stringify([
+      { id: 'g1', title: 'Deterministic goal', current: 1, target: 10, unit: 'reps', direction: 'up' },
+    ])));
+    await openPage({ page }, '/');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.evaluate(() => window.NEXUS_BACKUP.exportJSON()),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^nexus-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+    expect(backup.app).toBe('NEXUS');
+    expect(backup.data.long_goals_v1).toContain('Deterministic goal');
+    expect(backup.data.nexus_passphrase_v1).toBeUndefined();
+
+    const payload = JSON.stringify({
+      app: 'NEXUS',
+      data: {
+        long_goals_v1: JSON.stringify([{ id: 'g2', title: 'Restored goal', current: 2, target: 4, unit: '', direction: 'up' }]),
+        'nexus_passphrase_v1': JSON.stringify('hijacked'),
+        'evil:key': 'nope',
+      },
+    });
+    const result = await page.evaluate((text) => window.NEXUS_BACKUP.importJSON(text), payload);
+    expect(result).toEqual({ imported: 1, skipped: 2, queued: 0 });
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('long_goals_v1'))[0].title)).toBe('Restored goal');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_passphrase_v1')))).toBe('correct-test-key');
+  });
+
+  test('restored cloud data survives reload and offline retry', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    gateway.seed('long_goals_v1', [{ title: 'Old cloud goal', current: 0, target: 1 }]);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => sessionStorage.getItem('test-offline') !== 'yes' });
+    });
+    await openPage({ page }, '/');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('long_goals_v1') || '[]')[0]?.title)).toBe('Old cloud goal');
+    await page.evaluate(() => sessionStorage.setItem('test-offline', 'yes'));
+    const result = await page.evaluate(() => window.NEXUS_BACKUP.importJSON(JSON.stringify({ app: 'NEXUS', data: {
+      long_goals_v1: JSON.stringify([{ title: 'Restored goal', current: 1, target: 2 }]),
+    } })));
+    expect(result.queued).toBe(1);
+    await page.reload({ waitUntil: 'load' });
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('long_goals_v1'))[0].title)).toBe('Restored goal');
+    expect(gateway.state.get('long_goals_v1')[0].title).toBe('Old cloud goal');
+    await page.evaluate(() => { sessionStorage.removeItem('test-offline'); window.dispatchEvent(new Event('online')); });
+    await expect.poll(() => gateway.state.get('long_goals_v1')[0].title).toBe('Restored goal');
+    await page.reload({ waitUntil: 'load' });
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('long_goals_v1'))[0].title)).toBe('Restored goal');
+  });
+
+  test('palette import accepts a backup file and reloads into restored state', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/');
+    await page.keyboard.press('Control+k');
+    await page.locator('.nx-command-search input').fill('import backup');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('.nx-command-item:has-text("Import Data from JSON File")').click(),
+    ]);
+    await chooser.setFiles({
+      name: 'nexus-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ app: 'NEXUS', data: { day_window_v1: JSON.stringify({ wake: '06:00', sleep: '22:00' }) } })),
+    });
+    await expect(page.locator('#nexusToast')).toContainText('Restored 1 keys');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('day_window_v1')).wake)).toBe('06:00');
+  });
+});
+
 // ─── Wellness habits ─────────────────────────────────────────────────────────
 
 test.describe('Layer 4 — wellness habits', () => {
   test('toggle persists to wellness:done:<today> and syncs habit definitions', async ({ deterministic }) => {
-    const { page, supabase } = deterministic;
+    const { page, gateway } = deterministic;
     await openPage({ page }, '/health');
 
     await page.locator('.tab-btn[data-tab="habits"]').click();
@@ -251,7 +343,7 @@ test.describe('Layer 4 — wellness habits', () => {
 
     expect(await page.evaluate(() => NexusEvents.all().filter(e => e.type === 'habit_done').length)).toBe(1);
     // Default habit definitions only sync after user activity, never at boot.
-    expect(supabase.writes.some((w) => w.key === 'wellness:habits')).toBe(true);
+    expect(gateway.writes.some((w) => w.key === 'wellness:habits')).toBe(true);
   });
 
   test('completing every habit awards +25 XP synergy exactly once', async ({ deterministic }) => {
@@ -362,6 +454,58 @@ test.describe('Layer 4 — skills tracker', () => {
 
 // ─── Corrupted storage fallbacks ─────────────────────────────────────────────
 
+// ─── Rank-up moment ──────────────────────────────────────────────────────────
+
+test.describe('Layer 4 — rank-up moment', () => {
+  const seedRankGain = () => {
+    if (sessionStorage.getItem('rank-seeded')) return;
+    sessionStorage.setItem('rank-seeded', '1');
+    localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'Deep work', xp: 600, cat: 'focus', date: '2026-03-15', ts: 1 }] }));
+    localStorage.setItem('nexus_rank_seen_v1', JSON.stringify({ index: 0, name: 'Opal III' }));
+  };
+
+  test('a new rank celebrates once and does not replay on re-render', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(seedRankGain);
+    await openPage({ page }, '/grind');
+    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await expect(page.locator('#rankUpPop')).toBeVisible();
+    await expect(page.locator('#rankUpPop')).toContainText('Opal II');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_rank_seen_v1')).index)).toBe(1);
+
+    // A repaint or a rehydrate must not replay the celebration.
+    await page.evaluate(() => {
+      document.getElementById('rankUpPop').remove();
+      window.dispatchEvent(new Event('nexus-progression-change'));
+    });
+    await expect(page.locator('#rankUpPop')).toHaveCount(0);
+    await expect(page.locator('#rankName')).toHaveText('Opal II');
+  });
+
+  test('reduced motion records the rank without an animation', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(seedRankGain);
+    await openPage({ page }, '/grind');
+    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await expect(page.locator('#rankUpPop')).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_rank_seen_v1')).index)).toBe(1);
+  });
+
+  test('an unchanged rank never celebrates', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('rank-seeded')) return;
+      sessionStorage.setItem('rank-seeded', '1');
+      localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'Deep work', xp: 600, cat: 'focus', date: '2026-03-15', ts: 1 }] }));
+      localStorage.setItem('nexus_rank_seen_v1', JSON.stringify({ index: 1, name: 'Opal II' }));
+    });
+    await openPage({ page }, '/grind');
+    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await expect(page.locator('#rankUpPop')).toHaveCount(0);
+  });
+});
+
 test.describe('Layer 4 — corrupted storage fallbacks', () => {
   const CORRUPT_CASES = [
     { key: 'grind_log_v1', page: '/' },
@@ -431,7 +575,240 @@ test.describe('Layer 4 — dashboard NaN scan', () => {
   });
 });
 
+// ─── Dashboard wellness + FaceScan ───────────────────────────────────────────
+
+test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
+  test('sleep, journal and FaceScan history render from storage', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      localStorage.setItem('wellness:sleep', JSON.stringify([
+        { id: 1, date: '2026-03-15', bed: '23:30', wake: '07:15', dur: 7.75, q: 4 },
+      ]));
+      localStorage.setItem('wellness:journal', JSON.stringify([
+        { date: '2026-03-15', mood: 'focused', content: 'Shipped the backup engine', ts: 1 },
+      ]));
+      localStorage.setItem('facescan_history_v1', JSON.stringify([
+        { date: '2026-03-10', rating: 7, ts: 1 },
+        { date: '2026-03-14', rating: 8.5, ts: 2 },
+      ]));
+    });
+    await openPage({ page }, '/');
+
+    await expect(page.locator('#wellnessRingVal')).toHaveText('7.8');
+    await expect(page.locator('#wellnessBadges')).toContainText('Journaled');
+    await expect(page.locator('#facescanStatus')).toContainText('8.5/10');
+    await expect(page.locator('#facescanSub')).toContainText('7d avg');
+    await expect(page.locator('#facescanTrend')).toBeVisible();
+    await expect(page.locator('#facescanTrend .facescan-bar:not(.is-empty)')).toHaveCount(2);
+  });
+
+  test('dashboard hydrates cloud goals and day settings and reflects later edits', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    gateway.seed('long_goals_v1', [{ title: 'Cloud goal', current: 2, target: 10, unit: 'reps', direction: 'up' }]);
+    gateway.seed('day_window_v1', { wake: '05:00', sleep: '23:00' });
+    await openPage({ page }, '/');
+    await expect(page.locator('#ltgList')).toContainText('Cloud goal');
+    await expect(page.locator('#ringHoursLabel')).toContainText('5:00 AM');
+    await page.locator('.ltg-update-input').fill('10');
+    await page.locator('.ltg-update-btn').click();
+    await expect(page.locator('#goalsCardStats')).toContainText('Done');
+    await expect(page.locator('#nexusStats')).toContainText('0 / 1');
+    await page.locator('.ltg-row-del').click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('long_goals_v1')))).toEqual([]);
+    await expect(page.locator('#ltgList')).toBeEmpty();
+    await expect(page.locator('#nexusStats')).toContainText('0 / 0');
+  });
+
+  test('dashboard refreshes cloud edits when returning to the page', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    gateway.seed('long_goals_v1', [{ title: 'Original goal', current: 1, target: 5, direction: 'up' }]);
+    await openPage({ page }, '/');
+    await expect(page.locator('#ltgList')).toContainText('Original goal');
+    gateway.seed('long_goals_v1', [{ title: 'Changed on another device', current: 2, target: 5, direction: 'up' }]);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('#ltgList')).toContainText('Changed on another device');
+    gateway.seed('long_goals_v1', []);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('#ltgList')).toBeEmpty();
+  });
+
+  test('dashboard reflects tracker schemas and removes stale values after changes', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('dashboard-schema-seed')) return;
+      sessionStorage.setItem('dashboard-schema-seed', '1');
+      localStorage.setItem('gym_schedule_v1', JSON.stringify([1, 2, 4, 0]));
+      localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ date: '2026-03-15', name: 'Focus', xp: 125, cat: 'focus', ts: 1 }] }));
+      localStorage.setItem('wellness:sleep', JSON.stringify([{ date: '2026-03-15', dur: 8, q: 4, bed: '23:00', wake: '07:00' }]));
+      localStorage.setItem('wellness:journal', JSON.stringify([{ date: '2026-03-15', mood: 'calm', content: 'Keep this entry' }]));
+      localStorage.setItem('cali_skills_v1', JSON.stringify({ planche: { level: 0, sessions: [{ date: '2026-03-15', value: 5 }] }, frontlever: { level: 5 }, backlever: { level: 2 } }));
+      localStorage.setItem('nexus_workout_2026-03-15', JSON.stringify({ data: { source: 'live', finished: false, sessions: [{ source: 'gym', done: true }] } }));
+    });
+    await openPage({ page }, '/');
+    await expect(page.locator('#gymDayName')).toHaveText('Arms + Aesthetics');
+    await expect(page.locator('#grindXPFill')).toHaveCSS('width', /.+px/);
+    expect(await page.locator('#grindXPFill').evaluate(el => el.style.width)).toBe('25%');
+    await expect(page.locator('#caliSkills')).toContainText('Planche Lean');
+    await expect(page.locator('#caliSkills')).toContainText('Full Front Lever');
+    await expect(page.locator('#caliSkills')).toContainText('Back Lever');
+    await expect(page.locator('#streakList')).toContainText('Gym & workouts');
+    await expect(page.locator('#streakList .streak-row').filter({ hasText: 'Gym & workouts' })).toContainText('1d');
+    await page.locator('#qaMood').click();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wellness:journal'))[0].content)).toBe('Keep this entry');
+    await page.evaluate(() => {
+      localStorage.setItem('wellness:sleep', '[]');
+      localStorage.setItem('wellness:journal', '[]');
+      localStorage.setItem('cali_skills_v1', '{}');
+      localStorage.removeItem('nexus_workout_2026-03-15');
+      window.dispatchEvent(new Event('storage'));
+    });
+    await expect(page.locator('#wellnessRingVal')).toHaveText('—');
+    await expect(page.locator('#wellnessRingFill')).toHaveAttribute('stroke-dashoffset', '182.2');
+    await expect(page.locator('#wellnessBadges')).toBeEmpty();
+    await expect(page.locator('#streakList .streak-row').filter({ hasText: 'Gym & workouts' })).toContainText('0d');
+    await expect(page.locator('#caliSkills')).not.toContainText('Full Front Lever');
+  });
+
+  test('dashboard wellness uses the current calendar day before 6am', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.clock.setFixedTime(new Date('2026-03-15T03:00:00'));
+    await page.addInitScript(() => {
+      localStorage.setItem('wellness:sleep', JSON.stringify([{ date: '2026-03-14', dur: 7, q: 3 }]));
+      localStorage.setItem('wellness:journal', JSON.stringify([{ date: '2026-03-14', content: 'Yesterday' }]));
+    });
+    await openPage({ page }, '/');
+    await expect(page.locator('#wellnessRingVal')).toHaveText('—');
+    await expect(page.locator('#wellnessBadges')).toBeEmpty();
+    await page.locator('#qaSleep').click();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wellness:sleep'))[0].date)).toBe('2026-03-15');
+  });
+
+  test('legacy FaceScan migrates to cloud and a fresh device sees it', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('legacy-seeded')) {
+        sessionStorage.setItem('legacy-seeded', '1');
+        localStorage.setItem('facescan_last_scan', JSON.stringify({ date: '2026-03-14', rating: 8, timestamp: '2026-03-14T12:00:00Z' }));
+        localStorage.setItem('nexus_backfill_v1', JSON.stringify({ completedAt: '2026-01-01' }));
+      }
+    });
+    await openPage({ page }, '/facescan.html');
+    await expect.poll(() => gateway.state.get('facescan_history_v1')?.[0]?.rating).toBe(8);
+    await page.evaluate(() => { localStorage.removeItem('facescan_last_scan'); localStorage.removeItem('facescan_history_v1'); });
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#faceResultText')).toContainText('8/10');
+  });
+
+  test('offline legacy migration retries on reconnect without overwriting cloud history', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    gateway.seed('facescan_history_v1', [{ date: '2026-03-14', rating: 9, ts: 2 }]);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => sessionStorage.getItem('test-online') === 'yes' });
+      if (!sessionStorage.getItem('legacy-seeded')) {
+        sessionStorage.setItem('legacy-seeded', '1');
+        localStorage.setItem('facescan_last_scan', JSON.stringify({ date: '2026-03-13', rating: 3 }));
+      }
+    });
+    await openPage({ page }, '/facescan.html');
+    await expect(page.locator('#faceResultText')).toContainText('3/10');
+    await page.evaluate(() => { sessionStorage.setItem('test-online', 'yes'); window.dispatchEvent(new Event('online')); });
+    await expect(page.locator('#faceResultText')).toContainText('9/10');
+    expect(gateway.state.get('facescan_history_v1')[0].rating).toBe(9);
+  });
+
+  test('cloud history wins over legacy data and a clear stays cleared on another device', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    gateway.seed('facescan_history_v1', [{ date: '2026-03-14', rating: 9, ts: 2 }]);
+    gateway.seed('facescan_last_scan', { date: '2026-03-14', rating: 9, timestamp: '2026-03-14T12:00:00Z' });
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('legacy-seeded')) {
+        sessionStorage.setItem('legacy-seeded', '1');
+        localStorage.setItem('facescan_last_result', JSON.stringify({ date: '2026-03-13', rating: 3 }));
+      }
+    });
+    await openPage({ page }, '/facescan.html');
+    await expect(page.locator('#faceResultText')).toContainText('9/10');
+    await page.locator('#faceClear').click();
+    await expect.poll(() => gateway.state.get('facescan_history_v1')).toEqual([]);
+    await expect.poll(() => page.evaluate(() => NexusSync.getStatus())).toBe('synced');
+    await page.evaluate(() => { localStorage.removeItem('facescan_history_v1'); localStorage.removeItem('facescan_last_scan'); });
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#faceResultText')).toHaveText('No check-in saved yet.');
+    await openPage({ page }, '/');
+    await expect(page.locator('#facescanStatus')).toHaveText('No scan logged yet');
+  });
+
+  test('facescan page keeps a check-in history and mirrors the latest scan', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/facescan.html');
+
+    await page.locator('#faceDate').fill('2026-03-08');
+    await page.locator('#faceRating').fill('6.5');
+    await page.locator('#faceSave').click();
+    await page.locator('#faceDate').fill('2026-03-14');
+    await page.locator('#faceRating').fill('8');
+    await page.locator('#faceSave').click();
+
+    await expect(page.locator('#faceResultText')).toContainText('2 check-ins');
+    await expect(page.locator('#faceHistory .face-history-row')).toHaveCount(2);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('facescan_history_v1')))).toHaveLength(2);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('facescan_last_scan')).date)).toBe('2026-03-14');
+
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#faceResultText')).toContainText('8/10');
+    await expect(page.locator('#faceRating')).toHaveValue('8');
+  });
+});
+
 // ─── Navigation & deep links ─────────────────────────────────────────────────
+
+// ─── Deletions from another device ───────────────────────────────────────────
+
+test.describe('Layer 4 — deletions from another device', () => {
+  test('dashboard drops a deleted goal without a reload', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('deletion-seeded')) return;
+      sessionStorage.setItem('deletion-seeded', '1');
+      localStorage.setItem('long_goals_v1', JSON.stringify([{ title: 'Deleted elsewhere', current: 1, target: 5, direction: 'up' }]));
+    });
+    await openPage({ page }, '/');
+    await expect(page.locator('#ltgList')).toContainText('Deleted elsewhere');
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+
+    // Another device deletes the key: the cloud row goes away and a tombstone
+    // is published, so this device must drop its copy instead of re-uploading it.
+    const deletedAt = await page.evaluate(() => Date.now() + 60000);
+    gateway.state.delete('long_goals_v1');
+    gateway.seed('nexus_deletions_v1', { long_goals_v1: deletedAt });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+    await expect(page.locator('#ltgList')).toBeEmpty();
+    await expect(page.locator('#goalsCardTitle')).toHaveText('No Goals Yet');
+    expect(await page.evaluate(() => localStorage.getItem('long_goals_v1'))).toBeNull();
+  });
+
+  test('wellness page drops a deleted sleep log without a reload', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('deletion-seeded')) return;
+      sessionStorage.setItem('deletion-seeded', '1');
+      localStorage.setItem('wellness:sleep', JSON.stringify([{ id: 1, date: '2026-03-15', bed: '23:00', wake: '07:00', dur: 8, q: 4 }]));
+    });
+    await openPage({ page }, '/health');
+    await expect(page.locator('#sleepList .sleep-row')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+
+    const deletedAt = await page.evaluate(() => Date.now() + 60000);
+    gateway.state.delete('wellness:sleep');
+    gateway.seed('nexus_deletions_v1', { 'wellness:sleep': deletedAt });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+    await expect(page.locator('#sleepList .sleep-row')).toHaveCount(0);
+    await expect(page.locator('#sleepList')).toContainText('No sleep logged yet.');
+    expect(await page.evaluate(() => localStorage.getItem('wellness:sleep'))).toBeNull();
+  });
+});
 
 test.describe('Layer 4 — navigation and routing', () => {
   const ROUTES = [

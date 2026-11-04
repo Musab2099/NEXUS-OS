@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    NEXUS — Theme System
    ─────────────────────────────────────────────────────────────────────
-   3 themes: nexus-dark (default), arctic-white, Focus mode (periwinkle id)
+   4 themes: LOCK IN (default), nexus-dark, arctic-white, Focus (periwinkle id)
    Uses data-theme attribute on <html> to switch.
 
    Load AFTER liquid-amethyst.css so these canonical tokens win the cascade.
@@ -256,6 +256,80 @@
   --topbar-bg: rgba(13, 16, 48, 0.82);
   --topbar-border: rgba(129, 140, 248, 0.15);
 
+  color-scheme: dark;
+}
+
+/* LOCK IN — opaque neutral surfaces, clear contrast, no decorative glow.
+   Legacy gradient consumers retain a solid-color gradient for compatibility. */
+[data-theme="lock-in"] {
+  --bg: #080808;
+  --card: #141414;
+  --card-2: #202020;
+  --border: #383838;
+  --bdr-hov: #888888;
+  --shadow: none;
+  --t1: #F5F5F5;
+  --t2: #C2C2C2;
+  --t3: #A0A0A0;
+  --a1: #F5F5F5;
+  --a2: #E5E5E5;
+  --a3: #BDBDBD;
+  --ag: linear-gradient(#F5F5F5, #F5F5F5);
+  --bar: linear-gradient(#E5E5E5, #E5E5E5);
+  --bar2: #E5E5E5;
+  --bar3: #C2C2C2;
+  --bar4: #888888;
+  --sbg: #1B1B1B;
+  --sbdr: #383838;
+  --pill-on: #F5F5F5;
+  --pill-tc: #080808;
+  --logo-c: #F5F5F5;
+  --logo-g: linear-gradient(#F5F5F5, #F5F5F5);
+  --green: #E5E5E5;
+  --amber: #C2C2C2;
+  --red: #F5F5F5;
+  --ring-s: #E5E5E5;
+  --dot-on: #F5F5F5;
+  --hm0: #202020;
+  --hm1: #454545;
+  --hm2: #707070;
+  --hm3: #A0A0A0;
+  --hm4: #E5E5E5;
+  --o1c: #F5F5F5; --o1o: 0;
+  --o2c: #C2C2C2; --o2o: 0;
+  --o3c: #888888; --o3o: 0;
+  --push: #E5E5E5;
+  --pull: #C2C2C2;
+  --legs: #A0A0A0;
+  --core: #888888;
+  --nav-bg: #080808;
+  --topbar-bg: #080808;
+  --topbar-border: #383838;
+  --status-blue: #C2C2C2;
+  --gym-heat: #E5E5E5;
+  --star-color: transparent;
+  --accent-soft: #242424;
+  --accent-glow: none;
+  --glass-blur: none;
+  --r-card: 12px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  /* Live Workout retains its legacy theme runtime and token names. */
+  --bg2: var(--card-2);
+  --glass-hover: var(--card-2);
+  --border-hi: var(--bdr-hov);
+  --muted: var(--t2);
+  --muted2: var(--t3);
+  --glow1: transparent;
+  --glow2: transparent;
+  --core-tint: var(--sbg);
+  --core-border: var(--border);
+  --skill-tint: var(--sbg);
+  --skill-border: var(--border);
+  --btn-fg: var(--bg);
+  --overlay-bg: rgba(0, 0, 0, .88);
+  --ring-c1: var(--a1);
+  --ring-c2: var(--a2);
   color-scheme: dark;
 }
 
@@ -584,7 +658,8 @@
 :root,
 [data-theme="nexus-dark"],
 [data-theme="arctic-white"],
-[data-theme="periwinkle"] {
+[data-theme="periwinkle"],
+[data-theme="lock-in"] {
   --bg-card: var(--card);
   --bg-secondary: var(--sbg);
   --glass: var(--card);
@@ -639,6 +714,15 @@
   --status-blue: #295BBD;
   --gym-heat: #C84470;
   --star-color: color-mix(in srgb, var(--a1) 12%, transparent);
+}
+
+/* Reassert neutral semantics after the shared alias layer. */
+[data-theme="lock-in"] {
+  --status-blue: var(--t2);
+  --gym-heat: var(--a2);
+  --star-color: transparent;
+  --accent-soft: var(--card-2);
+  --accent-glow: none;
 }
 
 /* Legacy class name retained for persisted preferences and old selectors. */

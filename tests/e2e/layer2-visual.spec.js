@@ -137,7 +137,7 @@ test.describe('visual — components in isolation', () => {
     // The absolutely positioned menu lies outside the control's bounds.
     // Capture the actual menu, not the button or unrelated content beneath it.
     await expect(page.locator(SEL.themeButton).first()).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator(SEL.themeMenu).first()).toHaveScreenshot('component-theme-menu-open.png', { maxDiffPixelRatio: 0.01 });
+    await expect(page.locator(SEL.themeMenu).first()).toHaveScreenshot('component-theme-menu-four-options.png', { maxDiffPixelRatio: 0.01 });
   });
 
   test('command palette modal — open state', async ({ deterministic }) => {

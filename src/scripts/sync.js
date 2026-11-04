@@ -1,15 +1,15 @@
-// NEXUS single-user local-first sync. Credentials are injected only at build.
-// Remote access is passphrase-gated: every read/write goes through the
-// get_state/set_state SECURITY DEFINER RPCs (see supabase/migrations). The
-// passphrase is stored locally in localStorage and prompted once per device.
+// NEXUS single-user local-first sync. All remote access uses /api/state.
+// The device key is stored locally; Supabase service credentials stay server-side.
 (function initNexusSync() {
   'use strict';
   const QUEUE_KEY = 'nexus_sync_queue_v1';
   const PASS_KEY = 'nexus_passphrase_v1';
-  const URL = '__SUPABASE_URL__';
-  const KEY = '__SUPABASE_KEY__';
+  const TOMB_KEY = 'nexus_deletions_v1'; // synced delete log: { [key]: epochMs }
+  const WRITE_KEY = 'nexus_sync_written_v1'; // device-local: last local write per key
+  const TOMB_TTL = 15000;
   const TIMEOUT = 10000;
-  let clientPromise = null, client = null, inflight = 0, lastOk = null;
+  let inflight = 0, lastOk = null;
+  let tombCache = null, tombLoad = null, tombCheckedAt = 0;
   let flushPromise = null, serial = Promise.resolve();
   const listeners = [];
   const revisions = new Map();
@@ -18,23 +18,109 @@
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (error) { console.warn('[NEXUS sync] local save failed', error); return false; } }
   function online() { return navigator.onLine !== false; }
   function getPass() { const value = read(PASS_KEY, null); return typeof value === 'string' && value.length ? value : null; }
-  function isAuthError(error) { return !!error && (error.code === 'P1001' || error.code === 'P0003' || error.code === 'P0004' || /passphrase/i.test(error.message || '')); }
-  function clearPass() { try { localStorage.removeItem(PASS_KEY); } catch (_) {} client = null; clientPromise = null; }
+  function isAuthError(error) { return !!error && (error.code === '401' || error.code === '403'); }
+  function clearPass() { try { localStorage.removeItem(PASS_KEY); } catch (_) {} }
   function setPassphrase(value) {
     if (typeof value !== 'string' || value.length < 8) return false;
-    write(PASS_KEY, value); client = null; clientPromise = null; notify(); return true;
+    if (!write(PASS_KEY, value)) return false; notify(); return true;
   }
   function ensurePass() {
     const stored = getPass();
     if (stored) return stored;
     if (typeof window.prompt !== 'function') return null;
     let answer = null;
-    try { answer = window.prompt('Enter your NEXUS sync passphrase (stored on this device):'); } catch (_) { return null; }
+    try { answer = window.prompt('Enter your NEXUS sync key (stored on this device):'); } catch (_) { return null; }
     if (typeof answer !== 'string' || answer.length < 8) return null;
-    write(PASS_KEY, answer);
-    return answer;
+    return write(PASS_KEY, answer) ? answer : null;
   }
   function queue() { const q = read(QUEUE_KEY, []); return Array.isArray(q) ? q.filter(e => e && typeof e.key === 'string') : []; }
+  // Deletions must be explicit. A removed cloud row is indistinguishable from a
+  // key that never existed, so a delete records a tombstone in TOMB_KEY and
+  // clears the mirrored row. Every device reads that log before hydrating or
+  // backfilling, so cleared data stays cleared instead of being restored from
+  // an offline copy on the next device that comes online.
+  function tombstones() {
+    if (tombCache) return tombCache;
+    const stored = read(TOMB_KEY, null);
+    tombCache = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+    return tombCache;
+  }
+  function tombstoneAt(key) { const at = tombstones()[key]; return typeof at === 'number' && at > 0 ? at : 0; }
+  function persistTombstones() { return write(TOMB_KEY, tombstones()); }
+  function setTombstone(key, at) { tombstones()[key] = Math.max(at || 0, tombstoneAt(key)); return persistTombstones(); }
+  function clearTombstone(key) {
+    const map = tombstones();
+    if (!Object.prototype.hasOwnProperty.call(map, key)) return false;
+    delete map[key];
+    persistTombstones();
+    return true;
+  }
+  function writtenAt(key) { const map = read(WRITE_KEY, {}); const at = map && typeof map === 'object' ? map[key] : 0; return typeof at === 'number' ? at : 0; }
+  function markWritten(key, at) {
+    const map = read(WRITE_KEY, {});
+    const next = map && typeof map === 'object' && !Array.isArray(map) ? Object.assign({}, map) : {};
+    next[key] = at || Date.now();
+    return write(WRITE_KEY, next);
+  }
+  // Open pages read local storage once per render, so a delete applied from
+  // another device has to tell them to redraw. Deferred to a task so listeners
+  // can call load()/hydrate() without joining the tombstone refresh in flight.
+  function announceDeletions(keys) {
+    if (!keys || !keys.length) return;
+    const detail = { keys: keys.slice() };
+    setTimeout(() => {
+      try { window.dispatchEvent(new CustomEvent('nexus:sync-deleted', { detail })); } catch (_) {}
+    }, 0);
+  }
+  function applyTombstone(key, at, removed) {
+    if (!isRemovable(key) || !(at > 0)) return false;
+    const pending = queue();
+    // An edit or restore newer than the delete legitimately re-creates the key;
+    // a queued deletion for the same key is not a newer edit.
+    // Strictly newer only: on a timestamp tie the delete wins, which keeps
+    // cleared data cleared instead of resurrecting it from an equal-time write.
+    if (pending.some(entry => entry.key === key && !entry.deleted && (entry.queuedAt || 0) > at) || writtenAt(key) > at) {
+      if (clearTombstone(key)) enqueue(TOMB_KEY, tombstones());
+      return false;
+    }
+    let changed = false;
+    try { if (localStorage.getItem(key) != null) { localStorage.removeItem(key); changed = true; } } catch (_) {}
+    const kept = pending.filter(entry => entry.key !== key || entry.deleted || (entry.queuedAt || 0) > at);
+    if (kept.length !== pending.length) write(QUEUE_KEY, kept);
+    if (changed) {
+      revisions.set(key, (revisions.get(key) || 0) + 1);
+      notify();
+      if (removed) removed.push(key); else announceDeletions([key]);
+    }
+    return changed;
+  }
+  function refreshTombstones(force) {
+    if (!force && tombCheckedAt && Date.now() - tombCheckedAt < TOMB_TTL) return Promise.resolve(tombstones());
+    if (tombLoad) return tombLoad;
+    tombLoad = (async () => {
+      if (!online() || !getPass()) return tombstones();
+      try {
+        const rows = await rpc('get_state', { p_key: TOMB_KEY });
+        const row = Array.isArray(rows) ? rows[0] : rows;
+        const remote = row && row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {};
+        let changed = false;
+        for (const [key, at] of Object.entries(remote)) {
+          if (!isRemovable(key) || typeof at !== 'number' || !(at > 0)) continue;
+          if (at > tombstoneAt(key)) { tombstones()[key] = at; changed = true; }
+        }
+        if (changed) persistTombstones();
+        const removed = [];
+        for (const [key, at] of Object.entries(tombstones())) applyTombstone(key, at, removed);
+        announceDeletions(removed);
+        tombCheckedAt = Date.now();
+      } catch (error) {
+        if (!isAuthError(error)) lastOk = false;
+        console.warn('[NEXUS sync] delete log unavailable; using local copy', error);
+      }
+      return tombstones();
+    })().finally(() => { tombLoad = null; });
+    return tombLoad;
+  }
   function status() {
     if (inflight) return 'pending';
     if (!getPass()) return 'locked'; // a rejected passphrase outranks the connectivity signal
@@ -59,45 +145,28 @@
       return new Response([204, 205, 304].includes(response.status) ? null : body, { status: response.status, statusText: response.statusText, headers: response.headers });
     } finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', abort); }
   }
-  function getClient() {
-    if (client) return Promise.resolve(client);
-    if (clientPromise) return clientPromise;
-    if (URL.includes('__SUPABASE') || KEY.includes('__SUPABASE') || !URL || !KEY) return Promise.reject(new Error('Supabase credentials missing'));
-    const pass = getPass();
-    if (!pass) return Promise.reject(new Error('Passphrase missing'));
-    clientPromise = bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'))
-      .then(mod => {
-        client = mod.createClient(URL, KEY, {
-          auth: { persistSession: false, autoRefreshToken: false },
-          global: { fetch: timedFetch, headers: { 'x-nexus-passphrase': pass } }
-        });
-        return client;
-      })
-      .catch(error => { clientPromise = null; throw error; });
-    return clientPromise;
-  }
-  // Calls a passphrase-gated SECURITY DEFINER RPC. A rejected passphrase is
-  // cleared so the next flush prompts again instead of retrying forever.
-  async function rpc(fn, args) {
+  // Preserve the adapter contract without importing a browser database SDK.
+  async function rpc(fn, args = {}) {
     const pass = ensurePass();
-    if (!pass) throw new Error('Passphrase missing');
-    let result;
-    try {
-      const sb = await getClient();
-      result = await bounded(sb.rpc(fn, args));
-    } catch (error) {
+    if (!pass) throw new Error('NEXUS key missing');
+    const actions = { get_state: 'read', set_state: 'write', nexus_state_updated_at: 'probe', get_events: 'events_read', append_events: 'events_append' };
+    if (!actions[fn]) throw new Error('Unsupported sync action');
+    const body = { action: actions[fn], key: args.p_key, data: args.p_data, insertOnly: args.p_insert_only, since: args.p_since, events: args.events };
+    const response = await bounded(timedFetch('/api/state', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Nexus-Key': pass },
+      cache: 'no-store', body: JSON.stringify(body)
+    }));
+    if (!response.ok) {
+      const error = Object.assign(new Error('NEXUS sync request failed'), { code: String(response.status) });
       if (isAuthError(error)) clearPass();
       throw error;
     }
-    if (result.error) {
-      if (isAuthError(result.error)) clearPass();
-      throw Object.assign(new Error(result.error.message || 'RPC failed'), result.error);
-    }
+    const result = await response.json();
     lastOk = true;
     return result.data;
   }
-  function enqueue(key, data) {
-    const entry = { key, data, queuedAt: Date.now(), id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) };
+  function enqueue(key, data, extra) {
+    const entry = Object.assign({ key, data, queuedAt: Date.now(), id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) }, extra || {});
     write(QUEUE_KEY, queue().filter(e => e.key !== key).concat(entry)); notify(); return entry;
   }
   function removeSent(entries) {
@@ -126,10 +195,96 @@
     return flushPromise;
   }
   function save(key, data) {
+    if (data === null) return remove(key);
+    // Writing after a delete revives the key, so drop the tombstone before the
+    // value is queued and other devices stop treating the key as deleted.
+    const revived = clearTombstone(key);
+    markWritten(key);
     const local = write(key, data);
     revisions.set(key, (revisions.get(key) || 0) + 1);
     const entry = enqueue(key, JSON.parse(JSON.stringify(data)));
+    if (revived) enqueue(TOMB_KEY, tombstones());
     return flushQueue().then(ok => ({ ok: ok && !queue().some(e => e.id === entry.id), local, queued: queue().some(e => e.key === key), error: ok ? null : new Error('Remote save pending') }));
+  }
+  // Deleting a key is a synced operation: the local copy and its pending writes
+  // are dropped, the cloud row is cleared (p_data null), and a tombstone tells
+  // every other device to delete its copy rather than resurrect it.
+  function isRemovable(key) {
+    return typeof key === 'string' && key.length > 0 && [QUEUE_KEY, PASS_KEY, TOMB_KEY, WRITE_KEY, BACKFILL_KEY].indexOf(key) === -1;
+  }
+  function remove(key) {
+    if (!isRemovable(key)) throw new Error('Unsupported sync key');
+    const at = Date.now();
+    try { localStorage.removeItem(key); } catch (error) {
+      console.warn('[NEXUS sync] local delete failed', error);
+      return Promise.resolve({ ok: false, local: false, queued: false, error: new Error('Local delete failed') });
+    }
+    revisions.set(key, (revisions.get(key) || 0) + 1);
+    setTombstone(key, at);
+    write(QUEUE_KEY, queue().filter(entry => entry.key !== key));
+    const entry = enqueue(key, null, { deleted: true });
+    enqueue(TOMB_KEY, tombstones());
+    notify();
+    return flushQueue().then(ok => ({
+      ok: ok && !queue().some(item => item.id === entry.id),
+      local: true,
+      queued: queue().some(item => item.key === key || item.key === TOMB_KEY),
+      error: ok ? null : new Error('Remote delete pending')
+    }));
+  }
+  // Queue the entire restore synchronously before allowing hydration or a reload.
+  // A null value means "deleted": it removes the local copy and syncs the
+  // deletion instead of writing an empty placeholder that other devices keep.
+  function restore(entries, localEntries = {}) {
+    const keys = Object.keys(entries);
+    const localKeys = Object.keys(localEntries);
+    if (!keys.every(isDataKey) || !localKeys.every(key => key === 'nexus-theme' || key === 'nexus_theme' || /^journal:entry:\d{4}-\d{2}-\d{2}$/.test(key))) throw new Error('Unsupported restore key');
+    const at = Date.now();
+    const removals = keys.filter(key => entries[key] == null);
+    const writes = keys.filter(key => entries[key] != null);
+    const before = new Map(keys.concat(localKeys, [TOMB_KEY, WRITE_KEY]).map(key => [key, localStorage.getItem(key)]));
+    const storedWritten = read(WRITE_KEY, {});
+    const writtenNext = storedWritten && typeof storedWritten === 'object' && !Array.isArray(storedWritten) ? Object.assign({}, storedWritten) : {};
+    writes.forEach(key => { writtenNext[key] = at; });
+    const tomb = Object.assign({}, tombstones());
+    removals.forEach(key => { tomb[key] = at; });
+    writes.forEach(key => { delete tomb[key]; });
+    const stamp = at.toString(36) + '-' + Math.random().toString(36).slice(2);
+    const additions = writes.map((key, index) => ({ key, data: entries[key], queuedAt: at, id: stamp + '-' + index }));
+    const deletions = removals.map((key, index) => ({ key, data: null, deleted: true, queuedAt: at, id: stamp + '-d' + index }));
+    try {
+      for (const key of writes) localStorage.setItem(key, JSON.stringify(entries[key]));
+      for (const key of removals) localStorage.removeItem(key);
+      for (const key of localKeys) localStorage.setItem(key, localEntries[key]);
+      if (keys.length) {
+        tombCache = tomb;
+        localStorage.setItem(TOMB_KEY, JSON.stringify(tomb));
+        localStorage.setItem(WRITE_KEY, JSON.stringify(writtenNext));
+        const replacements = new Set(keys.concat([TOMB_KEY]));
+        const tail = { key: TOMB_KEY, data: tomb, queuedAt: at, id: stamp + '-t' };
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(queue().filter(entry => !replacements.has(entry.key)).concat(additions, deletions, [tail])));
+      }
+    } catch (error) {
+      tombCache = null;
+      try {
+        for (const [key, value] of before) {
+          if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+        }
+      } catch (rollbackError) {
+        throw new Error('Restore failed and local rollback was incomplete; check browser storage.');
+      }
+      throw new Error('Restore failed: browser storage could not save the data and sync queue.');
+    }
+    keys.forEach(key => revisions.set(key, (revisions.get(key) || 0) + 1));
+    notify();
+    const ids = new Set(additions.concat(deletions).map(item => item.id));
+    const remaining = () => queue().filter(entry => ids.has(entry.id)).length;
+    if (!keys.length) return Promise.resolve({ queued: 0 });
+    return flushQueue().then(async ok => {
+      // A flush already in flight may have captured an older snapshot.
+      if (ok && remaining()) await flushQueue();
+      return { queued: remaining() };
+    });
   }
   function load(key) {
     const revision = revisions.get(key) || 0;
@@ -142,6 +297,13 @@
   async function loadRemote(key) {
     await backfillPromise;
     const revision = revisions.get(key) || 0;
+    await refreshTombstones();
+    const deletedAt = tombstoneAt(key);
+    if (deletedAt) {
+      applyTombstone(key, deletedAt);
+      // Still tombstoned after applying means no newer local edit exists.
+      if (tombstoneAt(key)) return { data: null, source: 'remote', deleted: true, error: null };
+    }
     if (!online() || !getPass() || queue().some(e => e.key === key)) return { data: read(key, null), source: 'local', error: null };
     inflight++; notify();
     try {
@@ -164,6 +326,8 @@
     if (revision !== (revisions.get(key) || 0)) return read(key, null);
     // A local/queued result must never be passed to a remote-wins merger.
     if (result.source !== 'remote') return result.data;
+    // A deleted key has no data to merge; merging would resurrect it.
+    if (result.deleted) return null;
     const merged = typeof merge === 'function' ? merge(result.data, local) : result.data;
     if (merged != null && JSON.stringify(merged) !== JSON.stringify(result.data)) await save(key, merged);
     return merged;
@@ -171,7 +335,7 @@
   // Insert-only backfill: an existing remote row always wins, even if a second
   // device inserts it between discovery and this request.
   const BACKFILL_KEY = 'nexus_backfill_v1';
-  const fixedKeys = new Set(['ibrahim_gym_v1','ibrahim_gym_done','gym_pr_v1','gym_measurements_v1','gym_schedule_v1','grind_log_v1','cali_skills_v1','long_goals_v1','day_window_v1','wellness:habits','wellness:sleep','wellness:recovery','wellness:dreams','wellness:journal']);
+  const fixedKeys = new Set(['ibrahim_gym_v1','ibrahim_gym_done','gym_pr_v1','gym_measurements_v1','gym_schedule_v1','ibrahim_stretch_v1','grind_log_v1','cali_skills_v1','long_goals_v1','day_window_v1','wellness:habits','wellness:sleep','wellness:recovery','wellness:dreams','wellness:journal','facescan_last_scan','facescan_history_v1']);
   function isDataKey(key) { return fixedKeys.has(key) || /^wellness:done:\d{4}-\d{2}-\d{2}$/.test(key) || /^nexus_workout_\d{4}-\d{2}-\d{2}$/.test(key); }
   const legacyRows = [];
   try {
@@ -184,10 +348,13 @@
     if(read(BACKFILL_KEY,false) || !online() || !getPass()) return false;
     inflight++;notify();
     try {
+      await refreshTombstones(true);
       for(const row of legacyRows) {
+        if (revisions.has(row.key) || queue().some(entry => entry.key === row.key)) continue;
+        if (tombstoneAt(row.key)) continue; // deleted elsewhere; never resurrect it
         const rows = await rpc('get_state', { p_key: row.key });
         const existing = Array.isArray(rows) ? rows[0] : rows;
-        if (existing && existing.data != null) continue;
+        if ((existing && existing.data != null) || revisions.has(row.key) || queue().some(entry => entry.key === row.key)) continue;
         await rpc('set_state', { p_key: row.key, p_data: row.data, p_insert_only: true });
       }
       write(BACKFILL_KEY,{completedAt:new Date().toISOString()});return true;
@@ -198,13 +365,16 @@
   window.addEventListener('online',()=>serialize(backfill));
 
   window.NexusSync = {
-    save, load, hydrate, flush: flushQueue, getStatus: status, isOnline: online,
+    save, remove, restore, isDataKey, isQueued: key => queue().some(entry => entry.key === key), load, hydrate, flush: flushQueue, getStatus: status, isOnline: online, syncDeletions: () => refreshTombstones(true),
     getPassphrase: getPass, setPassphrase,
     _rpc: rpc,
     _dropQueued: key => { write(QUEUE_KEY, queue().filter(e => e.key !== key)); notify(); },
     onStatusChange: fn => { listeners.push(fn); return () => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
   };
-  window.addEventListener('online', () => { lastOk = null; flushQueue(); });
+  window.addEventListener('online', () => { lastOk = null; tombCheckedAt = 0; refreshTombstones(); flushQueue(); });
+  window.addEventListener('focus', () => { tombCheckedAt = 0; refreshTombstones(); });
+  // Mobile browsers may return to a tab without a focus event.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tombCheckedAt = 0; refreshTombstones(); } });
   window.addEventListener('offline', notify);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => flushQueue(), { once: true });
   else setTimeout(flushQueue, 0);

@@ -32,9 +32,14 @@
     .face-btn.primary { border-color:transparent; background:var(--ag); color:#fff; }
     .face-note { margin-top:15px; color:var(--text-muted); font-size:10px; line-height:1.6; }
     .face-result { margin-top:16px; padding:13px; border:1px solid var(--border); border-radius:11px; color:var(--text-secondary); font-size:12px; }
+    .face-history { display:grid; gap:6px; margin-top:11px; padding-top:11px; border-top:1px solid var(--border); }
+    .face-history[hidden] { display:none; }
+    .face-history-row { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--text-secondary); font-size:11px; }
+    .face-history-row strong { color:var(--text-primary); font-variant-numeric:tabular-nums; }
     @media(max-width:600px){ .face-shell{width:min(100% - 24px, var(--face-max));padding-top:28px;} .face-hero{grid-template-columns:1fr;} .face-orb{width:120px;height:120px;justify-self:start;} .face-grid{grid-template-columns:1fr;} }
   </style>
   <script src="/scripts/app.js"></script>
+  <script src="/scripts/sync.js"></script>
   <script src="/scripts/theme.js" defer></script>
   <script src="/scripts/topbar.js" defer></script>
   <script src="/scripts/animations.js" defer></script>
@@ -47,6 +52,7 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
           <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
           <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
           <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
@@ -58,26 +64,155 @@
     <a class="face-back" href="/">← Back to dashboard</a>
     <section class="face-hero"><div><div class="face-kicker">Weekly check-in · FaceScan AI</div><h1 class="face-title">Read the signal.</h1><p class="face-copy">The local FaceScan surface is ready for your weekly reflection. Connect your approved Gemini/Groq workflow later, or record a manual rating now so the dashboard can track consistency without inventing a result.</p></div><div class="face-orb" aria-hidden="true"></div></section>
     <section class="glass face-card nx-anim-card">
-      <h2>Record this week’s check-in</h2><p>Only the date and rating are stored in this browser. No image is uploaded by this placeholder page.</p>
+      <h2>Record this week’s check-in</h2><p>Your date, rating, and save time are stored on this device and may sync to your configured NEXUS cloud. No image is captured or uploaded.</p>
       <div class="face-grid"><div class="face-field"><label for="faceDate">Scan date</label><input id="faceDate" type="date"></div><div class="face-field"><label for="faceRating">Rating / 10</label><input id="faceRating" type="number" min="0" max="10" step="0.1" placeholder="8.5"></div></div>
       <div class="face-actions"><button class="face-btn primary" id="faceSave" type="button">Save check-in</button><button class="face-btn" id="faceClear" type="button">Clear saved result</button></div>
-      <div class="face-result" id="faceResult" role="status">No check-in saved yet.</div>
+      <div class="face-result" id="faceResult" role="status"><span id="faceResultText">No check-in saved yet.</span><div class="face-history" id="faceHistory" hidden></div></div>
       <p class="face-note">When a production FaceScan integration is added, keep its keys server-side or in the project’s approved runtime configuration. This page intentionally does not call external AI services.</p>
     </section>
   </main>
   <script>
     (function () {
-      var key = 'facescan_last_scan';
-      var date = document.getElementById('faceDate');
-      var rating = document.getElementById('faceRating');
-      var result = document.getElementById('faceResult');
+      var HISTORY_KEY = 'facescan_history_v1';
+      var LAST_KEY = 'facescan_last_scan';
+      var LEGACY_KEYS = ['facescan_last_scan', 'facescan_last_result', 'faceScan_last_scan', 'facescan'];
+      var dateInput = document.getElementById('faceDate');
+      var ratingInput = document.getElementById('faceRating');
+      var resultText = document.getElementById('faceResultText');
+      var historyEl = document.getElementById('faceHistory');
+
       function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-      function read() { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
-      function render() { var scan = read(); if (!scan) { result.textContent = 'No check-in saved yet.'; return; } date.value = scan.date || today(); rating.value = scan.rating == null ? '' : scan.rating; result.textContent = 'Saved ' + scan.date + (scan.rating == null ? '' : ' · ' + scan.rating + '/10'); }
-      date.value = today();
-      document.getElementById('faceSave').addEventListener('click', function () { var value = rating.value === '' ? null : Math.max(0, Math.min(10, Number(rating.value))); var scan = { date: date.value || today(), rating: Number.isFinite(value) ? value : null, timestamp: new Date().toISOString() }; try { localStorage.setItem(key, JSON.stringify(scan)); } catch (e) { console.warn('[NEXUS FaceScan] check-in save failed', e); } render(); });
-      document.getElementById('faceClear').addEventListener('click', function () { try { localStorage.removeItem(key); } catch (e) { console.warn('[NEXUS FaceScan] check-in clear failed', e); } rating.value = ''; date.value = today(); render(); });
+      function clean(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        var date = String(entry.date || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+        var rating = entry.rating == null ? null : Number(entry.rating);
+        return { date: date, rating: Number.isFinite(rating) ? Math.max(0, Math.min(10, rating)) : null, ts: Number(entry.ts) || 0 };
+      }
+      function readHistory() {
+        try {
+          var list = JSON.parse(localStorage.getItem(HISTORY_KEY));
+          return Array.isArray(list) ? list.map(clean).filter(Boolean).sort(function (a, b) { return a.date.localeCompare(b.date); }) : null;
+        } catch (error) { return null; }
+      }
+      function legacyScan() {
+        for (var i = 0; i < LEGACY_KEYS.length; i += 1) {
+          try {
+            var scan = JSON.parse(localStorage.getItem(LEGACY_KEYS[i]));
+            if (!scan) continue;
+            var rawDate = scan.date || scan.timestamp || scan.createdAt || scan.scannedAt;
+            var when = rawDate ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate + 'T12:00:00' : rawDate) : null;
+            if (!when || Number.isNaN(when.getTime())) continue;
+            var rating = scan.rating ?? scan.score ?? scan.overallRating;
+            return clean({ date: when.getFullYear() + '-' + String(when.getMonth() + 1).padStart(2, '0') + '-' + String(when.getDate()).padStart(2, '0'), rating: rating, ts: when.getTime() });
+          } catch (error) { }
+        }
+        return null;
+      }
+      function ensureHistory() {
+        var list = readHistory();
+        if (list !== null) return list; // An empty history is an intentional clear.
+        var previous = legacyScan();
+        return previous ? [previous] : [];
+      }
+      function saveHistory(list) {
+        var sorted = list.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+        var latest = sorted[sorted.length - 1] || null;
+        var last = latest ? { date: latest.date, rating: latest.rating, timestamp: new Date(latest.ts || Date.now()).toISOString() } : null;
+        var nx = window.NexusSync;
+        if (nx) {
+          try {
+            nx.restore({ [HISTORY_KEY]: sorted, [LAST_KEY]: last }).then(function (result) {
+              if (result.queued) resultText.textContent += ' · sync pending';
+            }).catch(function (error) { resultText.textContent = 'Save failed: ' + error.message; });
+          } catch (error) { resultText.textContent = 'Save failed: ' + error.message; return false; }
+        } else {
+          try {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(sorted));
+            if (last) localStorage.setItem(LAST_KEY, JSON.stringify(last)); else localStorage.removeItem(LAST_KEY);
+          } catch (error) { resultText.textContent = 'Save failed: ' + error.message; return false; }
+        }
+        return true;
+      }
+      function clearHistory() {
+        return saveHistory([]);
+      }
+      function render() {
+        var list = ensureHistory();
+        var latest = list[list.length - 1];
+        if (!latest) {
+          resultText.textContent = 'No check-in saved yet.';
+          historyEl.hidden = true; historyEl.innerHTML = '';
+          return;
+        }
+        dateInput.value = latest.date || today();
+        ratingInput.value = latest.rating == null ? '' : latest.rating;
+        var rated = list.filter(function (entry) { return entry.rating != null; });
+        var average = rated.length ? rated.reduce(function (sum, entry) { return sum + entry.rating; }, 0) / rated.length : null;
+        resultText.textContent = 'Saved ' + latest.date + (latest.rating == null ? '' : ' · ' + latest.rating + '/10') + ' · ' + list.length + ' check-in' + (list.length === 1 ? '' : 's') + (average == null ? '' : ' · avg ' + average.toFixed(1) + '/10');
+        historyEl.hidden = false;
+        historyEl.innerHTML = list.slice(-5).reverse().map(function (entry) {
+          return '<div class="face-history-row"><span>' + entry.date + '</span><strong>' + (entry.rating == null ? '—' : entry.rating + '/10') + '</strong></div>';
+        }).join('');
+      }
+
+      dateInput.value = today();
+      document.getElementById('faceSave').addEventListener('click', function () {
+        var raw = ratingInput.value;
+        var value = raw === '' ? null : Math.max(0, Math.min(10, Number(raw)));
+        var scan = { date: dateInput.value || today(), rating: Number.isFinite(value) ? value : null, ts: Date.now() };
+        var list = ensureHistory().filter(function (entry) { return entry.date !== scan.date; });
+        list.push(scan);
+        if (saveHistory(list)) render();
+      });
+      document.getElementById('faceClear').addEventListener('click', function () {
+        if (clearHistory()) {
+          ratingInput.value = '';
+          dateInput.value = today();
+          render();
+        }
+      });
+
       render();
+      var hydrating = false;
+      async function hydrateFaceScan() {
+        var nx = window.NexusSync;
+        if (!nx || hydrating) return;
+        hydrating = true;
+        var buttons = [document.getElementById('faceSave'), document.getElementById('faceClear')];
+        buttons.forEach(function (button) { button.disabled = true; });
+        try {
+          var previous = legacyScan();
+          var history = await nx.load(HISTORY_KEY);
+          if (history.source === 'local' && !history.error && nx.isOnline() && nx.getPassphrase() && !nx.isQueued(HISTORY_KEY)) {
+            var candidate = Array.isArray(history.data) ? history.data : null;
+            if (!candidate) {
+              var last = await nx.load(LAST_KEY);
+              if (last.error) return;
+              var remotePrevious = legacyScan();
+              if (!previous || (remotePrevious && remotePrevious.ts > previous.ts)) previous = remotePrevious;
+              if (previous && !nx.isQueued(LAST_KEY)) candidate = [previous];
+            }
+            if (candidate) {
+              // Insert-only migration: a concurrent cloud history, including a clear, wins.
+              await nx._rpc('set_state', { p_key: HISTORY_KEY, p_data: candidate, p_insert_only: true });
+              await nx.load(HISTORY_KEY);
+            }
+          }
+          render();
+        } catch (error) { console.warn('[NEXUS FaceScan] history hydration failed', error); }
+        finally { hydrating = false; buttons.forEach(function (button) { button.disabled = false; }); }
+      }
+      window.addEventListener('online', hydrateFaceScan);
+      // A delete from another device removed the local copy: redraw so a stale
+      // check-in is not shown as the latest result.
+      window.addEventListener('nexus:sync-deleted', hydrateFaceScan);
+      var lastStatus = null;
+      window.NexusSync?.onStatusChange(function (status) {
+        if (status === 'synced' && lastStatus === 'locked') hydrateFaceScan();
+        lastStatus = status;
+      });
+      hydrateFaceScan();
     }());
   </script>
 </body>

@@ -105,7 +105,7 @@ const TAP_TARGET_ALLOWLIST = {
   'live-workout:a.logo': '21px tall legacy header',
   'live-workout:a.nav-link': '21px tall legacy nav links',
   'live-workout:button.theme-btn': '21px legacy theme button',
-  'live-workout:div.t-dot': '18px legacy theme dots',
+  'live-workout:button.t-dot': '18px legacy theme dots; LOCK IN itself is 40px',
   'live-workout:button("← Back")': '35px legacy back button',
 };
 
@@ -117,7 +117,7 @@ const CLIPPED_ALLOWLIST = {
 /** live-workout.html runs its own legacy theme runtime (documented exception). */
 const RUNTIME_THEME_KEY = {
   default: (key) => key,
-  'live-workout': (key) => ({ 'nexus-dark': 'amethyst', 'arctic-white': 'arctic', periwinkle: 'peri' }[key]),
+  'live-workout': (key) => ({ 'lock-in': 'lock-in', 'nexus-dark': 'amethyst', 'arctic-white': 'arctic', periwinkle: 'peri' }[key]),
 };
 
 /** live-workout ships its own legacy token set (documented exception). */
@@ -184,7 +184,7 @@ const AUDIT_SCRIPT = `(() => {
       const id = cs.color + '|' + cs.backgroundColor + '|' + cs.fontSize;
       if (seen.has(id)) continue;
       seen.add(id);
-      const fg = blend(channels(cs.color), effectiveBackground(el.parentElement || el));
+      const fg = blend(channels(cs.color), effectiveBackground(el));
       const bg = effectiveBackground(el);
       const r = ratio(fg, bg);
       const large = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && Number(cs.fontWeight) >= 700);

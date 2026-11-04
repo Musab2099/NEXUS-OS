@@ -2475,6 +2475,7 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
           <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
           <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
           <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
@@ -4355,6 +4356,17 @@
         if (e.key === SCHED_LS) { updateDayTabLabels(); renderSchedPicker(); }
         if (e.key === STRETCH_LS) renderStretchSection();
         if (e.key === 'ibrahim_gym_done') renderHeatmap();
+      });
+
+      // A delete from another device already removed the local copy; reload the
+      // tracker and redraw every panel that depended on it.
+      window.addEventListener('nexus:sync-deleted', function (event) {
+        const keys = event && event.detail && Array.isArray(event.detail.keys) ? event.detail.keys : [];
+        const affected = keys.filter(function (key) { return REMOTE_RENDER_KEYS.indexOf(key) !== -1 || /^nexus_workout_\d{4}-\d{2}-\d{2}$/.test(key); });
+        if (keys.length && !affected.length) return;
+        S = load(); loadLog(); loadWeight();
+        renderWorkout(); renderHistory(); renderHeatmap(); renderConsistencyChart();
+        renderMeasurements(); renderStretchSection(); updateDayTabLabels(); renderSchedPicker();
       });
 
       /* ─────────────────────────── INIT ───────────────────────────────────── */

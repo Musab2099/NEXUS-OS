@@ -467,7 +467,67 @@
       if (pos === -1) return 0;
       pos += 1;
     }
-    return 40 - (value.length - q.length);
+    // Any in-order subsequence is a match; long labels must not filter it out.
+    return Math.max(1, 40 - (value.length - q.length));
+  }
+
+  function paletteDateKey(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  function logDeepWorkXP() {
+    var key = 'grind_log_v1';
+    var store;
+    try { store = JSON.parse(window.localStorage.getItem(key)) || {}; } catch (error) { store = {}; }
+    if (!store || typeof store !== 'object' || Array.isArray(store)) store = {};
+    var logs = Array.isArray(store.logs) ? store.logs.slice() : [];
+    var now = new Date();
+    logs.push({ name: 'Deep Work', xp: 30, cat: 'focus', date: paletteDateKey(now), ts: now.getTime() });
+    store.logs = logs;
+    if (window.NexusSync && typeof window.NexusSync.save === 'function') {
+      window.NexusSync.save(key, store).catch(function (error) { console.warn('[NEXUS palette] XP sync failed', error); });
+    } else {
+      try { window.localStorage.setItem(key, JSON.stringify(store)); }
+      catch (error) { throw new Error('Browser storage is full. XP was not logged.'); }
+    }
+    if (typeof window.nexusChime === 'function') window.nexusChime();
+    return '+30 XP logged · Deep Work';
+  }
+
+  function exportBackup() {
+    if (!window.NEXUS_BACKUP) throw new Error('Backup engine is unavailable.');
+    var result = window.NEXUS_BACKUP.exportJSON();
+    return 'Exported ' + result.keys + ' keys · ' + result.filename;
+  }
+
+  function importBackup() {
+    return new Promise(function (resolve, reject) {
+      if (!window.NEXUS_BACKUP) { reject(new Error('Backup engine is unavailable.')); return; }
+      var input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json,.json';
+      // Keep it rendered but offscreen: a display:none input cannot open the picker.
+      input.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(input);
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        input.remove();
+        if (!file) { resolve('Import cancelled'); return; }
+        file.text().then(function (text) {
+          return window.NEXUS_BACKUP.importJSON(text);
+        }).then(function (result) {
+          resolve('Restored ' + result.imported + ' keys' + (result.queued ? ' · sync pending' : '') + ' · reloading…');
+          window.setTimeout(function () { window.location.reload(); }, 900);
+        }).catch(function (error) { reject(error); });
+      }, { once: true });
+      input.click();
+    });
+  }
+
+  function testChime() {
+    if (typeof window.nexusChime !== 'function') throw new Error('Chime engine is unavailable.');
+    window.nexusChime();
+    return 'Chime + haptics test played';
   }
 
   function initCommandPalette() {
@@ -479,7 +539,11 @@
       { label: 'Start Workout', hint: 'Live workout mode', icon: '▶', href: '/live-workout.html', keys: 'start workout live session' },
       { label: 'Check Skills', hint: 'Calisthenics progressions', icon: '✦', href: '/progression-tab.html', keys: 'skills calisthenics planche handstand' },
       { label: 'Open Grind Log', hint: 'XP and daily output', icon: 'ϟ', href: '/grind-log.html', keys: 'grind log xp productivity' },
-      { label: 'Weekly Check-in', hint: 'FaceScan AI', icon: '◉', href: '/facescan.html', keys: 'facescan face scan check in check-in' }
+      { label: 'Weekly Check-in', hint: 'FaceScan AI', icon: '◉', href: '/facescan.html', keys: 'facescan face scan check in check-in' },
+      { label: 'Log 30 XP Deep Work', hint: 'Grind Log · focus', icon: '+', run: logDeepWorkXP, keys: 'xp grind deep work focus 30 log' },
+      { label: 'Audio Chime & Haptics Test', hint: 'Play the crystal bell', icon: '♪', run: testChime, keys: 'chime audio sound bell haptics test' },
+      { label: 'Export All Data (JSON)', hint: 'Download a full backup', icon: '⇩', run: exportBackup, keys: 'backup export json download data save' },
+      { label: 'Import Data from JSON File', hint: 'Restore from a backup', icon: '⇧', run: importBackup, keys: 'restore import json backup data load' }
     ];
     var backdrop = document.createElement('div');
     backdrop.className = 'nx-command-backdrop';
@@ -507,7 +571,7 @@
       selected = Math.max(0, Math.min(selected, list.length - 1));
       results.innerHTML = list.length ? list.map(function (item, index) {
         var c = item.command;
-        return '<button class="nx-command-item' + (index === selected ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (index === selected) + '" style="--i:' + index + '" data-command-index="' + item.index + '"><span class="nx-command-icon" aria-hidden="true">' + c.icon + '</span><span class="nx-command-copy"><strong>' + c.label + '</strong><small>' + c.hint + '</small></span><span class="nx-command-arrow" aria-hidden="true">↗</span></button>';
+        return '<button class="nx-command-item' + (index === selected ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (index === selected) + '" style="--i:' + index + '" data-command-index="' + item.index + '"><span class="nx-command-icon" aria-hidden="true">' + c.icon + '</span><span class="nx-command-copy"><strong>' + c.label + '</strong><small>' + c.hint + '</small></span><span class="nx-command-arrow" aria-hidden="true">' + (c.href ? '↗' : '⏎') + '</span></button>';
       }).join('') : '<div class="nx-command-empty">No matching command. Try a module name.</div>';
     }
     function close() {
@@ -531,11 +595,25 @@
         input.focus();
       });
     }
+    function runCommand(command) {
+      if (!command) return;
+      if (command.href) {
+        window.setTimeout(function () { window.location.href = command.href; }, 120);
+        return;
+      }
+      Promise.resolve().then(command.run).then(function (message) {
+        if (message && typeof window.nexusToast === 'function') window.nexusToast(message);
+      }).catch(function (error) {
+        if (typeof window.nexusToast === 'function') window.nexusToast(error && error.message ? error.message : 'Command failed');
+        else console.warn('[NEXUS palette] command failed', error);
+      });
+    }
     function execute() {
       var list = visibleCommands();
       if (!list[selected]) return;
+      var command = list[selected].command;
       close();
-      window.setTimeout(function () { window.location.href = list[selected].command.href; }, 120);
+      runCommand(command);
     }
     input.addEventListener('input', function () { selected = 0; render(); });
     input.addEventListener('keydown', function (event) {
@@ -550,7 +628,7 @@
       if (!item) return;
       var command = commands[Number(item.getAttribute('data-command-index'))];
       close();
-      window.setTimeout(function () { window.location.href = command.href; }, 120);
+      runCommand(command);
     });
     backdrop.addEventListener('click', function (event) { if (event.target === backdrop) close(); });
     document.addEventListener('keydown', function (event) {

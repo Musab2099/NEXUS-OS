@@ -666,6 +666,7 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
           <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
           <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
           <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
@@ -1049,6 +1050,14 @@
 
     // Listen for goal changes from other pages
     window.addEventListener('storage',e=>{if(e.key==='long_goals_v1'){renderGoalDropdown();renderGoalContribs();}});
+
+    // A delete from another device already removed the local copy, so rebuild
+    // from storage instead of keeping the deleted log or goal on screen.
+    window.addEventListener('nexus:sync-deleted',function(event){
+      const keys=event&&event.detail&&Array.isArray(event.detail.keys)?event.detail.keys:[];
+      if(!keys.length||keys.indexOf(LS_KEY)!==-1){S=load();render();}
+      if(!keys.length||keys.indexOf('long_goals_v1')!==-1){renderGoalDropdown();renderGoalContribs();}
+    });
 
     render();
 

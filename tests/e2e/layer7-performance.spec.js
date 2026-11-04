@@ -15,8 +15,8 @@ for (const route of ['/', '/gym', '/grind', '/live-workout.html']) {
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     const metrics = await page.evaluate(() => ({
       domReadyMs: performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,
-      resources: performance.getEntriesByType('resource').filter(r => !new URL(r.name).pathname.includes('/rpc/')).length,
-      rpcRequests: performance.getEntriesByType('resource').filter(r => new URL(r.name).pathname.includes('/rpc/')).length,
+      resources: performance.getEntriesByType('resource').filter(r => !new URL(r.name).pathname === '/api/state').length,
+      rpcRequests: performance.getEntriesByType('resource').filter(r => new URL(r.name).pathname === '/api/state').length,
       sameOriginBytes: performance.getEntriesByType('resource').filter(r => new URL(r.name).origin === location.origin).reduce((sum, r) => sum + r.decodedBodySize, 0),
       cls: window.__layoutShift
     }));

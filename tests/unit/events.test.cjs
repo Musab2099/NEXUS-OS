@@ -96,7 +96,7 @@ test('remote acknowledgements survive new appends and pulls', async () => {
   const { events, window, values } = eventsRuntime();
   const batches = [];
   window.NexusSync = {
-    isOnline: () => true, getPassphrase: () => 'test-passphrase',
+    isOnline: () => true, getPassphrase: () => 'test-key-value',
     _rpc: async (fn, args) => {
       if (fn === 'append_events') { batches.push(args.events); return args.events.length; }
       return [];
@@ -122,6 +122,41 @@ test('separate equal-valued skill sessions retain their identities and level zer
   assert.notEqual(first.id, second.id);
   assert.equal(first.value.level, 0);
   assert.equal(first.ts, 1000);
+});
+
+test('on/emit notifies typed and wildcard subscribers and unsubscribes cleanly', () => {
+  const { events } = eventsRuntime();
+  const typed = [];
+  const every = [];
+  const off = events.on('xp', event => typed.push(event.value.xp));
+  events.on('*', (event, type) => every.push(type));
+  events.appendLocal(events.eventFromLog({ name: 'Focus', xp: 30, cat: 'focus', date: '2026-10-04', ts: 3000 }));
+  assert.deepEqual(typed, [30]);
+  assert.deepEqual(every, ['xp', 'append']);
+  off();
+  events.appendLocal(events.eventFromLog({ name: 'Second', xp: 40, cat: 'code', date: '2026-10-04', ts: 4000 }));
+  assert.deepEqual(typed, [30]);
+});
+
+test('a throwing subscriber cannot break the append or the other subscribers', () => {
+  const { events, values } = eventsRuntime();
+  const seen = [];
+  events.on('xp', () => { throw new Error('subscriber boom'); });
+  events.on('xp', event => seen.push(event.value.xp));
+  events.appendLocal(events.eventFromLog({ name: 'Boom', xp: 5, date: '2026-10-04', ts: 5000 }));
+  assert.deepEqual(seen, [5]);
+  assert.equal(JSON.parse(values.get('nexus_events_v1')).events.length, 1);
+});
+
+test('the event log is capped and the oldest events fall off first', () => {
+  const { events, values } = eventsRuntime();
+  const max = events.MAX_EVENTS;
+  const batch = Array.from({ length: max + 5 }, (_, i) => ({ id: 'cap-' + i, module: 'grind', type: 'xp', ts: 1000 + i, value: { xp: 1 }, meta: { date: '2026-10-01' } }));
+  const merged = events.appendLocal(batch);
+  assert.equal(merged.length, max);
+  assert.equal(merged[0].id, 'cap-5');
+  assert.equal(merged[merged.length - 1].id, 'cap-' + (max + 4));
+  assert.equal(JSON.parse(values.get('nexus_events_v1')).events.length, max);
 });
 
 test('normalize rejects malformed events and fills ids/timestamps', () => {

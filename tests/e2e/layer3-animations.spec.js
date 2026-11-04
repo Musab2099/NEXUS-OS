@@ -285,7 +285,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
     await page.keyboard.press('Control+k');
     const backdrop = page.locator('.nx-command-backdrop');
     await expect(backdrop).toBeVisible();
-    await expect(page.locator('.nx-command-item')).toHaveCount(8);
+    await expect(page.locator('.nx-command-item')).toHaveCount(12);
 
     const input = page.locator('.nx-command-search input');
     await expect(input).toBeFocused();
@@ -295,7 +295,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
     await input.fill('gym');
     const filtered = await page.locator('.nx-command-item').count();
     expect(filtered, 'typing should filter the palette to matching commands').toBeGreaterThan(0);
-    expect(filtered).toBeLessThan(8);
+    expect(filtered).toBeLessThan(12);
 
     // ArrowDown moves the selection to the next result.
     await page.keyboard.press('ArrowDown');

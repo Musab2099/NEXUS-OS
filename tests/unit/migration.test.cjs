@@ -23,7 +23,7 @@ test('migration preserves legacy data, gates every RPC and accepts idempotent cl
     await db.exec(migration);
     assert.equal((await db.query('select count(*)::int as n from nexus_events')).rows[0].n, 4);
     for (const [key, value] of Object.entries(legacy)) assert.deepEqual((await db.query('select data from nexus_state where key=$1', [key])).rows[0].data, value);
-    await db.query('select set_passphrase(null,$1)', ['correct-passphrase']);
+    await db.query('select set_passphrase(null,$1)', ['legacy-passphrase']);
     await db.exec('set role anon');
     await assert.rejects(db.query('select * from nexus_state'), /permission denied/);
     await assert.rejects(db.query('select * from nexus_passphrase'), /permission denied/);
@@ -31,7 +31,7 @@ test('migration preserves legacy data, gates every RPC and accepts idempotent cl
     for (const query of ["select * from get_state('grind_log_v1')", "select set_state('probe','{}')", 'select * from get_events()', "select append_events('[]')", "select nexus_state_updated_at('grind_log_v1')"]) {
       await assert.rejects(db.query(query), error => error.code === 'P1001');
     }
-    await db.query("select set_config('request.headers',$1,false)", [JSON.stringify({ 'x-nexus-passphrase': 'correct-passphrase' })]);
+    await db.query("select set_config('request.headers',$1,false)", [JSON.stringify({ 'x-nexus-passphrase': 'legacy-passphrase' })]);
     await db.query("select set_state('probe','{\"count\":1}')");
     await db.query("select set_state('probe','{\"count\":2}',true)");
     assert.deepEqual((await db.query("select data from get_state('probe')")).rows[0].data, { count: 1 });
@@ -45,5 +45,23 @@ test('migration preserves legacy data, gates every RPC and accepts idempotent cl
     assert.equal((await db.query('select append_events($1) as n', [JSON.stringify([fresh])])).rows[0].n, 1);
     assert.equal((await db.query('select append_events($1) as n', [JSON.stringify([fresh])])).rows[0].n, 0);
     assert.equal((await db.query('select * from get_events()')).rows.length, 5);
+    await db.exec('reset role; create role service_role bypassrls;');
+    const serverMigration = fs.readFileSync('supabase/migrations/20261012000000_server_only_state.sql', 'utf8');
+    await db.exec(serverMigration);
+    await db.exec(serverMigration);
+    assert.equal((await db.query("select count(*)::int as n from pg_policies where schemaname='public' and tablename in ('nexus_state','nexus_events')")).rows[0].n, 0);
+    assert.equal((await db.query("select relrowsecurity from pg_class where oid='public.nexus_state'::regclass")).rows[0].relrowsecurity, true);
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec('set role ' + role);
+      for (const query of ["select * from nexus_state", "select * from nexus_events", "select * from get_state('probe')", "select set_state('probe','{}')", "select * from get_events()", "select append_events('[]')"]) await assert.rejects(db.query(query), /permission denied/);
+      await db.exec('reset role');
+    }
+    await db.query("select set_config('request.headers',$1,false)", [JSON.stringify({ 'x-nexus-passphrase': 'legacy-passphrase' })]);
+    await db.exec('set role service_role');
+    await db.query("select set_state('server-probe','{\"count\":3}')");
+    await db.query("select set_state('server-probe','{\"count\":4}',true)");
+    assert.deepEqual((await db.query("select data from get_state('server-probe')")).rows[0].data, { count: 3 });
+    assert.equal((await db.query('select * from get_events()')).rows.length, 5);
+    assert.equal((await db.query('select append_events($1) as n', [JSON.stringify([fresh])])).rows[0].n, 0);
   } finally { await db.close(); }
 });

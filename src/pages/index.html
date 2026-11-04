@@ -216,6 +216,11 @@ body{
   .facescan-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 10px currentColor; }
   .facescan-dot.is-overdue { background:var(--cyan); }
   .facescan-action { position:relative; z-index:1; display:inline-flex; align-items:center; gap:7px; border:1px solid color-mix(in srgb,var(--cyan) 38%,var(--glass-border)); border-radius:10px; padding:9px 12px; background:color-mix(in srgb,var(--cyan) 9%,transparent); color:var(--text-primary); font-size:11px; font-weight:700; }
+  .facescan-trend { position:relative; z-index:1; display:flex; align-items:flex-end; gap:4px; height:30px; margin:0 0 16px; }
+  .facescan-trend[hidden] { display:none; }
+  .facescan-bar { display:flex; align-items:flex-end; flex:1; height:100%; border-radius:5px; background:color-mix(in srgb,var(--text-secondary) 8%,transparent); }
+  .facescan-bar i { display:block; width:100%; border-radius:5px; background:linear-gradient(180deg,var(--a3),var(--a1)); }
+  .facescan-bar.is-empty i { background:color-mix(in srgb,var(--text-secondary) 22%,transparent); }
   @media (max-width:520px){ .pulse-layout{align-items:center; flex-direction:row; gap:14px;} .pulse-ring{width:104px;height:104px;} }
 
 
@@ -504,6 +509,7 @@ body{
 }
 .ltg-update-input{
   flex:1;
+  min-width:0;
   background:rgba(0,0,0,.30);
   border:1px solid rgba(167,139,250,.15);
   border-radius:10px;
@@ -518,6 +524,7 @@ body{
   box-shadow:0 0 12px rgba(124,58,237,.28);
 }
 .ltg-update-btn{
+  flex-shrink:0;
   border:1px solid rgba(167,139,250,.28);
   background:rgba(124,58,237,.06);
   color:rgba(167,139,250,.78);
@@ -533,7 +540,7 @@ body{
   color:#EDE9FE;
 }
 .ltg-row-del{
-  width:32px;height:32px;
+  width:32px;height:32px;flex-shrink:0;
   background:rgba(239,68,68,.06);
   border:1px solid rgba(239,68,68,.18);
   border-radius:8px;
@@ -998,6 +1005,7 @@ body{
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
           <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
           <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
           <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
@@ -1234,6 +1242,7 @@ body{
       <h2 class="card-h">FaceScan AI</h2>
       <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
       <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
+      <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
       <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
     </article>
 
@@ -1381,7 +1390,7 @@ body{
     localWorkoutLogs = [];
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
-      if (!key || key.indexOf('nexus_workout_') !== 0) continue;
+      if (!key || !/^nexus_workout_\d{4}-\d{2}-\d{2}$/.test(key)) continue;
       try {
         const stored = JSON.parse(localStorage.getItem(key));
         const data = stored && stored.data ? stored.data : stored;
@@ -1395,13 +1404,14 @@ body{
     localWorkoutLogs.forEach(row => {
       if (!row || !row.date) return;
       const data = row.data || {};
-      if (data.finished || data.done || (data.session && Array.isArray(data.session.log) && data.session.log.length)) dates.add(row.date);
+      const complete = session => session && (session.done || (session.finished && Array.isArray(session.log) && session.log.length));
+      if (complete(data) || (Array.isArray(data.sessions) && data.sessions.some(complete))) dates.add(row.date);
     });
     return { dates };
   }
   function renderDashboardWidgets() {
     loadWorkoutLogsFromLocalStorage();
-    updateHeader(); updateGoalsCard(); updateGrindCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); buildHeatmap(); renderWeekStrip(); renderStreaks();
+    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGrindCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks();
   }
 
   // ──────────────────────────────────────────────
@@ -1453,16 +1463,15 @@ body{
   // ──────────────────────────────────────────────
   function updateGrindCard() {
     let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs : [];
-    const td = getActiveDate();
-    const todayXP = logs.filter(l => l.date === td).reduce((s, l) => s + (l.xp || 0), 0);
-    const total = logs.reduce((s, l) => s + (l.xp || 0), 0);
+    const logs = Array.isArray(S.logs) ? S.logs.filter(l => l && typeof l === 'object') : [];
+    const td = dateToKey(new Date());
+    const todayXP = logs.filter(l => l.date === td).reduce((s, l) => s + (Number(l.xp) || 0), 0);
+    const total = logs.reduce((s, l) => s + (Number(l.xp) || 0), 0);
 
     // Calculate streak
     let streak = 0;
     const dates = [...new Set(logs.map(l => l.date))].sort().reverse();
     let checkDate = new Date();
-    if (checkDate.getHours() < 6) checkDate.setDate(checkDate.getDate() - 1);
     checkDate.setHours(0,0,0,0);
     for (let i = 0; i < 365; i++) {
       const key = dateToKey(checkDate);
@@ -1493,24 +1502,22 @@ body{
     document.getElementById('grindBadge').textContent = streak >= 7 ? '🔥 On fire' : streak >= 3 ? '⚡ Rolling' : '💪 Keep going';
     const totalXP = window.NexusProgression ? window.NexusProgression.calculate().totalXP : total;
     document.getElementById('grindTotalXP').textContent = totalXP.toLocaleString();
-    const todayKey = dashboardDateKey(new Date());
-    const localTodayXP = localWorkoutLogs.filter(row => row.date === todayKey).reduce((sum, row) => {
-      const log = row.data && row.data.session && Array.isArray(row.data.session.log) ? row.data.session.log : row.data && Array.isArray(row.data.log) ? row.data.log : [];
-      return sum + log.reduce((inner, item) => inner + (Number(item.xp) || 0), 0);
-    }, 0);
-    document.getElementById('grindTodayXP').innerHTML = 'Today: <b>+' + (todayXP + localTodayXP) + ' XP</b>';
-    const pct = Math.min(100, (todayXP / 500) * 100);
-    document.getElementById('grindXPLim').textContent = (todayXP + localTodayXP) + ' / 500';
-    document.getElementById('grindXPFill').style.transform = 'scaleX(' + (pct/100) + ')';
+    document.getElementById('grindTodayXP').innerHTML = 'Today: <b>+' + todayXP + ' XP</b>';
+    const pct = Math.max(0, Math.min(100, (todayXP / 500) * 100));
+    document.getElementById('grindXPLim').textContent = todayXP + ' / 500';
+    document.getElementById('grindXPFill').style.width = pct + '%';
   }
 
   // ──────────────────────────────────────────────
   // WELLNESS BENTO CARD
   // ──────────────────────────────────────────────
   function updateWellnessCard() {
-    const today = getActiveDate();
+    const today = dateToKey(new Date());
     let sleep = null;
-    try { sleep = JSON.parse(localStorage.getItem('sleep:entry:' + today)); } catch { }
+    try {
+      const logs = JSON.parse(localStorage.getItem('wellness:sleep')) || [];
+      if (Array.isArray(logs)) sleep = logs.find(entry => entry && entry.date === today) || null;
+    } catch { }
 
     const ringVal = document.getElementById('wellnessRingVal');
     const ringFill = document.getElementById('wellnessRingFill');
@@ -1520,28 +1527,35 @@ body{
     const sub = document.getElementById('wellnessSub');
     const badgesEl = document.getElementById('wellnessBadges');
 
-    if (sleep && sleep.hours) {
-      const hrs = parseFloat(sleep.hours) || 0;
-      if (ringVal) ringVal.textContent = (hrs ?? 0).toFixed(1);
-      const maxHrs = 9;
-      const offset = 182.2 * (1 - Math.min(hrs / maxHrs, 1));
+    if (sleep) {
+      const parsedHours = parseFloat(sleep.dur);
+      const hrs = Number.isFinite(parsedHours) ? parsedHours : 0;
+      const stars = Number(sleep.q);
+      if (ringVal) ringVal.textContent = hrs.toFixed(1);
+      const offset = 182.2 * (1 - Math.min(hrs / 9, 1));
       if (ringFill) ringFill.setAttribute('stroke-dashoffset', offset);
-      if (sleepTime) sleepTime.textContent = (sleep.bedtime || '—') + ' – ' + (sleep.waketime || '—');
-      const quality = sleep.quality || Math.round((hrs / 8) * 100);
-      if (sleepQuality) sleepQuality.textContent = 'Quality score: ' + Math.min(100, quality ?? 0) + '%';
+      if (sleepTime) sleepTime.textContent = (sleep.bed || '—') + ' – ' + (sleep.wake || '—');
+      const quality = Number.isFinite(stars) && stars > 0 ? Math.round(Math.min(1, stars / 5) * 100) : Math.round(Math.min(1, hrs / 8) * 100);
+      if (sleepQuality) sleepQuality.textContent = 'Quality score: ' + quality + '%';
       if (title) title.textContent = 'Recovery: ' + (quality >= 80 ? 'Great' : quality >= 60 ? 'Good' : 'Low');
     } else {
       if (title) title.textContent = 'Recovery';
       if (ringVal) ringVal.textContent = '—';
+      if (ringFill) ringFill.setAttribute('stroke-dashoffset', '182.2');
+      if (sleepTime) sleepTime.textContent = '';
+      if (sleepQuality) sleepQuality.textContent = '';
     }
 
     if (sub) sub.textContent = sleep ? 'Last logged today' : 'Not logged yet';
 
     // Badges
     const badges = [];
-    let journal = null;
-    try { journal = JSON.parse(localStorage.getItem('journal:entry:' + today)); } catch { }
-    if (journal && (journal.text || journal.mood)) badges.push({ text: 'Journaled', cls: 'badge-v' });
+    let journalEntry = null;
+    try {
+      const journal = JSON.parse(localStorage.getItem('wellness:journal')) || [];
+      if (Array.isArray(journal)) journalEntry = journal.find(entry => entry && entry.date === today) || null;
+    } catch { }
+    if (journalEntry && (String(journalEntry.content || '').trim() || journalEntry.mood)) badges.push({ text: 'Journaled', cls: 'badge-v' });
 
     if (badgesEl) badgesEl.innerHTML = badges.map(b => `<span class="badge ${b.cls}">${b.text}</span>`).join('');
   }
@@ -1553,10 +1567,10 @@ body{
     const dow = new Date().getDay();
     let sched = [1, 2, 4, 5];
     try { const s = JSON.parse(localStorage.getItem('gym_schedule_v1')); if (Array.isArray(s) && s.length === 4) sched = s; } catch { }
-    const NAMES = ['Push', 'Pull', 'Legs', 'Full Body'];
+    const NAMES = ['Push', 'Pull', 'Leg', 'Arms + Aesthetics'];
     const schedIdx = sched.indexOf(dow);
     const isTrainDay = schedIdx !== -1;
-    const label = isTrainDay ? NAMES[schedIdx] + ' Day' : 'Rest Day';
+    const label = isTrainDay ? NAMES[schedIdx] + (schedIdx === 3 ? '' : ' Day') : 'Rest Day';
 
     const nameEl = document.getElementById('gymDayName');
     const subEl = document.getElementById('gymDaySub');
@@ -1582,14 +1596,15 @@ body{
   function updateCaliCard() {
     let S = {}; try { S = JSON.parse(localStorage.getItem('cali_skills_v1')) || {}; } catch { }
     const SKILLS = [
-      { key: 'planche', name: 'Planche', levels: ['Tuck', 'Adv Tuck', 'Straddle', 'Half', 'Full'], max: 5 },
-      { key: 'frontlever', name: 'Front Lever', levels: ['Tuck', 'Adv Tuck', 'Straddle', 'Half', 'Full'], max: 5 },
-      { key: 'muscleup', name: 'Muscle-Up', levels: ['Band', 'Kipping', 'Slow', 'Strict', 'Weighted'], max: 5 },
-      { key: 'handstand', name: 'Handstand', levels: ['Wall', 'Kick-up', 'Free', 'Press', 'HSPU', 'One-arm'], max: 6 },
-      { key: 'lsit', name: 'L-Sit', levels: ['Tuck', 'One-leg', 'Full', 'V-Sit', 'Manna'], max: 5 },
+      { key: 'planche', name: 'Planche', levels: ['Planche Lean', 'Tuck Planche', 'Advanced Tuck', 'Straddle Planche', 'Full Planche'] },
+      { key: 'handstand', name: 'Handstand', levels: ['Chest-to-Wall', 'Back-to-Wall', 'Kick-up Practice', 'Freestanding HS', 'Wall HS Push-up', 'Freestanding HSPU'] },
+      { key: 'frontlever', name: 'Front Lever', levels: ['Dead Hang', 'Scapular Pull-ups', 'Tuck Front Lever', 'Advanced Tuck FL', 'Straddle FL', 'Full Front Lever'] },
+      { key: 'muscleup', name: 'Muscle-Up', levels: ['High Pull-ups', 'Explosive Pull-ups', 'Negative Muscle-Ups', 'Kipping Muscle-Up', 'Strict Muscle-Up'] },
+      { key: 'lsit', name: 'L-Sit', levels: ['Floor Support Hold', 'Tuck L-Sit', 'L-Sit (Floor/DBs)', 'Elevated L-Sit', 'V-Sit'] },
+      { key: 'backlever', name: 'Back Lever', levels: ['Skin the Cat', 'Tuck Back Lever', 'Advanced Tuck BL', 'Straddle Back Lever', 'Full Back Lever'] },
     ];
 
-    const started = SKILLS.filter(s => S[s.key] && ((S[s.key].level || 0) > 0)).length;
+    const started = SKILLS.filter(s => S[s.key] && (Number(S[s.key].level) > 0 || (Array.isArray(S[s.key].sessions) && S[s.key].sessions.length > 0))).length;
     const subEl = document.getElementById('caliSub');
     if (subEl) subEl.textContent = (started ?? 0) + ' progressions active';
 
@@ -1598,11 +1613,12 @@ body{
     listEl.innerHTML = '';
     const colors = ['on-v', 'on-c'];
     SKILLS.forEach((sk, si) => {
-      const lvl = S[sk.key] ? (S[sk.key].level || 0) : 0;
-      const lvlName = lvl > 0 && lvl <= sk.levels.length ? sk.levels[lvl - 1] : 'Not started';
+      const value = Number(S[sk.key] && S[sk.key].level);
+      const lvl = Number.isInteger(value) ? Math.max(0, Math.min(value, sk.levels.length)) : 0;
+      const lvlName = sk.levels[lvl] || 'Complete';
       const colorClass = colors[si % 2];
       let dots = '';
-      for (let d = 0; d < sk.max; d++) {
+      for (let d = 0; d < sk.levels.length; d++) {
         dots += `<div class="dot${d < lvl ? ' ' + colorClass : ''}"></div>`;
       }
       listEl.innerHTML += `
@@ -1631,9 +1647,12 @@ body{
     const weekXP = logs.filter(l => weekDates.includes(l.date)).reduce((s, l) => s + (l.xp || 0), 0);
 
     let cali = {}; try { cali = JSON.parse(localStorage.getItem('cali_skills_v1')) || {}; } catch { }
-    const SKILL_KEYS = ['planche', 'handstand', 'frontlever', 'muscleup', 'lsit', 'backlever'];
-    const totalPct = SKILL_KEYS.reduce((sum, k) => sum + ((cali[k] ? (cali[k].level || 0) : 0) / 5 * 100), 0);
-    const avgPct = Math.round(totalPct / SKILL_KEYS.length);
+    const skillLengths = { planche: 5, handstand: 6, frontlever: 6, muscleup: 5, lsit: 5, backlever: 5 };
+    const totalPct = Object.entries(skillLengths).reduce((sum, [key, length]) => {
+      const level = Number(cali[key] && cali[key].level);
+      return sum + (Number.isFinite(level) ? Math.max(0, Math.min(level, length)) / length * 100 : 0);
+    }, 0);
+    const avgPct = Math.round(totalPct / Object.keys(skillLengths).length);
 
     const el = document.getElementById('weeklyHighlights');
     if (!el) return;
@@ -1676,7 +1695,8 @@ body{
     });
     localWorkoutLogs.forEach(row => {
       const data = row && row.data || {};
-      if (data.finished || data.done || (data.session && Array.isArray(data.session.log) && data.session.log.length) || Array.isArray(data.log) && data.log.length) add(row.date, 'workout');
+      const hasActivity = session => session && (session.finished || session.done || (Array.isArray(session.log) && session.log.length) || (session.session && Array.isArray(session.session.log) && session.session.log.length));
+      if (hasActivity(data) || (Array.isArray(data.sessions) && data.sessions.some(hasActivity))) add(row.date, 'workout');
     });
     for (let i = 0; i < 112; i++) {
       const day = shiftDateKey(dateToKey(new Date()), -i);
@@ -1804,22 +1824,77 @@ body{
   window.addEventListener('nexus-progression-change', function () { updateGrindCard(); updatePulse(); updateOvrProgress(); });
   document.addEventListener('DOMContentLoaded', function () { updateGrindCard(); updatePulse(); updateOvrProgress(); });
 
+  function readFaceScanHistory() {
+    let stored = null;
+    try { const value = JSON.parse(localStorage.getItem('facescan_history_v1')); if (Array.isArray(value)) stored = value; } catch { }
+    const entries = (stored || []).map(entry => {
+      if (!entry || typeof entry !== 'object') return null;
+      const date = String(entry.date || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+      const rating = entry.rating == null ? null : Number(entry.rating);
+      return { date, rating: Number.isFinite(rating) ? Math.max(0, Math.min(10, rating)) : null, ts: Number(entry.ts) || 0 };
+    }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+    if (stored !== null) return entries;
+
+    // Legacy single check-in written before history existed.
+    const legacyKeys = ['facescan_last_scan', 'facescan_last_result', 'faceScan_last_scan', 'facescan'];
+    for (const key of legacyKeys) {
+      try {
+        const scan = JSON.parse(localStorage.getItem(key));
+        if (!scan) continue;
+        const rawDate = scan.date || scan.timestamp || scan.createdAt || scan.scannedAt;
+        const date = rawDate ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate + 'T12:00:00' : rawDate) : null;
+        if (!date || Number.isNaN(date.getTime())) continue;
+        const rating = scan.rating ?? scan.score ?? scan.overallRating;
+        const numeric = Number(rating);
+        return [{ date: dateToKey(date), rating: rating == null || !Number.isFinite(numeric) ? null : Math.max(0, Math.min(10, numeric)), ts: date.getTime() }];
+      } catch { }
+    }
+    return [];
+  }
+
+  function renderFaceScanTrend(trend, days, ratings) {
+    if (!trend) return;
+    if (!ratings.some(value => value != null)) { trend.hidden = true; trend.innerHTML = ''; return; }
+    trend.hidden = false;
+    trend.innerHTML = days.map((day, index) => {
+      const value = ratings[index];
+      const height = value == null ? 6 : Math.max(12, Math.round(value * 10));
+      const label = (value == null ? 'No check-in' : value + '/10') + ' · ' + new Date(day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      return '<span class="facescan-bar' + (value == null ? ' is-empty' : '') + '" title="' + escapeHtml(label) + '"><i style="height:' + height + '%"></i></span>';
+    }).join('');
+  }
+
   function updateFaceScanCard() {
-    let scan = null;
-    const keys = ['facescan_last_scan', 'facescan_last_result', 'faceScan_last_scan', 'facescan'];
-    for (const key of keys) { try { const value = JSON.parse(localStorage.getItem(key)); if (value) { scan = value; break; } } catch { } }
-    const rawDate = scan && (scan.date || scan.timestamp || scan.createdAt || scan.scannedAt);
-    const date = rawDate ? new Date(rawDate) : null;
-    const validDate = date && !Number.isNaN(date.getTime());
-    const overdue = !validDate || (Date.now() - date.getTime() > 7 * 86400000);
-    const rating = scan && (scan.rating ?? scan.score ?? scan.overallRating);
+    const entries = readFaceScanHistory();
+    const latest = entries[entries.length - 1] || null;
+    const latestDate = latest ? new Date(latest.date + 'T12:00:00') : null;
+    const overdue = !latestDate || (Date.now() - latestDate.getTime() > 7 * 86400000);
     const status = document.getElementById('facescanStatus');
     const dot = document.getElementById('facescanDot');
     const sub = document.getElementById('facescanSub');
     if (!status || !dot || !sub) return;
     dot.classList.toggle('is-overdue', overdue);
-    if (validDate) { status.textContent = 'Last scan ' + date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + (rating != null ? ' · ' + rating + '/10' : ''); sub.textContent = overdue ? 'Your weekly reflection is due' : 'You are on schedule'; }
-    else { status.textContent = 'No scan logged yet'; sub.textContent = 'Start your first weekly reflection'; }
+
+    const todayKey = dateToKey(new Date());
+    const days = Array.from({ length: 7 }, (_, index) => shiftDateKey(todayKey, index - 6));
+    const ratings = days.map(day => {
+      const hit = entries.filter(entry => entry.date === day && entry.rating != null).pop();
+      return hit ? hit.rating : null;
+    });
+    const weekValues = ratings.filter(value => value != null);
+    const weekAverage = weekValues.length ? weekValues.reduce((sum, value) => sum + value, 0) / weekValues.length : null;
+
+    if (latest) {
+      status.textContent = 'Last scan ' + latestDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + (latest.rating != null ? ' · ' + latest.rating + '/10' : '');
+      sub.textContent = weekAverage != null
+        ? entries.length + ' check-in' + (entries.length === 1 ? '' : 's') + ' · 7d avg ' + weekAverage.toFixed(1) + '/10'
+        : (overdue ? 'Your weekly reflection is due' : 'You are on schedule');
+    } else {
+      status.textContent = 'No scan logged yet';
+      sub.textContent = 'Start your first weekly reflection';
+    }
+    renderFaceScanTrend(document.getElementById('facescanTrend'), days, ratings);
   }
 
   // ──────────────────────────────────────────────
@@ -1832,9 +1907,8 @@ body{
     // Streak
     let streak = 0;
     const dates = [...new Set(logs.map(l => l.date))].sort().reverse();
-    const td = getActiveDate();
+    const td = dateToKey(new Date());
     let checkDate = new Date();
-    if (checkDate.getHours() < 6) checkDate.setDate(checkDate.getDate() - 1);
     checkDate.setHours(0,0,0,0);
     for (let i = 0; i < 365; i++) {
       const key = dateToKey(checkDate);
@@ -2050,8 +2124,12 @@ body{
     return done + '/' + goals.length + ' goals complete';
   }
 
+  let renderedGoals = null;
   function renderLongGoals() {
     const goals = getLongGoals();
+    const snapshot = JSON.stringify(goals);
+    if (snapshot === renderedGoals) return;
+    renderedGoals = snapshot;
     const listEl = document.getElementById('ltgList');
     const emptyEl = document.getElementById('ltgEmpty');
     listEl.innerHTML = '';
@@ -2094,6 +2172,7 @@ body{
         renderLongGoals();
         updateGoalsCard();
         updateHeader();
+        updateNexusStats();
       });
     });
     listEl.querySelectorAll('.ltg-update-input').forEach(inp => {
@@ -2113,6 +2192,7 @@ body{
         renderLongGoals();
         updateGoalsCard();
         updateHeader();
+        updateNexusStats();
       });
     });
   }
@@ -2154,6 +2234,7 @@ body{
     renderLongGoals();
     updateGoalsCard();
     updateHeader();
+    updateNexusStats();
   });
 
   // ──────────────────────────────────────────────
@@ -2197,7 +2278,7 @@ body{
     refreshActivityWidgets();
   }
   function quickLogSleep() {
-    const td = getActiveDate();
+    const td = dateToKey(new Date());
     let sleepLogs = []; try { sleepLogs = JSON.parse(localStorage.getItem('wellness:sleep')) || []; } catch { }
     sleepLogs = sleepLogs.filter(l => l.date !== td);
     sleepLogs.unshift({ id: Date.now(), date: td, bed: '23:00', wake: '07:00', dur: 8, q: 3, notes: 'Quick log' });
@@ -2205,10 +2286,11 @@ body{
     updateWellnessCard(); updateOvrProgress(); refreshActivityWidgets();
   }
   function quickLogMood() {
-    const td = getActiveDate();
+    const td = dateToKey(new Date());
     let journal = []; try { journal = JSON.parse(localStorage.getItem('wellness:journal')) || []; } catch { }
-    journal = journal.filter(e => e.date !== td);
-    journal.unshift({ date: td, mood: '😊', content: 'Quick log: Feeling great!', ts: Date.now() });
+    const existing = journal.find(e => e && e.date === td);
+    journal = journal.filter(e => e && e.date !== td);
+    journal.unshift({ ...existing, date: td, mood: '😊', content: existing && existing.content ? existing.content : 'Quick log: Feeling great!', ts: Date.now() });
     storeSet('wellness:journal', journal);
     updateWellnessCard(); updateOvrProgress(); refreshActivityWidgets();
   }
@@ -2259,6 +2341,10 @@ body{
   window.addEventListener('focus', function () { renderDashboardWidgets(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) renderDashboardWidgets(); });
 
+  // Another device deleted a tracker key: sync.js dropped the local copy, so
+  // the cards must be rebuilt from what is left instead of the old snapshot.
+  window.addEventListener('nexus:sync-deleted', function () { renderDashboardWidgets(); });
+
   window.addEventListener('storage', () => {
     renderLongGoals();
     updateGoalsCard();
@@ -2274,6 +2360,7 @@ body{
      renderWeekStrip();
      renderStreaks();
      updateHeader();
+    updateDayRing();
    });
 
   // Dashboard state is rendered directly from local storage, then hydrated
@@ -2282,15 +2369,18 @@ body{
   /* Cross-device hydration: pull tracker state from Supabase
      (user_id: NEXUS_USER_ID). Remote wins when present; localStorage is the
      fallback when Supabase fails or returns empty, then re-render. */
-  (async function hydrateDashboardFromCloud() {
+  let dashboardHydration = null;
+  function hydrateDashboardFromCloud() {
+    if (dashboardHydration) return dashboardHydration;
     const nx = window.NexusSync;
-    if (!nx) return;
-    const KEYS = ['long_goals_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1'];
+    if (!nx) return Promise.resolve();
+    dashboardHydration = (async function () {
+    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:dreams', 'wellness:journal', 'facescan_last_scan', 'facescan_history_v1'];
     await Promise.all(KEYS.map(async key => {
       try { await nx.load(key); }
       catch (error) { console.warn('[NEXUS dashboard] load failed for ' + key, error); }
     }));
-    const recentHabitDays = Array.from({ length: 30 }, (_, i) => shiftDateKey(getActiveDate(), -i));
+    const recentHabitDays = Array.from({ length: 30 }, (_, i) => shiftDateKey(dateToKey(new Date()), -i));
     await Promise.all(recentHabitDays.map(async day => {
         try { await nx.load('wellness:done:' + day); }
         catch (error) { console.warn('[NEXUS dashboard] habit history load failed for ' + day, error); }
@@ -2301,9 +2391,13 @@ body{
     }
     loadWorkoutLogsFromLocalStorage();
     renderDashboardWidgets();
-    updateWellnessCard();
-    updateCaliCard();
-  })();
+    })().finally(() => { dashboardHydration = null; });
+    return dashboardHydration;
+  }
+  window.addEventListener('focus', hydrateDashboardFromCloud);
+  window.addEventListener('online', hydrateDashboardFromCloud);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) hydrateDashboardFromCloud(); });
+  hydrateDashboardFromCloud();
 
 })();
 </script>

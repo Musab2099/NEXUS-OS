@@ -5,6 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>NEXUS · Live Workout</title>
+  <meta name="theme-color" content="#080808">
+  <!-- Canonical LOCK IN tokens; legacy themes keep their page-local tokens. -->
+  <link rel="stylesheet" href="/styles/themes.css" id="live-canonical-theme" media="not all">
+  <script src="/scripts/app.js"></script>
+  <script>
+    document.getElementById('live-canonical-theme').media = document.documentElement.dataset.theme === 'lock-in' ? 'all' : 'not all';
+  </script>
   <style>
     /* ============================================================
    RESET
@@ -1208,6 +1215,13 @@
       transition: transform 0.18s, border-color 0.18s;
     }
 
+    .t-dot[data-t="lock-in"] {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      background: var(--text);
+    }
+
     .t-dot:hover {
       transform: scale(1.22);
     }
@@ -1545,9 +1559,10 @@
      THEME PICKER
      ============================================================ -->
   <div id="theme-picker">
-    <div class="t-dot on" data-t="amethyst" title="NEXUS Dark" onclick="applyTheme('amethyst')"></div>
-    <div class="t-dot" data-t="arctic" title="Arctic White" onclick="applyTheme('arctic')"></div>
-    <div class="t-dot" data-t="peri" title="Focus" onclick="applyTheme('peri')"></div>
+    <button type="button" class="t-dot" data-t="lock-in" title="LOCK IN" aria-label="LOCK IN" onclick="applyTheme('lock-in')"></button>
+    <button type="button" class="t-dot on" data-t="amethyst" title="NEXUS Dark" aria-label="NEXUS Dark" onclick="applyTheme('amethyst')"></button>
+    <button type="button" class="t-dot" data-t="arctic" title="Arctic White" aria-label="Arctic White" onclick="applyTheme('arctic')"></button>
+    <button type="button" class="t-dot" data-t="peri" title="Focus" aria-label="Focus" onclick="applyTheme('peri')"></button>
   </div>
 
 
@@ -1634,7 +1649,7 @@
 
     /* ── STATE ─────────────────────────────────────────────────── */
     const S = {
-      theme: (function () { var t = localStorage.getItem('nexus-theme') || localStorage.getItem('nx-theme') || 'nexus-dark'; return t === 'periwinkle' || t === 'peri' ? 'peri' : t === 'arctic-white' || t === 'arctic' || t === 'ice' ? 'arctic' : 'amethyst'; }()),
+      theme: (function () { var t = document.documentElement.dataset.theme === 'lock-in' ? 'lock-in' : localStorage.getItem('nexus-theme') || localStorage.getItem('nx-theme') || 'lock-in'; return t === 'lock-in' ? 'lock-in' : t === 'periwinkle' || t === 'peri' ? 'peri' : t === 'arctic-white' || t === 'arctic' || t === 'ice' ? 'arctic' : 'amethyst'; }()),
       day: null,
       skillOn: false,
       pickedSkills: [],
@@ -1653,18 +1668,28 @@
 
     /* ── THEME ─────────────────────────────────────────────────── */
     function applyTheme(t) {
+      if (!['amethyst', 'arctic', 'peri', 'lock-in'].includes(t)) return;
       S.theme = t;
+      document.getElementById('live-canonical-theme').media = t === 'lock-in' ? 'all' : 'not all';
       document.documentElement.setAttribute('data-theme', t);
       localStorage.setItem('nx-theme', t);
-      localStorage.setItem('nexus-theme', t === 'amethyst' ? 'nexus-dark' : t === 'peri' ? 'periwinkle' : 'arctic-white');
-      localStorage.setItem('nexus-theme-index', String(t === 'amethyst' ? 0 : t === 'peri' ? 1 : 2));
+      localStorage.setItem('nexus-theme', t === 'lock-in' ? 'lock-in' : t === 'amethyst' ? 'nexus-dark' : t === 'peri' ? 'periwinkle' : 'arctic-white');
+      localStorage.setItem('nexus-theme-index', String(t === 'lock-in' ? 3 : t === 'amethyst' ? 0 : t === 'peri' ? 1 : 2));
       document.querySelectorAll('.t-dot').forEach(d => d.classList.toggle('on', d.dataset.t === t));
       // Update SVG gradient stops (CSS vars don't work in SVG stop-color in all browsers)
-      const map = { amethyst: ['#7C3AED', '#D946EF'], arctic: ['#2563EB', '#38BDF8'], peri: ['#818CF8', '#C7D2FE'] };
+      localStorage.setItem('nexus_lock_in_migration_v1', '1');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = t === 'lock-in' ? '#080808' : t === 'arctic' ? '#EEF5FF' : t === 'peri' ? '#0D1030' : '#080A18';
+      const map = { 'lock-in': ['#F5F5F5', '#E5E5E5'], amethyst: ['#7C3AED', '#D946EF'], arctic: ['#2563EB', '#38BDF8'], peri: ['#818CF8', '#C7D2FE'] };
       document.getElementById('rg-s1').setAttribute('stop-color', map[t][0]);
       document.getElementById('rg-s2').setAttribute('stop-color', map[t][1]);
     }
     applyTheme(S.theme);
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'nexus-theme') return;
+      const runtime = { 'lock-in': 'lock-in', 'nexus-dark': 'amethyst', 'arctic-white': 'arctic', periwinkle: 'peri', amethyst: 'amethyst', arctic: 'arctic', ice: 'arctic', peri: 'peri' }[event.newValue];
+      if (runtime && runtime !== S.theme) applyTheme(runtime);
+    });
 
     /* ── VIEW ROUTING ───────────────────────────────────────────── */
     function goTo(id) {

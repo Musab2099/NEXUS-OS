@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 
   // Never intercept cross-origin requests so external resources go straight
   // to the network, untouched by the cache.
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   // Only handle GET requests; let POST/PUT/etc. pass through untouched.
   if (req.method !== 'GET') return;

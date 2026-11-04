@@ -11,6 +11,7 @@
     'nexus-dark': { label: 'NEXUS Dark', color: '#07051A' },
     periwinkle: { label: 'Focus', color: '#0D1030' },
     'arctic-white': { label: 'Arctic White', color: '#EEF5FF' },
+    'lock-in': { label: 'LOCK IN', color: '#080808' },
   };
   const THEME_ALIASES = {
     amethyst: 'nexus-dark',
@@ -36,7 +37,8 @@
 
       if (normalizedTheme) return normalizedTheme;
 
-      const themeIndex = Number(window.localStorage.getItem(THEME_INDEX_KEY));
+      const storedIndex = window.localStorage.getItem(THEME_INDEX_KEY);
+      const themeIndex = storedIndex === null ? NaN : Number(storedIndex);
       const themeKeys = Object.keys(THEMES);
       return Number.isInteger(themeIndex) && themeKeys[themeIndex]
         ? themeKeys[themeIndex]
@@ -48,10 +50,7 @@
   }
 
   function getPreferredTheme() {
-    return readStoredTheme()
-      || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-        ? 'arctic-white'
-        : 'nexus-dark');
+    return readStoredTheme() || 'lock-in';
   }
 
   function saveTheme(theme) {
@@ -93,6 +92,15 @@
   };
 
   // ─── BOOT ────────────────────────────────────────────────────────
+  // One-time rollout: later user choices must never be overwritten on reload.
+  try {
+    if (window.localStorage.getItem('nexus_lock_in_migration_v1') !== '1') {
+      saveTheme('lock-in');
+      window.localStorage.setItem('nexus_lock_in_migration_v1', '1');
+    }
+  } catch (error) {
+    console.warn('[NEXUS theme] migration save failed', error);
+  }
   window.NexusTheme.init();
   window.addEventListener('storage', (event) => {
     if (event.key === THEME_STORAGE_KEY && normalizeTheme(event.newValue)) {

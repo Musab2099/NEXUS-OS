@@ -18,6 +18,20 @@ for (const info of PAGES) {
   });
 }
 
+test.describe('LOCK IN accessibility', () => {
+  test.use({ det: { storage: { 'nexus-theme': 'lock-in' } } });
+  for (const info of PAGES) {
+    test(`neutral theme WCAG audit — ${info.name}`, async ({ deterministic }) => {
+      const { page } = deterministic;
+      await openPage({ page }, info.url);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addScriptTag({ path: axePath });
+      const results = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
+      expect(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
+    });
+  }
+});
+
 test('theme chooser operates by keyboard and Escape returns focus', async ({ deterministic }) => {
   const { page } = deterministic;
   await openPage({ page }, '/');

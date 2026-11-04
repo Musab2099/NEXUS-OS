@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 // =============================================================
-// NEXUS build script
-// Reads SUPABASE_URL and SUPABASE_KEY and substitutes the
-// __SUPABASE_URL__ / __SUPABASE_KEY__ placeholders in sync.js
-// (and auth.js if present), then writes a deployable dist/ folder.
+// NEXUS static asset build. Server credentials are runtime-only Vercel env vars
+// and are never read or injected into browser assets.
 // =============================================================
 'use strict';
 
@@ -13,13 +11,6 @@ const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const ENV_FILE = path.join(ROOT, '.env');
-
-// Files that contain placeholder tokens to substitute
-const PLACEHOLDER_FILES = [
-  'src/scripts/sync.js',
-  'src/scripts/auth.js',
-];
 
 // Explicit root/standalone files to copy to dist
 const ROOT_PASSTHROUGH = [
@@ -53,42 +44,6 @@ const PASSTHROUGH_DIRS = [
   'src',
   'public',
 ];
-
-function loadEnvFile(filePath) {
-  const env = {};
-  try {
-    if (!fs.existsSync(filePath)) return env;
-    const text = fs.readFileSync(filePath, 'utf8');
-    for (const rawLine of text.split('\n')) {
-      const line = rawLine.trim();
-      if (!line || line.startsWith('#')) continue;
-      const eq = line.indexOf('=');
-      if (eq === -1) continue;
-      const key = line.slice(0, eq).trim();
-      let val = line.slice(eq + 1).trim();
-      // strip surrounding quotes if present
-      if ((val.startsWith('"') && val.endsWith('"')) ||
-          (val.startsWith("'") && val.endsWith("'"))) {
-        val = val.slice(1, -1);
-      }
-      env[key] = val;
-    }
-  } catch (err) {
-    console.warn(`[build] Warning: Could not read ${filePath}: ${err.message}`);
-  }
-  return env;
-}
-
-function loadCredentials() {
-  // 1. process.env wins (Vercel / CI / shells that already export the values).
-  // 2. .env fills the gaps for local dev.
-  const fileEnv = loadEnvFile(ENV_FILE);
-  const fromProcess = {};
-  for (const k of ['SUPABASE_URL', 'SUPABASE_KEY']) {
-    if (process.env[k]) fromProcess[k] = process.env[k];
-  }
-  return { ...fileEnv, ...fromProcess };
-}
 
 function ensureClean(dir) {
   try {
@@ -134,9 +89,7 @@ function copyDirRecursive(srcDir, destDir, ignoreRelPaths = new Set()) {
   }
 }
 
-function copyAllAssets(placeholderFiles) {
-  const placeholderSet = new Set(placeholderFiles);
-
+function copyAllAssets() {
   // 1. Copy root passthrough files if present
   for (const rel of ROOT_PASSTHROUGH) {
     const src = path.join(ROOT, rel);
@@ -146,11 +99,11 @@ function copyAllAssets(placeholderFiles) {
     }
   }
 
-  // 2. Copy directories recursively, skipping placeholder files
+  // 2. Copy directories recursively
   for (const dir of PASSTHROUGH_DIRS) {
     const srcDir = path.join(ROOT, dir);
     const destDir = path.join(DIST, dir);
-    copyDirRecursive(srcDir, destDir, placeholderSet);
+    copyDirRecursive(srcDir, destDir);
   }
 
   // 3. Also expose the runtime asset directories at the dist root. The
@@ -183,32 +136,6 @@ function copyAllAssets(placeholderFiles) {
   const manifestSrc = path.join(ROOT, 'src/data/manifest.json');
   if (fs.existsSync(manifestSrc)) {
     copyFileSafe(manifestSrc, path.join(DIST, 'manifest.json'));
-  }
-}
-
-function renderFile(rel, env) {
-  const src = path.join(ROOT, rel);
-  if (!fs.existsSync(src)) {
-    return null;
-  }
-
-  try {
-    let text = fs.readFileSync(src, 'utf8');
-    let replaced = 0;
-    for (const [token, value] of Object.entries(env)) {
-      if (!value) continue;
-      const placeholder = '__' + token + '__';
-      const before = text;
-      text = text.split(placeholder).join(value);
-      if (text !== before) replaced++;
-    }
-    const dest = path.join(DIST, rel);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, text, 'utf8');
-    return replaced;
-  } catch (err) {
-    console.error(`[build] Error rendering placeholder file ${rel}:`, err);
-    throw err;
   }
 }
 
@@ -288,46 +215,15 @@ function generateServiceWorker() {
 
 function main() {
   try {
-    const env = loadCredentials();
-    const hasUrl = env.SUPABASE_URL && !env.SUPABASE_URL.startsWith('your-') && !env.SUPABASE_URL.startsWith('https://your-');
-    const hasKey = env.SUPABASE_KEY && !env.SUPABASE_KEY.startsWith('your-');
-
-    if (hasUrl && hasKey) {
-      console.log('✓ Supabase credentials loaded.');
-    } else {
-      console.warn('⚠️ Supabase credentials not found or set to placeholder values.');
-      console.warn('  NEXUS will build in offline / local-first fallback mode.');
-    }
+    console.log('ℹ Sync uses /api/state; server credentials are configured at runtime.');
 
     // Prepare clean output directory
     ensureClean(DIST);
 
     // Copy all static assets into dist/
-    copyAllAssets(PLACEHOLDER_FILES);
+    copyAllAssets();
 
-    // Render placeholder files with env values (or copy as-is if no values)
-    for (const rel of PLACEHOLDER_FILES) {
-      const src = path.join(ROOT, rel);
-      if (!fs.existsSync(src)) {
-        continue; // Optional placeholder file not in repo
-      }
-      const n = renderFile(rel, (hasUrl && hasKey) ? env : {});
-      if (n === null) continue;
-      if (n === 0) {
-        console.log(`  ℹ ${rel} copied (no placeholders replaced)`);
-      } else {
-        console.log(`  ✓ injected ${n} placeholder(s) in ${rel}`);
-      }
-    }
-
-    // Mirror rendered placeholder scripts at /scripts, then create the root
-    // dashboard entry point.
-    for (const rel of PLACEHOLDER_FILES) {
-      const src = path.join(ROOT, rel);
-      if (!fs.existsSync(src)) continue;
-      const rootRel = rel.replace(/^src\//, '');
-      copyFileSafe(path.join(DIST, rel), path.join(DIST, rootRel));
-    }
+    // Create the root dashboard entry point.
     createRootEntry();
     generateServiceWorker();
 

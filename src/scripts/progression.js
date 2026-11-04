@@ -28,6 +28,48 @@
     const points=['32,5 55,20 51,44 32,59 13,44 9,20','32,3 53,15 58,35 32,61 6,35 11,15','32,2 55,18 50,47 32,62 14,47 9,18','32,2 59,24 45,55 19,55 5,24','32,2 58,18 54,42 32,62 10,42 6,18'][tier]||'32,5 55,20 32,59 9,20';
     return '<svg class="rank-gem gem-tier-'+tier+'" viewBox="0 0 64 64" aria-hidden="true"><polygon points="'+points+'" fill="currentColor" opacity=".22" stroke="currentColor" stroke-width="2"/><path d="M9 20 32 25 55 20M32 5 32 25 13 44M32 25 51 44M32 25 32 59" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m32 10 10 11-10 5-10-5Z" fill="currentColor" opacity=".65"/></svg>';
   }
+  // ── Rank-up moment ──────────────────────────────────────────────────────
+  // One celebration per rank change. The baseline lives in local storage, so a
+  // repaint, a cloud rehydrate or another page never replays it. Losing a rank
+  // (undo) lowers the baseline, which lets a later re-earn celebrate again.
+  const RANK_SEEN_KEY = 'nexus_rank_seen_v1';
+  function rankBaseline() {
+    try {
+      const seen = JSON.parse(localStorage.getItem(RANK_SEEN_KEY));
+      return seen && typeof seen.index === 'number' ? seen : null;
+    } catch (_) { return null; }
+  }
+  function storeRankBaseline(index, name) {
+    try { localStorage.setItem(RANK_SEEN_KEY, JSON.stringify({ index, name })); } catch (_) {}
+  }
+  function celebrateRank(state) {
+    if (!state || !state.rank || typeof state.rankIndex !== 'number') return;
+    const seen = rankBaseline();
+    if (!seen) { storeRankBaseline(state.rankIndex, state.rank.name); return; }
+    if (state.rankIndex <= seen.index) {
+      if (state.rankIndex < seen.index) storeRankBaseline(state.rankIndex, state.rank.name);
+      return;
+    }
+    storeRankBaseline(state.rankIndex, state.rank.name);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    showRankUp(state);
+  }
+  function showRankUp(state) {
+    const existing = document.getElementById('rankUpPop');
+    if (existing) existing.remove();
+    const el = document.createElement('div');
+    el.id = 'rankUpPop';
+    el.className = 'rank-up';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<div class="rank-up-card">' + gem(state.rank.tier) +
+      '<div class="rank-up-copy"><span class="rank-up-kicker">Rank up</span><strong>' + state.rank.name + '</strong><span>' +
+      (state.nextRank ? 'Next: ' + state.nextRank.name : 'Top rank reached') + '</span></div>' +
+      '<div class="rank-up-burst" aria-hidden="true"></div></div>';
+    el.addEventListener('click', () => el.remove());
+    document.body.appendChild(el);
+    setTimeout(() => { if (el.isConnected) el.remove(); }, 4200);
+  }
   const muscleGroups = {
     Chest: ['Chest'], Shoulders: ['Shoulders','Lateral Delts','Rear Delts'],
     Back: ['Back','Lats','Lower Lats','Scapula','Spinal Erectors'],
@@ -78,8 +120,9 @@
   }
   function render() {
     renderMuscles();
-    const host=document.getElementById('progressionInsights');if(!host)return;
     const state=calculate();
+    celebrateRank(state);
+    const host=document.getElementById('progressionInsights');if(!host)return;
     host.innerHTML='<div class="insight-overview">'+gem(state.rank.tier)+'<div><div class="card-eyebrow">Overall insights · last 7 days</div><div class="insight-score">'+state.ovr+' <small>OVR</small></div><strong>'+state.rank.name+'</strong><p>Level '+state.level+' · '+state.totalXP.toLocaleString()+' XP</p></div></div><div class="attribute-grid">'+state.attributes.map(a=>'<div class="attribute"><div class="attribute-title"><strong>'+a.name+'</strong><span>'+a.score+'/100</span></div><div class="ovr-xp-track"><div style="width:'+a.score+'%" class="attribute-fill"></div></div><p>'+a.count+' / '+a.target+' '+a.unit+'</p></div>').join('')+'</div><p class="progression-note">OVR is the equal average of these four scores. Targets cap at 100; no logs means zero. XP is lifetime logged activity, not a measure of health or strength.</p>';
     const ladder=document.getElementById('rankLadder');
     if(ladder)ladder.innerHTML=ranks.map((rank,i)=>'<li class="rank-row'+(i===state.rankIndex?' is-current':'')+'"'+(i===state.rankIndex?' aria-current="step"':'')+'>'+gem(rank.tier)+'<div><strong>'+rank.name+'</strong><span>'+rank.min.toLocaleString()+' XP'+(i===state.rankIndex?' · Current rank':'')+'</span></div><span class="rank-state">'+(i<state.rankIndex?'Earned':i===state.rankIndex?'You are here':'Locked')+'</span></li>').join('');

@@ -5,7 +5,7 @@
   'use strict';
 
   // ─── CONFIGURATION ───────────────────────────────────────────────
-  const THEME_KEYS = ['nexus-dark', 'periwinkle', 'arctic-white'];
+  const THEME_KEYS = ['nexus-dark', 'periwinkle', 'arctic-white', 'lock-in'];
   const THEME_ALIASES = {
     amethyst: 'nexus-dark',
     peri: 'periwinkle',
@@ -16,9 +16,12 @@
   // ─── STORAGE ─────────────────────────────────────────────────────
   function readStoredTheme() {
     try {
+      // Preview the one-time migration before first paint; theme.js commits it.
+      if (window.localStorage.getItem('nexus_lock_in_migration_v1') !== '1') return 'lock-in';
       const savedTheme = window.localStorage.getItem('nexus-theme')
         || window.localStorage.getItem('nexus_theme');
-      const themeIndex = Number(window.localStorage.getItem('nexus-theme-index'));
+      const storedIndex = window.localStorage.getItem('nexus-theme-index');
+      const themeIndex = storedIndex === null ? NaN : Number(storedIndex);
       const normalizedTheme = THEME_ALIASES[savedTheme] || savedTheme;
 
       if (THEME_KEYS.includes(normalizedTheme)) return normalizedTheme;
@@ -27,7 +30,7 @@
       console.warn('[NEXUS] theme preference read failed', error);
     }
 
-    return 'nexus-dark';
+    return 'lock-in';
   }
 
   // ─── ROUTING ─────────────────────────────────────────────────────
