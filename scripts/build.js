@@ -195,9 +195,42 @@ function validateReferences(files) {
   }
 }
 
+// ── Credential leak guard ────────────────────────────────────────────────────
+// Server credentials are runtime-only (Vercel env + /api/state). Nothing in the
+// browser bundle may carry a key value, a service-role name or a JWT. The client
+// is only allowed to send the header NAME X-Nexus-Key with the user's passphrase.
+const BINARY_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2', '.ttf', '.otf']);
+const SECRET_PATTERNS = [
+  { label: 'env name NEXUS_SECRET', regex: /NEXUS_SECRET/ },
+  { label: 'env name SUPABASE_SERVICE_ROLE_KEY', regex: /SUPABASE_SERVICE_ROLE_KEY/ },
+  { label: 'service_role', regex: /service_role/i },
+  { label: 'Supabase secret key', regex: /\bsb_secret_[A-Za-z0-9_-]{8,}/ },
+  { label: 'JWT', regex: /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
+  { label: 'hardcoded apikey', regex: /\bapikey\s*[:=]\s*['"][^'"]{8,}['"]/i },
+  { label: 'hardcoded bearer token', regex: /Authorization\s*:\s*['"]Bearer\s+[^'"]{8,}/i },
+];
+
+function assertNoShippedSecrets(files) {
+  const envValues = ['NEXUS_SECRET', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_KEY', 'SUPABASE_ANON_KEY']
+    .map(name => process.env[name]).filter(value => typeof value === 'string' && value.length >= 8);
+  for (const file of files) {
+    if (BINARY_EXTENSIONS.has(path.extname(file).toLowerCase())) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    const relative = path.relative(DIST, file).replace(/\\/g, '/');
+    for (const { label, regex } of SECRET_PATTERNS) {
+      if (regex.test(text)) throw new Error(`Credential leak: ${label} in shipped file ${relative}`);
+    }
+    for (const value of envValues) {
+      if (text.includes(value)) throw new Error(`Credential leak: build env value for a sync secret appears in ${relative}`);
+    }
+  }
+  console.log('✓ no server credentials in shipped files');
+}
+
 function generateServiceWorker() {
   const files = shippedFiles().filter(file => path.relative(DIST, file) !== 'sw.js');
   validateReferences(files);
+  assertNoShippedSecrets(files);
   const template = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const hash = crypto.createHash('sha256').update(template);
   for (const file of files) {
