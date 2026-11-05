@@ -140,8 +140,13 @@ const CONTRAST_ALLOWLIST = {
   'facescan:arctic-white:Save check-in': 1.0,
 };
 
+// Only one project owns each viewport matrix. The reason is spelled out so a
+// skipped line in the report never looks like missing coverage.
 function onlyProjects(...names) {
-  test.skip(!names.includes(test.info().project.name), `runs only on: ${names.join(', ')}`);
+  test.skip(
+    !names.includes(test.info().project.name),
+    `runs only on ${names.join(' / ')} — desktop and mobile viewports are each covered once; other projects ignore or own their own matrix`
+  );
 }
 
 /** In-page audit: contrast of text elements against their effective background. */
