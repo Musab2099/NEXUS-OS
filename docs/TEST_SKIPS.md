@@ -1,8 +1,10 @@
 # Skipped Playwright tests — audit
 
-Snapshot: `npx playwright test --list` → **500 tests in 9 files**, split across three
-projects (`chromium-desktop` 295, `chromium-mobile` 81, `webkit-mobile` 124).
-A clean full run reports **437 passed / 61 skipped / 0 failed**.
+Snapshot: `npx playwright test --list` → **506 tests in 9 files**, split across three
+projects (`chromium-desktop` 297, `chromium-mobile` 83, `webkit-mobile` 126).
+A clean full run reports **445 passed / 61 skipped / 0 failed**: 297 on
+`chromium-desktop`, 83 on `chromium-mobile`, and 65 on `webkit-mobile` after its
+61 skips.
 
 Every skip is one of two mechanisms. There is no `test.skip()` on a specific test,
 no `test.fixme()`, no `test.only()`, no env-gated skip and no snapshot auto-skip in
@@ -46,22 +48,27 @@ The 61 are therefore legitimate: no assertion is disabled, and each skipped test
 has a real owner that runs it every time. Running them in `webkit-mobile` would only
 re-assert the same desktop layout in Safari's mobile emulation.
 
-## 3. Mobile matrix guard
+## 3. Mobile matrix guard (defensive — produces no skips today)
 
 The mirror guard, `onlyProjects('chromium-desktop', 'webkit-mobile')` on
-`page health — mobile matrix` (line 348, 61 tests), skips those tests in `chromium-mobile`.
-That is also intentional: `chromium-mobile` covers the mobile viewport through the
-interaction layers (`layer4`, `layer5`, `layer8`), while the 390×844 page-health
-matrix runs once in WebKit to catch Safari layout differences.
+`page health — mobile matrix` (line 348, 61 tests), is scoped to keep that matrix
+out of `chromium-mobile`. That project already ignores `layer1-*` via `testIgnore`,
+so the guard never fires and contributes **zero** of the 61 skips. It stays as a
+safety net if `layer1-*` is ever collected there: `chromium-mobile` covers the
+390×844 viewport through `layer4`, `layer5`, `layer8` and `theme-rollout`, while
+the page-health mobile matrix runs once in WebKit to catch Safari layout differences.
 
 ## 4. How to re-check this audit
 
 ```bash
 cd tests
-npx playwright test --list | tail -1          # total collected
-npx playwright test --list | grep -c "\[webkit-mobile\]"
-npx playwright test 2>&1 | tail -5            # passed / skipped / failed
+npx playwright test --list | tail -1          # total collected (currently 506 in 9 files)
+npx playwright test --list | grep -c "\[webkit-mobile\]"   # currently 126
+npx playwright test 2>&1 | tail -5            # currently 445 passed / 61 skipped / 0 failed
 ```
+
+If these numbers drift because tests were added, update the snapshot lines above
+rather than the guard.
 
 If you add a skip, use the `onlyProjects` helper (or an explicit `test.skip(cond, reason)`)
 so the report states why. Skips without a reason string are treated as unreviewed.

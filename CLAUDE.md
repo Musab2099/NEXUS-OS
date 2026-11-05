@@ -159,7 +159,7 @@ Merge rules: local writes win over older remote rows, inserts never clobber newe
 ## Testing
 
 - `tests/e2e/layer1-page-health` (page × theme × viewport health), `layer2-visual` (screenshots), `layer3-animations`, `layer4-feature-logic`, `layer5-sync` (mocked gateway, real runtime), `layer6-pwa`, `layer7-performance`, `layer8-accessibility`, `theme-rollout`.
-- Three projects: `chromium-desktop` runs everything; `chromium-mobile` skips layer1/2/3/6/7; `webkit-mobile` skips layer2/3/4/6/7. Viewport-matrix specs are owned by `chromium-desktop`, so WebKit reports them as skipped rather than running them twice. `docs/TEST_SKIPS.md` records every skip and why it hides no coverage.
+- Three projects: `chromium-desktop` runs everything (297 tests); `chromium-mobile` ignores layer1/2/3/6/7 and runs the interaction layers (83); `webkit-mobile` ignores layer2/3/4/6/7 and runs page health, sync, a11y and theme rollout (126). Viewport-matrix specs are owned by `chromium-desktop`, so WebKit collects the desktop matrix in `layer1` and reports it skipped (61) rather than running it twice; ignored files are never collected at all. `docs/TEST_SKIPS.md` records every skip and why it hides no coverage.
 - `tests/unit` covers the build (content hash, reference validation, secret guard), the API handler, the SQL migration, sync merge/tombstone logic, events, stats, progression and workout persistence.
 - Screenshot baselines live next to `layer2-visual.spec.js`; the PWA test enables service workers, everything else blocks them.
 
