@@ -130,6 +130,7 @@ All colors must use CSS custom properties defined in `themes.css`.
 | `facescan_last_scan` | facescan.html | Latest check-in mirror (`{ date, rating, timestamp }`) read by the dashboard |
 | `nexus_deletions_v1` | sync.js | Synced delete log (`{ [key]: epochMs }`). Tombstoned keys stay deleted on every device |
 | `nexus_sync_written_v1` | sync.js | Device-local last write time per key, used to resolve a delete against a later edit |
+| `nexus_item_deletions_v1` | sync.js | Synced per-item tombstones `{ [storageKey]: { [itemId]: deletedAt } }`, GC'd after 30 days |
 | `nexus-theme` | theme.js | Active theme identifier (`nexus-dark`, `arctic-white`, `periwinkle`); legacy `nexus_theme` remains readable |
 
 ---

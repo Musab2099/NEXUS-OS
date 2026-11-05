@@ -69,7 +69,9 @@
       id: deterministicId('log', [log.date, String(log.ts), String(log.xp), String(log.name || '')]),
       ts, module, type,
       value: { xp: Math.floor(Number(log.xp)), cat: log.cat || null, name: log.name || null },
-      meta: { date: log.date, goalIdx: log.goalIdx, goalUnits: log.goalUnits }
+      // itemId links the event to its source row so a tombstoned row hides the
+      // historical event from derivation instead of counting its XP forever.
+      meta: { date: log.date, goalIdx: log.goalIdx, goalUnits: log.goalUnits, itemId: window.NexusSync?.items?.idOf?.(log) || null }
     });
   }
 
@@ -197,7 +199,14 @@
     }).catch(error => { console.warn('[NEXUS events] remote push failed', error); return false; });
   }
 
-  function all() { return store(); }
+  // Items deleted on another device stay out of derivation even though the
+  // append-only log keeps their historical events.
+  function all() {
+    const events = store();
+    const items = window.NexusSync && window.NexusSync.items;
+    if (!items || typeof items.isDeletedAnywhere !== 'function') return events;
+    return events.filter(event => !(event.meta && event.meta.itemId && items.isDeletedAnywhere(event.meta.itemId)));
+  }
 
   window.addEventListener('nexus-events-append', () => { pushRemote(); });
   window.addEventListener('online', () => { pullRemote().then(pushRemote); });

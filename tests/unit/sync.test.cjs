@@ -342,3 +342,119 @@ test('too-short NEXUS key prompt answer is ignored', async () => {
   assert.equal(r.nx.getStatus(), 'locked');
   assert.equal(JSON.parse(r.values.get('nexus_sync_queue_v1')).length, 1);
 });
+
+// ── Item-level tombstones ────────────────────────────────────────────────────
+// Arrays inside a synced value are merged as sets by the pages; without these
+// tests, deleting one row could come back from the other device's copy.
+test('list items get a stable id and updatedAt without losing data', async () => {
+  const r = runtime();
+  await unlock(r);
+  const logs = [{ name: 'Deep work', xp: 30, cat: 'focus', date: '2026-03-15', ts: 1000 }];
+  await r.nx.save('grind_log_v1', { logs });
+  const stored = JSON.parse(r.values.get('grind_log_v1')).logs;
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0].name, 'Deep work');
+  assert.equal(stored[0].xp, 30);
+  assert.match(stored[0].id, /^i[0-9a-z]+-[0-9a-z]+$/);
+  assert.ok(stored[0].updatedAt > 0);
+  const first = stored[0];
+  await r.nx.save('grind_log_v1', { logs: stored });
+  const again = JSON.parse(r.values.get('grind_log_v1')).logs[0];
+  assert.equal(again.id, first.id);
+  assert.equal(again.updatedAt, first.updatedAt, 'unchanged rows keep their timestamp');
+  // A second device migrating the same untouched payload derives the same id.
+  assert.equal(r.nx.items.idOf({ name: 'Deep work', xp: 30, cat: 'focus', date: '2026-03-15', ts: 1000 }), first.id);
+});
+
+test('deleting one item syncs a tombstone and keeps it gone on another device', async () => {
+  const remote = new Map();
+  const a = runtime(remote);
+  await unlock(a);
+  await a.nx.save('grind_log_v1', { logs: [
+    { name: 'Keep me', xp: 20, cat: 'code', date: '2026-03-01', ts: 111 },
+    { name: 'Delete me', xp: 30, cat: 'study', date: '2026-03-02', ts: 222 },
+  ] });
+  const snapshot = JSON.parse(a.values.get('grind_log_v1'));
+  const deleted = snapshot.logs.find(log => log.name === 'Delete me');
+
+  // Device B already synced the same payload.
+  const b = runtime(remote, [['grind_log_v1', JSON.stringify(snapshot)]]);
+  await unlock(b);
+
+  await a.nx.save('grind_log_v1', { logs: snapshot.logs.filter(log => log.name !== 'Delete me') });
+  const synced = remote.get('nexus_item_deletions_v1');
+  assert.ok(synced.grind_log_v1[deleted.id] > 0, 'tombstone is queued to the gateway');
+
+  const loaded = await b.nx.load('grind_log_v1');
+  assert.deepEqual(loaded.data.logs.map(log => log.name), ['Keep me']);
+  const local = JSON.parse(b.values.get('grind_log_v1')).logs;
+  assert.deepEqual(local.map(log => log.name), ['Keep me'], 'local mirror is cleaned too');
+});
+
+test('a union hydrate cannot resurrect a deleted item', async () => {
+  const remote = new Map();
+  const a = runtime(remote);
+  await unlock(a);
+  await a.nx.save('grind_log_v1', { logs: [
+    { name: 'Keep me', xp: 20, cat: 'code', date: '2026-03-01', ts: 111 },
+    { name: 'Delete me', xp: 30, cat: 'study', date: '2026-03-02', ts: 222 },
+  ] });
+  const snapshot = JSON.parse(a.values.get('grind_log_v1'));
+  const b = runtime(remote, [['grind_log_v1', JSON.stringify(snapshot)]]);
+  await unlock(b);
+  await a.nx.save('grind_log_v1', { logs: snapshot.logs.filter(log => log.name !== 'Delete me') });
+
+  const union = (remoteData, local) => {
+    const byId = new Map();
+    (remoteData.logs || []).concat(local.logs || []).forEach(log => byId.set(log.id, log));
+    return { logs: Array.from(byId.values()) };
+  };
+  const merged = await b.nx.hydrate('grind_log_v1', union);
+  assert.deepEqual(merged.logs.map(log => log.name), ['Keep me']);
+  assert.deepEqual(JSON.parse(b.values.get('grind_log_v1')).logs.map(log => log.name), ['Keep me']);
+});
+
+test('an edit newer than the delete wins over the tombstone', async () => {
+  const remote = new Map();
+  const a = runtime(remote);
+  await unlock(a);
+  await a.nx.save('grind_log_v1', { logs: [
+    { name: 'Keep me', xp: 20, cat: 'code', date: '2026-03-01', ts: 111 },
+    { name: 'Delete me', xp: 30, cat: 'study', date: '2026-03-02', ts: 222 },
+  ] });
+  const snapshot = JSON.parse(a.values.get('grind_log_v1'));
+  const b = runtime(remote, [['grind_log_v1', JSON.stringify(snapshot)]]);
+  await unlock(b);
+  await a.nx.save('grind_log_v1', { logs: snapshot.logs.filter(log => log.name !== 'Delete me') });
+
+  // B edits before it hears about the delete: the edit is newer, so it survives.
+  await new Promise(resolve => setTimeout(resolve, 5));
+  const edited = snapshot.logs.map(log => log.name === 'Delete me' ? { ...log, name: 'Edited after delete', xp: 45 } : log);
+  await b.nx.save('grind_log_v1', { logs: edited });
+  const loaded = await a.nx.load('grind_log_v1');
+  assert.deepEqual(loaded.data.logs.map(log => log.name).sort(), ['Edited after delete', 'Keep me']);
+  const tombstones = JSON.parse(a.values.get('nexus_item_deletions_v1') || '{}');
+  const id = loaded.data.logs.find(log => log.name === 'Edited after delete').id;
+  assert.ok(!(tombstones.grind_log_v1 || {})[id], 'the newer edit clears its tombstone');
+});
+
+test('tombstones older than 30 days are collected, recent ones are kept', async () => {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const r = runtime(new Map(), [['nexus_item_deletions_v1', JSON.stringify({
+    grind_log_v1: { stale: now - 31 * day, fresh: now - 2 * day },
+    'wellness:sleep': { allstale: now - 60 * day },
+  })]]);
+  r.nx.items.collect(now);
+  const kept = JSON.parse(r.values.get('nexus_item_deletions_v1'));
+  assert.deepEqual(Object.keys(kept), ['grind_log_v1']);
+  assert.deepEqual(Object.keys(kept.grind_log_v1), ['fresh']);
+  assert.equal(r.nx.items.isDeleted('grind_log_v1', 'fresh'), true);
+  assert.equal(r.nx.items.isDeleted('grind_log_v1', 'stale'), false);
+});
+
+test('the item tombstone log cannot be deleted as a user key', async () => {
+  const r = runtime();
+  await unlock(r);
+  assert.throws(() => r.nx.remove('nexus_item_deletions_v1'), /Unsupported sync key/);
+});

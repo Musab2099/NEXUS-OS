@@ -80,7 +80,7 @@ Order matters: `sync.js` must load before `events.js` and `progression.js`
 | `wellness:done:YYYY-MM-DD` | health | Completed habit IDs for the date |
 | `wellness:sleep`, `wellness:recovery`, `wellness:dreams`, `wellness:journal` | health | Trackers and journal entries |
 | `journal:entry:YYYY-MM-DD` | legacy | Older single-entry journal format (readable, not written) |
-| `grind_log_v1` | grind | `{ logs: [{ name, xp, cat, date, ts }] }` |
+| `grind_log_v1` | grind | `{ logs: [{ id, updatedAt, name, xp, cat, date, ts }] }` (sync adds `id`/`updatedAt`) |
 | `cali_skills_v1` | skills | `{ [skill]: { level, sessions: [...] } }` |
 | `long_goals_v1` | dashboard | Long-term goals |
 | `day_window_v1` | dashboard | Wake/sleep window for the energy ring |
@@ -88,6 +88,7 @@ Order matters: `sync.js` must load before `events.js` and `progression.js`
 | `nexus_events_v1` | events | Append-only event log (`{ events, acked }`) |
 | `nexus_sync_queue_v1` | sync | Pending writes, one entry per key |
 | `nexus_deletions_v1` | sync | Synced delete log `{ [key]: epochMs }` |
+| `nexus_item_deletions_v1` | sync | Synced per-item delete log `{ [storageKey]: { [itemId]: epochMs } }` |
 | `nexus_sync_written_v1` | sync | Device-local last write per key |
 | `nexus_backfill_v1` | sync | One-time legacy upload marker |
 | `nexus_passphrase_v1` | sync | Device sync key (the `X-Nexus-Key` value) |
@@ -121,6 +122,18 @@ page  →  window.NexusSync  →  POST /api/state  →  Supabase RPCs
   `nexus_deletions_v1`. Every device reads that log before hydrating or
   backfilling and deletes its own copy, so a cleared key cannot come back.
   A local write newer than the tombstone wins and clears the tombstone.
+- **Item deletes:** objects inside a synced list (grind logs, skill sessions,
+  sleep/recovery/dream/journal rows, habits, goals, facescan history, workout
+  sessions) carry `id` and `updatedAt`. `save()` stamps them — a legacy row
+  without an id gets a deterministic content-hash id, so two devices migrating
+  the same untouched payload agree — and records `{ id: deletedAt }` in
+  `nexus_item_deletions_v1` for every id the write removed. `load()`,
+  `hydrate()` and the mirrored local value apply that log before any page
+  merge, so a union merge cannot resurrect the row. An item whose
+  `updatedAt` is newer than its `deletedAt` survives (edit-after-delete) and
+  clears the entry; a tie keeps the delete. Entries are collected after 30
+  days, and `hydrate()` refreshes the item log before merging instead of
+  waiting out the 15s TTL.
 - **Open pages:** applying tombstones dispatches `nexus:sync-deleted` on
   `window` with `detail.keys`, and each tracker page redraws from storage.
   The log is re-read on `focus`, `online`, and `visibilitychange` (15s TTL).
