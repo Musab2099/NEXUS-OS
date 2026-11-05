@@ -1,7 +1,7 @@
 {
   "name": "NEXUS",
   "short_name": "NEXUS",
-  "description": "Personal OS — Goals, Stack, Gym, Grind Log, and Valorant Command Center.",
+  "description": "Personal OS — dashboard, wellness, gym, calisthenics, grind log, goals, FaceScan and live workouts.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
