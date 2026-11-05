@@ -4,7 +4,7 @@
 >
 > This is a personal project by Ibrahim. It is **not** open source and is **not** licensed for reuse, redistribution, modification, or forking. Please do not copy, clone, or repurpose this code without explicit permission.
 
-Ibrahim's personal operating system — five specialized apps, one cohesive interface, zero subscriptions, zero frameworks.
+Ibrahim's personal operating system — eight focused surfaces, one cohesive interface, zero subscriptions, zero frameworks.
 
 Everything runs in the browser. Data lives in `localStorage` first (instant, offline-first), and optionally mirrors to a Supabase cloud database so phone and laptop stay in sync within about a second of each other. No runtime dependencies, no bundler.
 
@@ -35,7 +35,7 @@ Primary gradient: `linear-gradient(135deg, #7C3AED 0%, #A855F7 45%, #D946EF 100%
 
 ---
 
-## The Five Apps
+## The Apps
 
 ### 🎯 Goals & Command Center — `src/pages/index.html`
 Home screen and command center.
@@ -92,12 +92,22 @@ Step-by-step progression tracker for six elite calisthenics skills.
 
 ---
 
+### 🪞 FaceScan — `src/pages/facescan.html`
+Manual weekly check-in surface. Records a date and a 0–10 rating; no image is captured or uploaded. The latest rating feeds the dashboard's FaceScan card, and history persists to `facescan_history_v1`.
+
+---
+
+### 🎧 Live Workout — `src/pages/live-workout.html`
+Set-by-set session logger with a rest timer. Each session is written through `NexusWorkoutStore` to `nexus_workout_YYYY-MM-DD`, so the gym tracker and dashboard read the same document.
+
+---
+
 ## Power Features & Ecosystem Tools
 
 ### ⌘K Command Palette
 Accessible on any page via `⌘K` (Mac) / `Ctrl+K` (Windows/Linux) or the `COMMAND` button in the topbar.
-- Instant jump between all 5 apps.
-- Instant theme switcher (Amethyst, Arctic, Peri, Ice).
+- Instant jump to every surface.
+- Instant theme switcher (LOCK IN, NEXUS Dark, Arctic White, Focus).
 - Quick actions: Log +30 XP Deep Work, Audio Chime test, 1-Click Backup / Restore.
 
 ### 💾 1-Click JSON Backup & Restore
@@ -122,21 +132,34 @@ nexus/
 │   │   ├── health.html          — Wellness hub (sleep, habits, recovery, dreams, journal)
 │   │   ├── gym.html             — Calisthenics strength tracker + charts + schedule
 │   │   ├── grind-log.html       — XP productivity tracker
-│   │   └── progression-tab.html — Calisthenics skill progressions
+│   │   ├── progression-tab.html — Calisthenics skill progressions
+│   │   ├── facescan.html        — Weekly check-in history
+│   │   ├── live-workout.html    — Set-by-set session logger
+│   │   └── offline.html         — Service-worker fallback
 │   ├── scripts/
-│   │   ├── app.js               — Shared runtime bootloader
-│   │   ├── topbar.js            — Persistent HUD, ⌘K palette, chime & backup engines
-│   │   ├── sync.js              — Supabase cloud sync helper (shared)
-│   │   └── event-horizon.js     — Shared interaction engine
+│   │   ├── app.js               — First-paint theme + route bootstrap
+│   │   ├── theme.js             — Theme registry, persistence, cross-tab sync
+│   │   ├── topbar.js            — Static header wiring, chime, toast, backup engine
+│   │   ├── animations.js        — Ambient motion engine + ⌘K palette
+│   │   ├── sync.js              — Supabase sync transport, queue, tombstones
+│   │   ├── events.js            — Append-only event log
+│   │   ├── nexus-stats.js       — Shared XP / rank / OVR derivation
+│   │   ├── progression.js       — Skill storage, rank ladder, rank-up overlay
+│   │   ├── workout-persistence.js — Per-day workout documents
+│   │   └── github-health.js     — Optional GitHub contribution panel
 │   ├── styles/
-│   │   ├── themes.css           — Theme tokens (Amethyst, Arctic, Peri, Ice)
-│   │   ├── event-horizon.css    — Base glassmorphism components
-│   │   └── liquid-amethyst.css  — Ambient lighting & glow orbs
+│   │   ├── themes.css           — Theme tokens (LOCK IN, NEXUS Dark, Arctic White, Focus)
+│   │   ├── style.css            — Global base + glassmorphism components
+│   │   ├── liquid-amethyst.css  — Ambient lighting & glow orbs
+│   │   └── animations.css       — Motion system, overlays, toasts
 │   └── data/
 │       └── manifest.json        — PWA manifest
-├── scripts/
-│   └── build.js                 — Credential injector & dist generator
-├── sw.js                        — Service worker template (build-generated content-hash cache)
+├── api/state.js                 — Serverless gateway (holds the only Supabase credentials)
+├── supabase/migrations/         — Schema + RLS
+├── scripts/build.js             — Copy, service-worker generator, shipped-secret guard
+├── tests/                       — unit/, e2e/ (nine layers), helpers/, server.cjs
+├── docs/                        — Architecture, security, manual steps, skip audit
+├── sw.js                        — Service worker template (build-generated cache + inventory)
 ├── vercel.json                  — Clean route rewrites
 ├── CLAUDE.md                    — Agent development guide
 └── README.md                    — Public documentation
@@ -164,9 +187,12 @@ nexus/
 | Gym | `gym_measurements_v1` | Body measurements |
 | Gym | `gym_schedule_v1` | 4-day training schedule array |
 | Gym | `ibrahim_stretch_v1` | Bedtime stretch logs per date (`{ done, checked, completedAt }`) |
-| Grind | `grind_log_v1` | XP log entries (`{ logs: [{ name, xp, cat, date, ts }] }`) |
+| Grind | `grind_log_v1` | XP log entries (`{ logs: [{ id, updatedAt, name, xp, cat, date, ts }] }`) |
 | Skills | `cali_skills_v1` | Per-skill level and session history |
-| Global | `nexus_theme` | Active theme identifier |
+| Workout | `nexus_workout_YYYY-MM-DD` | Per-day workout document (`{ data: { sessions, source, done } }`) |
+| Events | `nexus_events_v1` | Append-only event log shared by every module |
+| Sync | `nexus_sync_queue_v1`, `nexus_deletions_v1`, `nexus_item_deletions_v1`, `nexus_sync_written_v1`, `nexus_backfill_v1`, `nexus_passphrase_v1` | Pending writes, key and item tombstones, last-write map, backfill marker, device key |
+| Global | `nexus-theme` | Active theme identifier (legacy `nexus_theme` still read) |
 
 ---
 

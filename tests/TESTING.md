@@ -1,136 +1,93 @@
 # NEXUS-OS Testing
 
-Playwright E2E + visual regression. Runs on every push via GitHub Actions.
+Node unit tests plus a Playwright suite. `npm test` from the repo root runs both, and it is required to pass before any push (including agent pushes).
 
 ## Prerequisites
 
-NEXUS has a build step. Tests run against `dist/` (the built output), not `src/` directly.
-
-Make sure `npm run dev` works from the NEXUS root before running tests.
-
----
-
-## Setup (one-time)
-
 ```bash
-# From the NEXUS root — install app deps if you haven't
-npm install
-
-# From the tests/ folder
-cd tests
-npm install
-npx playwright install chromium
+npm install                  # root: build tooling only
+npm --prefix tests install   # @playwright/test, axe-core, PGlite
+cd tests && npx playwright install chromium webkit && cd ..
 ```
 
----
+The Playwright config builds `dist/` and serves it on `127.0.0.1:3100` through `tests/server.cjs`, with a dummy `SUPABASE_URL`/`SUPABASE_KEY`. It never reuses a running server, so **do not run `npm run build` while the suite is running** — the build wipes `dist/` under the test server.
 
-## Running Tests
-
-Root `npm test` runs Node unit tests and then all browser tests. Browser-only commands below run from `tests/`. The Playwright webServer creates a fresh build with dummy Supabase credentials and serves `dist/` on `127.0.0.1:3100` using the zero-dependency static test server. It never reuses an existing server.
-
-Supabase transport is mocked while the sync runtime stays real. Chart.js 4.4 is a pinned test fixture; external font CSS is isolated from network availability. Visual tests use a fixed clock. Functional tests use locator, response, worker-readiness, and finite-animation waits, not sleeps. PWA tests explicitly enable service workers; other tests block them to keep request mocks authoritative.
-
-Before every push, including agent pushes, root `npm test` must finish with zero failures. Local tests do not prove Vercel routing works. The `/__test_redirect` worker regression fixture is local-server-only; when testing a preview, provide an equivalent redirect or run that regression locally.
+## Commands
 
 ```bash
-# All tests
-npm test
+npm test                     # unit suite, then the full three-project matrix
+npm run test:unit            # node --test tests/unit/*.test.cjs
+npm run test:e2e             # Playwright only
+npm run test:visual          # layer2 screenshot comparison only
+npm --prefix tests run test:pwa | test:performance | test:a11y
+npm --prefix tests run test:update-snapshots   # intentional design changes only
+npm --prefix tests run test:report            # open the last HTML report
 
-# Individual suites
-npm run test:smoke      # Fastest — HTTP 200, no JS errors, header contract, CSS vars
-npm run test:nav        # Nav links, active states, mobile layout
-npm run test:themes     # Theme switching, localStorage persistence
-npm run test:modules    # Per-module feature checks (gym, calisthenics, etc.)
-npm run test:pwa        # Service worker, manifest, meta tags
-npm run test:visual     # Screenshot comparison
-
-# Against a deployed URL (skip local server)
-BASE_URL=https://nexus-xxx.vercel.app npm test
-
-# Open HTML report after a run
-npm run test:report
+BASE_URL=https://<preview>.vercel.app npm --prefix tests test   # against a deployment
 ```
 
----
+A local pass does not prove Vercel routing; run the `BASE_URL` pass for a deploy check.
 
-## First-Time Visual Baselines
-
-Visual tests fail until you generate baselines:
-
-```bash
-npm run test:update-snapshots
-git add tests/visual.spec.js-snapshots
-git commit -m "chore: add visual regression baselines"
-```
-
-After any intentional design change, rerun `--update-snapshots` and commit the new baselines.
-
----
-
-## File Structure
+## Layout
 
 ```
 tests/
-├── helpers.js             ← ALL selectors and shared utils — fix changes here
-├── smoke.spec.js          ← Every page HTTP 200, no JS errors, header contract, CSS vars
-├── navigation.spec.js     ← Nav link → correct URL, active state, mobile layout
-├── themes.spec.js         ← Switch themes, localStorage, data-theme on <html>
-├── animations.spec.js     ← Entrance anims settle, no stuck elements, Ctrl+K palette
-├── modules.spec.js        ← Per-page feature checks for all 7 modules
-├── pwa.spec.js            ← SW registers, manifest fields, icon files, meta tags
-└── visual.spec.js         ← Screenshot baselines for every page + themes
-
-playwright.config.js       ← Config: baseURL, webServer (builds NEXUS root)
-package.json               ← npm scripts + @playwright/test
-
-.github/workflows/
-└── test.yml               ← CI: smoke job first (fast), then full suite on pass
+├── e2e/
+│   ├── layer1-page-health.spec.js   page × theme × viewport health, console/network errors
+│   ├── layer2-visual.spec.js        screenshot baselines (+ *-snapshots/)
+│   ├── layer3-animations.spec.js    motion, overlays, CLS, listener leaks, easing tokens
+│   ├── layer4-feature-logic.spec.js feature behaviour per page, deletions, rank-up
+│   ├── layer5-sync.spec.js          /api/state protocol, queue, tombstones, two-device flows
+│   ├── layer6-pwa.spec.js           service worker, offline fallback, manifest
+│   ├── layer7-performance.spec.js   load and render budgets
+│   ├── layer8-accessibility.spec.js axe WCAG A/AA + keyboard focus
+│   └── theme-rollout.spec.js        all four themes apply, persist, survive navigation
+├── unit/                            build, shipped-secret guard, sync, events, stats,
+│                                    progression, workout persistence, migration, state API
+├── helpers/deterministic.js         fixed clock, seeded random/storage, openPage, gateway mock
+├── helpers/index.js                 PAGES, THEMES, VIEWPORTS, selectors, theme switching
+├── helpers/supabase-mock.js         in-memory /api/state gateway
+├── fixtures/chart.umd.min.js        pinned Chart.js served locally
+├── server.cjs                       zero-dependency static server
+└── playwright.config.js             three projects + webServer
 ```
 
----
+## Projects and skips
 
-## Fixing Broken Selectors
+| Project | Device | Runs |
+| --- | --- | --- |
+| `chromium-desktop` | Desktop Chrome, 1440×900 | Everything, including the page × theme × viewport matrices |
+| `chromium-mobile` | Pixel 7 emulation | Layers 4, 5, 8, theme-rollout |
+| `webkit-mobile` | iPhone 13 / WebKit | Layer 1, 5, 8, theme-rollout |
 
-When an agent renames a class or attribute, **fix it in `tests/helpers.js`** — all specs import from there.
+Layer1's viewport-matrix tests are owned by `chromium-desktop`, so `webkit-mobile` collects them and reports them as skipped rather than duplicating the run. `docs/TEST_SKIPS.md` lists every skip with the coverage that owns it — do not add silent skips; state the reason in the guard.
 
-The most stable selectors in NEXUS use the attributes topbar.js reads:
-- `[data-route="gym"]` on nav links (stable — topbar.js depends on it)
-- `[data-theme-option="nexus-dark"]` on theme buttons
-- `header.navbar[data-navbar]` on the header
-- `[data-theme-control]` on the theme dropdown wrapper
+## Determinism
 
-These won't change unless the feature itself breaks.
+Every browser test uses a fixed clock, seeded `Math.random`, seeded storage, local font fixtures, vendored Chart.js and an in-memory `/api/state` gateway. No test touches Supabase or the network. PWA tests opt into service workers; other tests block them so request mocks stay authoritative.
 
----
+Because the clock is frozen, timestamp-ordering behaviour that needs two distinct times (for example "edit newer than delete") belongs in `tests/unit/`, not the browser suite.
 
-## Adding a New Module / Page
+## Adding coverage
 
-1. Add the page to `PAGES` in `helpers.js` (with `route` and `url`)
-2. Add `data-route="<route>"` to the nav link in **every** existing page's header
-3. Add a `test.describe` block in `modules.spec.js`
-4. Run `npm run test:update-snapshots` for the new visual baseline
-5. Commit the snapshot
+1. Put the test in the layer whose contract it protects, or create a new `layerN-*.spec.js` if it is a new contract.
+2. Import `test`/`expect`/`openPage` from `helpers/deterministic.js` so the test is isolated.
+3. Add stable selectors to `helpers/index.js` instead of hardcoding page markup in the spec.
+4. New page? Add it to `PAGES` in `helpers/index.js` and to `ROOT_PAGE_FILES` in `scripts/build.js`.
+5. Only refresh baselines when the design change is intentional, and commit the new PNGs with the change.
 
----
+## Common failures
 
-## CI Overview
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Every test 404s | `dist/` missing or wiped mid-run | Let the webServer build finish; do not run `npm run build` concurrently |
+| `nav-link [data-route="X"] not found` | A page's static header lacks the link | Add it to every page's `<header>` |
+| `data-theme` not applied | `theme.js` missing or blocked | Check the script tag and `NexusTheme.init()` |
+| Visual diff over 1% | Real change or stale baseline | Inspect the diff; refresh only if the change is intentional |
+| Service worker test fails | `dist/sw.js` stale or a reference missing | Rebuild; the build fails on a broken local reference |
+| `NexusWorkoutStore is undefined` | `workout-persistence.js` not loaded | Check the script order on that page |
+| Sync test times out | Gateway mock not installed before navigation | Use `openPage`/`installGateway` helpers |
 
-| Job | Runs | Approx time |
-|-----|------|-------------|
-| `smoke` | Every push | ~1 min |
-| `full` | After smoke passes | ~5 min |
+## CI
 
-Failed runs upload the HTML report + visual diffs as GitHub Actions artifacts (Actions tab → run → Artifacts).
-
----
-
-## Common Failures
-
-| Failure | Cause | Fix |
-|---------|-------|-----|
-| All tests 404 | Build not run / `dist/` empty | Run `node scripts/build.js` first |
-| `nav-link [data-route="X"] missing` | Nav link missing from a page's static header | Add it to every page's `<header>` HTML |
-| Theme test: `data-theme` not set | `theme.js` not loaded or `NexusTheme.init()` not called | Check `<script src="/scripts/theme.js" defer>` is in `<head>` |
-| Visual diff > 1% | Intentional design change | `npm run test:update-snapshots` and commit |
-| SW not registered | `sw.js` broken or 404 | Check `sw.js` in dist root; bump `CACHE_VERSION` |
-| `NexusWorkoutStore undefined` | `workout-persistence.js` not loaded on live-workout | Check script tag on that page |
+`.github/workflows/test.yml` runs `npm test` on Windows for pushes to `main`, `master` and `feat/sync-and-dashboard-redesign`, uploads the HTML report always and failure artifacts on failure. Visual baselines are generated on `win32`; a differing platform will produce diffs.

@@ -207,8 +207,8 @@ test.describe('Layer 3 — easing tokens', () => {
       pop: getComputedStyle(document.documentElement).getPropertyValue('--ease-pop').trim(),
       spring: getComputedStyle(document.documentElement).getPropertyValue('--nx-anim-spring').trim(),
     }));
-    // --nx-anim-spring is the live token (animations.css, linked by all pages);
-    // --ease-pop is declared in the dormant event-horizon.css foundation.
+    // Both tokens are declared in animations.css, which every page links; the
+    // old event-horizon.css that used to hold --ease-pop is gone.
     expect(tokens.spring).toMatch(OVERSHOOT_CURVE);
   });
 

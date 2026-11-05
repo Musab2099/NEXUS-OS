@@ -1,191 +1,184 @@
 # NEXUS-OS — Agent Reference
 
-Personal browser-based OS. Vanilla HTML/CSS/JS, static PWA, deployed on Vercel with Supabase cloud sync. No frameworks. No bundlers (`build.js` is a credential injector + asset copier).
+Ibrahim's personal operating system: a zero-dependency, local-first PWA built as static HTML/CSS/JS pages that share one design system ("Liquid Amethyst"), copied into `dist/` by a Node script and served from Vercel with optional Supabase cloud sync behind a server-side gateway.
 
-## What This Is
-
-**NEXUS** — Ibrahim's personal operating system. A zero-dependency, local-first PWA built as a static folder of HTML/CSS/JS pages sharing a unified design system ("Liquid Amethyst").
-
-**Stack:** Vanilla JS (ES2020+), Vanilla CSS, HTML5. Chart.js 4.4 for gym charts. No frontend framework or bundler. Build step via Node.js script (`node scripts/build.js`) copies source to `dist/`. Hosted on Vercel.
+**Stack:** Vanilla JS (ES2020), vanilla CSS custom properties, HTML5. Chart.js 4.4 from a CDN on the two chart pages. No framework, no bundler, no runtime npm dependency in the browser. `scripts/build.js` copies files, generates the service worker and refuses to ship a credential.
 
 ## Commands
 
 ```bash
-# Build the deployable bundle into ./dist
-npm run build               # = node scripts/build.js
-
-# Local dev: build, then serve dist on http://localhost:3000
-npm run dev
-
-# Or skip the npm wrapper — pure Node
-node scripts/build.js
-
-# Run Node unit tests followed by the real Playwright suite
-npm test
-
-# Browser-only suite
-cd tests && npm test
+npm run build        # node scripts/build.js → ./dist
+npm run dev          # build, then serve dist/ on :3000
+npm test             # unit suite first, then the full Playwright matrix
+npm run test:unit    # node --test tests/unit/*.test.cjs
+npm run test:e2e     # browser suite only (cd tests)
+npm run test:headed  # browser suite with a visible window
+npm run test:visual  # layer2 screenshot comparison only
+npm run clean        # remove dist/
 ```
 
-**Service worker cache** — `npm run build` generates `nexus-<content hash>` from shipped files and the worker template. Never bump a manual version or edit the generated inventory.
+**Rule:** `npm test` must finish with zero failures before any push, including agent pushes. Never skip a suite, weaken an assertion, or update a visual baseline to hide a regression.
 
-**Deploy** — push to Git remote, import on Vercel. The `vercel.json` at root runs `node scripts/build.js` and serves `dist/`.
+**Never run `npm run build` while the Playwright suite is running** — it wipes and rewrites `dist/` underneath the test server.
 
-## Architecture
+## Repository map
 
 ```
 nexus-os/
 ├── src/
-│   ├── pages/
-│   │   ├── index.html           # Dashboard / home / energy ring
-│   │   ├── health.html          # Wellness & habit tracker (Sleep, Habits, Recovery, Dreams, Journal)
-│   │   ├── gym.html             # Calisthenics strength tracker + rest timer + bedtime stretch
-│   │   ├── grind-log.html       # XP / productivity log
-│   │   └── progression-tab.html # Calisthenics skill progressions
+│   ├── pages/                  # one self-contained HTML file per surface
+│   │   ├── index.html          # Dashboard: OVR ring, XP/rank, goals, cards, week strip
+│   │   ├── health.html         # Wellness: sleep, habits, recovery, dreams, journal
+│   │   ├── gym.html            # Calisthenics: 4-day split, PRs, rest timer, bedtime stretch
+│   │   ├── grind-log.html      # XP log, tasks, rank ladder, attribute grid
+│   │   ├── progression-tab.html# Skill progressions + session history
+│   │   ├── facescan.html       # Weekly check-in history (manual, no image/AI)
+│   │   ├── live-workout.html   # Set-by-set session logger fed by workout-persistence.js
+│   │   └── offline.html        # Service-worker fallback
 │   ├── scripts/
-│   │   ├── app.js               # Core OS bootstrap & early theme initialization
-│   │   ├── topbar.js            # Global topbar, live tile data, ⌘K palette, chime & backup engines
-│   │   ├── sync.js              # Supabase sync logic (credentials injected at build)
-│   │   └── event-horizon.js     # Shared interaction engine
+│   │   ├── app.js              # Synchronous head bootstrap: first-paint theme + initial route
+│   │   ├── theme.js            # window.NexusTheme: theme registry, persistence, cross-tab sync
+│   │   ├── topbar.js           # Static-header wiring, theme menu, chime, toast, window.NEXUS_BACKUP
+│   │   ├── animations.js       # Ambient/orb/reveal engine + the ⌘K palette (window.NexusPalette)
+│   │   ├── sync.js             # window.NexusSync: /api/state transport, queue, tombstones, hydration
+│   │   ├── events.js           # window.NexusEvents: append-only event log shared by every module
+│   │   ├── nexus-stats.js      # window.NexusStats: pure XP/rank/OVR/streak derivation
+│   │   ├── progression.js      # window.NexusProgression: storage adapter, rank ladder, rank-up overlay
+│   │   ├── workout-persistence.js # window.NexusWorkoutStore: nexus_workout_YYYY-MM-DD documents
+│   │   └── github-health.js    # Optional PAT-based GitHub panel on the Wellness page
 │   ├── styles/
-│   │   ├── themes.css           # CSS custom property token definitions (amethyst, arctic, peri, ice)
-│   │   ├── event-horizon.css    # Global base styles + glassmorphism components
-│   │   └── liquid-amethyst.css  # Ambient glass & orb styling
-│   └── data/
-│       └── manifest.json        # PWA manifest
-├── scripts/
-│   └── build.js                 # Injects __SUPABASE_URL__ + __SUPABASE_KEY__ into sync.js, copies assets to dist/, builds root index.html
-├── dist/                        # Build output (gitignored or Vercel-served)
-├── sw.js                        # Service worker template — build-generated content hash and inventory
-├── vercel.json                  # Routing config & clean rewrites
-├── CLAUDE.md                    # This file
-└── README.md                    # Public documentation
+│   │   ├── themes.css          # Every color token, per theme (source of truth)
+│   │   ├── style.css           # Global base, layout, glassmorphism components
+│   │   ├── liquid-amethyst.css # Ambient orbs, glass layers, hero/card treatment
+│   │   └── animations.css      # Motion system, tokens, ⌘K overlay, toasts, rank-up overlay
+│   └── data/manifest.json      # PWA manifest
+├── api/state.js                # Vercel function: the only holder of Supabase credentials
+├── supabase/migrations/        # Ordered SQL schema + RLS for nexus_state / nexus_events
+├── scripts/build.js            # Copy + service-worker generator + shipped-secret guard
+├── sw.js                       # Service-worker template (hash and inventory are generated)
+├── tests/
+│   ├── e2e/                    # layer1..layer8 + theme-rollout (the only specs collected)
+│   ├── unit/                   # Node tests: build, sync, events, stats, migration, API, secrets
+│   ├── helpers/                # deterministic fixtures, gateway mock, page/section selectors
+│   ├── fixtures/               # pinned Chart.js for the test server
+│   ├── server.cjs              # zero-dependency static server on :3100
+│   └── playwright.config.js    # 3 projects: chromium-desktop, chromium-mobile, webkit-mobile
+├── docs/                       # ARCHITECTURE, SECURITY_NOTES, MANUAL_STEPS, TEST_SKIPS, history/
+├── public/                     # icons served from the dist root
+├── vercel.json                 # build command, dist output, /grind + /skills rewrites
+└── CLAUDE.md                   # this file
 ```
 
----
+`dist/` is generated and gitignored. Node-only tooling (`node_modules/`, Supabase CLI link state, Playwright logs/reports) is never committed.
 
-## Build System
+## Where code goes
 
-```bash
-npm run build   # → node scripts/build.js
-```
+- **A page** is one HTML file in `src/pages/` that carries its own static `<header class="navbar" data-navbar>`; `topbar.js` only wires it, never renders it. Add the file to `ROOT_PAGE_FILES` in `scripts/build.js` and, if it needs a clean URL, to `vercel.json`.
+- **Shared behaviour** goes in `src/scripts/` as an IIFE that publishes exactly one `window.Nexus*` object. Page-local behaviour stays inside that page.
+- **Shared styling** goes in one of the four CSS files above. Page-specific rules stay in the page's `<style>` block.
+- **New data** gets a namespaced localStorage key and, if it must follow the user across devices, a row in the sync key list.
+- **A new test** belongs in the matching `tests/e2e/layerN-*.spec.js` or in `tests/unit/`. New browser coverage uses `tests/helpers/deterministic.js` so timing is deterministic.
 
-`build.js` does:
-1. Replaces `__SUPABASE_URL__` and `__SUPABASE_KEY__` placeholders in `src/scripts/sync.js`.
-2. Copies all active pages, scripts, styles, data, and public assets to `dist/`.
-3. Generates `dist/index.html` root entry point / redirect to `src/pages/index.html`.
+## Build system
 
----
+`node scripts/build.js`:
 
-## Service Worker
+1. Copies `src/` and `public/` into `dist/`, plus `sw.js`.
+2. Copies every page to the dist root so plain static servers resolve `/health.html`, and writes `dist/grind/index.html` + `dist/skills/index.html` for clean URLs.
+3. Verifies every local `src`/`href`/manifest reference resolves, and fails the build if one does not.
+4. Generates the service worker cache name from a SHA-256 hash of all shipped files and precaches that inventory.
+5. Runs the shipped-secret guard: build fails if a server credential name, JWT, `service_role` marker, or the literal value of a build env secret appears in anything shipped. See `docs/SECURITY_NOTES.md`.
 
-The build injects a SHA-256-based cache name and automatically precaches all shipped files except the worker itself, including all seven app pages and `offline.html`. Missing local HTML/CSS/manifest references fail the build. Do not serve the source worker template directly; serve `dist/`.
+There is no client-side bundling, transpiling or minification. Source is served as written.
 
-Before any push (including agent pushes), run `npm test` and require zero failures. Do not skip suites or update visual baselines to hide regressions.
+## Service worker
 
----
+`sw.js` is a template. The build injects `nexus-<content hash>` and the shipped-file inventory; never hand-edit the cache name or inventory, and never serve the template directly — serve `dist/`. Missing local HTML/CSS/manifest references fail the build.
 
-## Design System — Liquid Amethyst
+## Design system — Liquid Amethyst
 
-**Aesthetic:** Deep Cyber Amethyst glassmorphism. Dark backgrounds, semi-transparent layered cards, purple/violet accent palette, blurred glow orbs as background animation.
-
-### Themes (Verified)
+Deep Cyber Amethyst glassmorphism: dark layered glass, violet/magenta accents, blurred ambient orbs.
 
 | Theme | Key | Notes |
-|-------|-----|-------|
-| NEXUS Dark | `nexus-dark` | Default dark theme |
+| --- | --- | --- |
+| LOCK IN | `lock-in` | Current default; near-black shell, motion trimmed by `animations.css` |
+| NEXUS Dark | `nexus-dark` | Full ambient amethyst |
 | Arctic White | `arctic-white` | Light theme |
-| Focus | `periwinkle` | Existing periwinkle theme, labeled Focus in the UI |
+| Focus | `periwinkle` | Deep indigo, labelled "Focus" in the UI |
 
-Runtime (`theme.js` and `themes.css`) is the source of truth. Legacy aliases `amethyst`, `arctic`, `peri`, and `ice` map to these three themes; Ice is not a fourth theme. Live Workout retains its existing `amethyst` / `arctic` / `peri` runtime IDs.
+Runtime (`src/scripts/theme.js` + `themes.css`) is the source of truth. A one-time migration (`nexus_lock_in_migration_v1`) moves existing devices onto LOCK IN; after that the user's choice is never overwritten. Legacy aliases map to these keys: `amethyst → nexus-dark`, `peri → periwinkle`, `arctic`/`ice → arctic-white`. Ice is an alias, not a theme.
 
-### Token Rules
+**Tokens:** all colors come from custom properties in `themes.css`; never hardcode hex in a page or component. `--cyan` exists only as a legacy alias and must not be used for new work in the dark themes.
 
-All colors must use CSS custom properties defined in `themes.css`.
-**Banned tokens:** `--cyan` (`#22D3EE`) in Amethyst mode — strictly mapped to `#B026FF`, `#D946EF`, or `#8A2BE2`.
-
----
-
-## LocalStorage Schema
+## LocalStorage schema (core)
 
 | Key | Owner | Contents |
-|-----|-------|----------|
-| `ibrahim_gym_v1` | gym.html | Workout state, exercises checked, nutrition, weight, body measurements |
-| `ibrahim_gym_done` | gym.html | Map of workout completions by date (`{ 'YYYY-MM-DD': 1 }`) |
-| `gym_pr_v1` | gym.html | Exercise PR history |
-| `gym_measurements_v1` | gym.html | Measurement history |
-| `gym_schedule_v1` | gym.html | Training day array (4 days of week) |
-| `ibrahim_stretch_v1` | gym.html | Bedtime stretch logs (`{ logs: { 'YYYY-MM-DD': { done: boolean, checked: string[], completedAt } } }`) |
-| `wellness:habits` | health.html | Array of habit definitions (`[{ id, icon, name }, ...]`) |
-| `wellness:done:YYYY-MM-DD` | health.html | Array of completed habit IDs for the date |
-| `wellness:sleep` | health.html | Sleep logs |
-| `wellness:recovery` | health.html | Muscle soreness, energy, stress |
-| `wellness:dreams` | health.html | Dream logs |
-| `journal:entry:YYYY-MM-DD` | health.html | Daily journal entry |
-| `grind_log_v1` | grind-log.html | `{ logs: [{ name: string, xp: number, cat: string, date: string, ts: number }] }` |
-| `cali_skills_v1` | progression-tab.html | `{ [skill]: { level: number, sessions: [{ date, value, unit, level, note }] } }` |
-| `long_goals_v1` | index.html | Long-term goal definitions |
-| `day_window_v1` | index.html | Wake/sleep times for energy ring |
-| `facescan_history_v1` | facescan.html | Weekly check-in history (`[{ date, rating, ts }]`), synced across devices |
-| `facescan_last_scan` | facescan.html | Latest check-in mirror (`{ date, rating, timestamp }`) read by the dashboard |
-| `nexus_deletions_v1` | sync.js | Synced delete log (`{ [key]: epochMs }`). Tombstoned keys stay deleted on every device |
-| `nexus_sync_written_v1` | sync.js | Device-local last write time per key, used to resolve a delete against a later edit |
-| `nexus_item_deletions_v1` | sync.js | Synced per-item tombstones `{ [storageKey]: { [itemId]: deletedAt } }`, GC'd after 30 days |
-| `nexus-theme` | theme.js | Active theme identifier (`nexus-dark`, `arctic-white`, `periwinkle`); legacy `nexus_theme` remains readable |
+| --- | --- | --- |
+| `nexus-theme` / `nexus_theme` | theme.js | Active theme key; legacy key still read |
+| `nexus_lock_in_migration_v1` | app.js, theme.js | One-time LOCK IN rollout marker |
+| `ibrahim_gym_v1`, `ibrahim_gym_done`, `gym_pr_v1`, `gym_measurements_v1`, `gym_schedule_v1`, `ibrahim_stretch_v1` | gym.html | Tracker state, completions, PRs, measurements, schedule, bedtime stretch logs |
+| `wellness:habits`, `wellness:done:YYYY-MM-DD`, `wellness:sleep`, `wellness:recovery`, `wellness:dreams`, `wellness:journal` | health.html | Wellness trackers and journal |
+| `grind_log_v1`, `cali_skills_v1`, `long_goals_v1`, `day_window_v1` | pages | XP log, skill progressions, goals, wake/sleep window |
+| `facescan_history_v1`, `facescan_last_scan` | facescan.html | Check-in history and latest mirror |
+| `nexus_workout_YYYY-MM-DD` | workout-persistence.js | Workout document `{ data: { sessions, source, done } }` |
+| `nexus_events_v1` | events.js | Append-only event log |
+| `nexus_sync_queue_v1`, `nexus_deletions_v1`, `nexus_item_deletions_v1`, `nexus_sync_written_v1`, `nexus_backfill_v1`, `nexus_passphrase_v1` | sync.js | Queue, key tombstones, item tombstones, last-write map, backfill marker, device sync key |
+| `nexus_health_github_config_v1`, `nexus_health_github_cache_v1` | github-health.js | Optional GitHub panel config and cache |
 
----
+`docs/ARCHITECTURE.md` holds the exhaustive table, including legacy and read-only keys.
 
-## Shared Capabilities
+## Shared capabilities
 
-### ⌘K Command Palette (`topbar.js`)
+- **⌘K palette — `animations.js`.** `Meta+K` / `Ctrl+K` opens the command overlay: navigation to every surface, theme switching with `NexusTheme`, `+30 XP Deep Work`, chime test, export and import. It is not in `topbar.js`.
+- **Topbar — `topbar.js`.** Enhances the static header: active route, theme dropdown, `window.nexusChime()` (880→1320 Hz, no audio assets), `window.nexusToast()`, and `window.NEXUS_BACKUP.{exportJSON,importJSON}`.
+- **Sync — `sync.js`.** `window.NexusSync`: `save`, `remove`, `restore`, `load`, `hydrate`, `status`, plus `items` helpers. Local write first, then one queued entry per key; offline writes retry on the next save, `online`, or focus.
+- **Deletes.** Key deletes write `nexus_deletions_v1`; item deletes inside synced lists write `nexus_item_deletions_v1` keyed by a stable item id. A newer edit wins and clears the tombstone. When tombstones remove local data, `sync.js` dispatches `nexus:sync-deleted`; pages listen and redraw.
+- **Events — `events.js`.** Append-only log used for cross-app XP; `NexusEvents.all()` hides events whose item was deleted.
+- **Stats — `nexus-stats.js`.** Pure derivation (XP, level, rank, OVR, attributes, streaks, muscle sets) shared by the dashboard and grind log.
+- **Workout store — `workout-persistence.js`.** `NexusWorkoutStore` reads/writes per-day workout documents; Live Workout writes them, gym and dashboard read them.
 
-Triggered by `Meta+K` / `Ctrl+K` or topbar `COMMAND` button. Glassmorphism overlay search & action launcher.
-- **Navigation:** Switch between all 5 apps.
-- **Themes:** Shared theme dropdown switches NEXUS Dark, Arctic White, and Focus (`periwinkle`).
-- **Quick Actions:**
-  - `Log 30 XP Deep Work`
-  - `Audio Chime & Haptics Test`
-  - `Export All Data (JSON)`
-  - `Import Data from JSON File`
+### Cross-app XP
 
-### Backup / Restore Engine (`topbar.js`)
+| Trigger | Award |
+| --- | --- |
+| All daily habits complete (health) | +25 XP `focus` |
+| Workout marked done (gym) | +50 XP `fitness` |
+| Full 12-pose bedtime stretch (gym, once/day) | +25 XP `wellness` |
+| Palette "Log 30 XP Deep Work" | +30 XP `focus` |
 
-`window.NEXUS_BACKUP` — globally accessible object:
-- `NEXUS_BACKUP.exportJSON()` → bundles all NEXUS keys into a JSON blob, triggers download `nexus-backup-YYYY-MM-DD.json`.
-- `NEXUS_BACKUP.importJSON(jsonString)` → parses, validates, writes to localStorage, and fires storage event.
+## Cloud sync
 
-### Cloud Delete Propagation (`sync.js`)
-
-`window.NexusSync.remove(key)` deletes the local copy, cancels its queued writes, clears the cloud row (`set_state` with `p_data: null`) and records a tombstone in `nexus_deletions_v1`. Every device reads that log before hydrating or backfilling, so it deletes its own copy and never re-inserts it from legacy data. A local write or backup restore newer than the tombstone wins and removes the tombstone. `load()` resolves `{ deleted: true, data: null }` for tombstoned keys, `hydrate()` returns `null` instead of merging, and `restore()` treats a `null` backup value as a deletion.
-
-The log is re-read on focus, on `online`, and when a tab becomes visible (15s TTL). When applying tombstones removes local keys, `sync.js` dispatches a deferred `nexus:sync-deleted` event on `window` with `detail.keys`, so an already-open page redraws without a reload. Pages that render tracker data listen for it — keep that listener when adding a new synced page.
-
-### Web Audio Chime & Haptics (`topbar.js`)
-
-`window.nexusChime()`: Synthesizes a dual-tone crystal bell (`880Hz → 1320Hz`) with zero external assets, paired with `navigator.vibrate([80, 40, 100])`.
-
-### Cross-App XP Synergy
-
-- **Habits → Grind:** When all daily habits in `health.html` are completed, automatically awards `+25 XP` (`focus` category) to `grind_log_v1` and chimes.
-- **Workout → Grind:** When a workout in `gym.html` is marked Done, automatically awards `+50 XP` (`fitness` category) to `grind_log_v1` and chimes.
-- **Bedtime Stretch → Grind:** When the full 12-pose bedtime stretch routine in `gym.html` is completed, automatically awards `+25 XP` (`wellness` category) to `grind_log_v1` (once per day).
-
----
-
-## Routing (`vercel.json`)
-
-```json
-{
-  "buildCommand": "node scripts/build.js",
-  "outputDirectory": "dist",
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "rewrites": [
-    { "source": "/",        "destination": "/src/pages/index.html" },
-    { "source": "/health",  "destination": "/src/pages/health.html" },
-    { "source": "/gym",     "destination": "/src/pages/gym.html" },
-    { "source": "/grind",   "destination": "/src/pages/grind-log.html" },
-    { "source": "/skills",  "destination": "/src/pages/progression-tab.html" }
-  ]
-}
 ```
+page → window.NexusSync → POST /api/state (X-Nexus-Key) → Supabase RPCs (service_role)
+```
+
+`api/state.js` validates shape and size (1 MB), compares `X-Nexus-Key` to `NEXUS_SECRET` in constant time, then calls `get_state` / `set_state` / `nexus_state_updated_at` / `get_events` / `append_events` with `SUPABASE_SERVICE_ROLE_KEY` from the environment. No Supabase credential, and no `process.env` read, ever reaches the browser. The browser's only secret is the device passphrase in `nexus_passphrase_v1`.
+
+Merge rules: local writes win over older remote rows, inserts never clobber newer edits, whole-key and per-item deletes are explicit tombstones, and item tombstones expire after 30 days. `docs/ARCHITECTURE.md` documents the full contract.
+
+## Testing
+
+- `tests/e2e/layer1-page-health` (page × theme × viewport health), `layer2-visual` (screenshots), `layer3-animations`, `layer4-feature-logic`, `layer5-sync` (mocked gateway, real runtime), `layer6-pwa`, `layer7-performance`, `layer8-accessibility`, `theme-rollout`.
+- Three projects: `chromium-desktop` runs everything; `chromium-mobile` skips layer1/2/3/6/7; `webkit-mobile` skips layer2/3/4/6/7. Viewport-matrix specs are owned by `chromium-desktop`, so WebKit reports them as skipped rather than running them twice. `docs/TEST_SKIPS.md` records every skip and why it hides no coverage.
+- `tests/unit` covers the build (content hash, reference validation, secret guard), the API handler, the SQL migration, sync merge/tombstone logic, events, stats, progression and workout persistence.
+- Screenshot baselines live next to `layer2-visual.spec.js`; the PWA test enables service workers, everything else blocks them.
+
+## Non-negotiables
+
+1. No frameworks, no bundlers, no new browser dependencies. Chart.js stays a CDN script on the two pages that chart.
+2. Local storage is the source of truth; cloud sync is an optional mirror the UI never waits on.
+3. All colors are theme tokens; all four themes (LOCK IN, NEXUS Dark, Arctic White, Focus) must keep working.
+4. Every page keeps its own static header markup.
+5. The gateway secret stays server-side; the shipped-secret guard must stay green.
+6. Tests must pass before a push — no skipped suites, no weakened assertions, no refreshed baselines to hide a regression.
+
+## Documentation index
+
+| File | Contents |
+| --- | --- |
+| `docs/ARCHITECTURE.md` | Pages, module contracts, complete storage list, sync/merge contract |
+| `docs/SECURITY_NOTES.md` | Secret boundaries, gateway auth, threat notes |
+| `docs/MANUAL_STEPS.md` | Env vars and Supabase setup that a human must do |
+| `docs/TEST_SKIPS.md` | Every skipped spec and the coverage that owns it |
+| `tests/TESTING.md` | How to run, write and debug the suite |
+| `docs/history/` | Completed phase verification reports (historical, not current) |

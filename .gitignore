@@ -33,3 +33,11 @@ env/
 .claude
 .agents
 .impeccable
+
+# Supabase CLI local link state (never commit)
+supabase/.temp/
+
+# Local Playwright output/logs
+tests/*.log
+tests/playwright-report/
+tests/test-results/

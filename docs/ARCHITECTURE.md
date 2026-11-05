@@ -37,17 +37,27 @@ and `dist/skills/index.html` so a plain static server serves the same URLs.
 
 | Module | Responsibility |
 | --- | --- |
-| `app.js` | Boot, early theme application, topbar mount, shared page shell |
-| `theme.js` | Theme switching and persistence (`nexus-theme`) |
-| `sync.js` | `window.NexusSync`: `/api/state` transport, offline queue, tombstones, hydration |
+| `app.js` | Synchronous head bootstrap: first-paint theme, initial route, loading class |
+| `theme.js` | `window.NexusTheme`: theme registry, persistence (`nexus-theme`), cross-tab sync, one-time LOCK IN migration |
+| `sync.js` | `window.NexusSync`: `/api/state` transport, offline queue, key and item tombstones, hydration |
 | `events.js` | `window.NexusEvents`: append-only event log, event factories, local/remote log |
 | `nexus-stats.js` | `window.NexusStats`: pure derivation of XP, level, rank, OVR, attributes, streaks, muscle sets |
 | `progression.js` | `window.NexusProgression`: storage adapter, rank ladder, attribute grid, muscle map, rank-up moment |
 | `workout-persistence.js` | `window.NexusWorkoutStore`: per-day workout documents (`nexus_workout_YYYY-MM-DD`) |
-| `topbar.js` | Global topbar, ⌘K palette, chime/haptics, `NEXUS_BACKUP` export/import |
-| `animations.js` | Reveal, ripple, palette and overlay motion |
-| `event-horizon.js` | Ambient background/circadian tint engine |
+| `topbar.js` | Static header wiring, theme menu, `nexusChime()`, `nexusToast()`, `NEXUS_BACKUP` export/import |
+| `animations.js` | Reveal, ripple, overlay motion, ambient layer and the ⌘K command palette |
 | `github-health.js` | Optional GitHub contribution panel on the Wellness page |
+
+## Styles
+
+| File | Responsibility |
+| --- | --- |
+| `themes.css` | Every color token for all four themes (source of truth) |
+| `style.css` | Global reset, layout, typography, glassmorphism components |
+| `liquid-amethyst.css` | Ambient orbs, glass layers, hero and card treatment |
+| `animations.css` | Motion tokens, reveal/ripple rules, ⌘K overlay, toasts, rank-up overlay |
+
+Every page links `themes.css` plus whichever of the other three it uses; page-specific rules stay in that page's `<style>` block. There is no page without `animations.css` except `offline.html`.
 
 ### Page → script map
 
@@ -208,4 +218,10 @@ deterministic and never touch Supabase.
 | 6 | `layer6-pwa.spec.js` | Service worker cache, offline fallback, manifest |
 | 7 | `layer7-performance.spec.js` | Load and render budgets |
 | 8 | `layer8-accessibility.spec.js` | axe rules and keyboard access |
-| — | `tests/unit/*.test.cjs` | Build output, sync runtime, events, migrations, state API |
+| — | `theme-rollout.spec.js` | Every theme applies, persists and survives navigation |
+| — | `tests/unit/*.test.cjs` | Build output and secret guard, sync runtime, events, stats, migrations, state API |
+
+Viewport-matrix layers (1, 2, 3, 6, 7) are owned by `chromium-desktop`, which iterates both
+viewports internally; the mobile projects ignore those files and `webkit-mobile` reports the
+`chromium-desktop`-only cases as skipped. `docs/TEST_SKIPS.md` lists them with the
+owning coverage.
