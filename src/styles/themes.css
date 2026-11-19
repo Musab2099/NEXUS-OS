@@ -705,6 +705,11 @@
   --star-color: color-mix(in srgb, var(--t2) 28%, transparent);
   --accent-soft: color-mix(in srgb, var(--a1) 12%, var(--card));
   --accent-glow: 0 0 24px color-mix(in srgb, var(--a1) 12%, transparent);
+  /* Gym tracker semantic surfaces: defined for every supported theme. */
+  --on-a: var(--pill-tc);
+  --sticky-bg: color-mix(in srgb, var(--card) 94%, transparent);
+  --shadow-deep: var(--shadow);
+  --overlay: color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
 [data-theme="arctic-white"] {
