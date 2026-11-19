@@ -1,0 +1,87 @@
+import { test, expect, openPage } from '../helpers/deterministic.js';
+
+const TRAINING_SCHEDULE = [0, 2, 4, 5];
+
+async function openTrainingGym(page) {
+  await openPage({ page }, '/gym');
+  await page.evaluate((schedule) => localStorage.setItem('gym_schedule_v1', JSON.stringify(schedule)), TRAINING_SCHEDULE);
+  await page.reload({ waitUntil: 'load' });
+}
+
+test.describe('Gym tracker redesign', () => {
+  test('week strip highlights training days and previews without replacing today', async ({ deterministic }) => {
+    test.setTimeout(30_000);
+    const { page } = deterministic;
+    await openTrainingGym(page);
+    await expect(page.locator('.week-day.training')).toHaveCount(4);
+    await expect(page.locator('.week-day.today')).toHaveClass(/training/);
+    await page.locator('.day-tab').nth(1).click();
+    await expect(page.locator('#weekPreview')).toContainText(/Previewing/);
+    await expect(page.locator('#todayCard h2')).toHaveText('Push + Core');
+  });
+
+  test('start, complete a set, fast-forward rest, and finish', async ({ deterministic }) => {
+    test.setTimeout(30_000);
+    const { page } = deterministic;
+    await openTrainingGym(page);
+    await page.locator('#startWorkout').click();
+    await expect(page.locator('#activeWorkout')).toBeVisible();
+    await page.locator('.set-toggle').first().click();
+    await expect(page.locator('#restTimer')).not.toHaveText('Ready');
+    await page.clock.setSystemTime(new Date('2026-03-15T10:32:00'));
+    await expect(page.locator('#restTimer')).toHaveText('Ready');
+    await page.locator('#finishWorkout').click();
+    await expect(page.locator('#activeWorkout')).toBeHidden();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ibrahim_gym_done') || '{}'));
+    expect(saved['2026-03-15']).toBeGreaterThanOrEqual(1);
+  });
+
+  test('continues a persisted in-progress workout after reload', async ({ deterministic }) => {
+    test.setTimeout(30_000);
+    const { page } = deterministic;
+    await openTrainingGym(page);
+    await page.locator('#startWorkout').click();
+    await page.locator('.set-toggle').first().click();
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#startWorkout')).toHaveText('Continue Workout');
+    await page.locator('#startWorkout').click();
+    await expect(page.locator('.set-toggle.complete')).toHaveCount(1);
+  });
+
+  test('renders the recovery card on an unscheduled day', async ({ deterministic }) => {
+    test.setTimeout(30_000);
+    const { page } = deterministic;
+    await openPage({ page }, '/gym');
+    await expect(page.locator('#todayCard h2')).toHaveText('Active Recovery & Sleep');
+    await expect(page.locator('#todayCard')).toContainText('Next:');
+  });
+
+  test('settings saves a four-day split and updates the strip', async ({ deterministic }) => {
+    test.setTimeout(30_000);
+    const { page } = deterministic;
+    await openPage({ page }, '/gym');
+    await page.locator('#openSettings').click();
+    await expect(page.locator('#settingsModal')).toBeVisible();
+    await page.locator('#splitPicker button[data-day="5"]').click();
+    await page.locator('#splitPicker button[data-day="0"]').click();
+    await page.locator('#saveSchedule').click();
+    const schedule = await page.evaluate(() => JSON.parse(localStorage.getItem('gym_schedule_v1') || '[]'));
+    expect(schedule).toHaveLength(4);
+    await expect(page.locator('.week-day.training')).toHaveCount(4);
+  });
+
+  test('set controls meet mobile tap target and every theme renders', async ({ deterministic }) => {
+    test.setTimeout(30_000);
+    const { page } = deterministic;
+    await openTrainingGym(page);
+    await page.locator('#startWorkout').click();
+    const box = await page.locator('.set-toggle').first().boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    for (const theme of ['nexus-dark', 'arctic-white', 'periwinkle', 'lock-in']) {
+      await page.evaluate((nextTheme) => window.NexusTheme.set(nextTheme), theme);
+      await expect(page.locator('.sticky-workout-bar')).toBeVisible();
+      expect(await page.locator('html').getAttribute('data-theme')).toBe(theme);
+    }
+  });
+});

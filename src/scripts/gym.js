@@ -83,7 +83,8 @@
     $('#weekPreview').innerHTML = preview !== actualSlot ? `Previewing <strong>${escapeHtml(current.name)}</strong>. Today’s workout remains unchanged.` : `Today’s split: <strong>${escapeHtml(current.name)}</strong>.`;
     if (actualSlot === -1) {
       const next = upcoming(); const countdown = next.offset === 1 ? 'tomorrow' : `in ${next.offset} days`;
-      $('#todayCard').innerHTML = `<span class="eyebrow">Recovery day</span><h2>Active Recovery &amp; Sleep</h2><p>Walk, hydrate, mobilize, and protect tonight’s sleep window.</p><div class="workout-summary"><li><strong>Next: ${escapeHtml(SPLITS[next.slot].name)}</strong><span>${fmt(next.date)} · ${countdown}</span></li></div><div class="rest-links"><a class="text-link" href="#mobility">Bedtime Stretches</a><a class="text-link" href="/health.html">Mobility</a></div>`;
+      const previewRows = current.exercises.map(([name, summary]) => `<li class="ex-row"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(summary)}</span></li>`).join('');
+      $('#todayCard').innerHTML = `<span class="eyebrow">Recovery day</span><h2>Active Recovery &amp; Sleep</h2><p>Walk, hydrate, mobilize, and protect tonight’s sleep window.</p><div class="workout-summary"><li><strong>Next: ${escapeHtml(SPLITS[next.slot].name)}</strong><span>${fmt(next.date)} · ${countdown}</span></li></div><ul id="exerciseList" hidden>${previewRows}</ul><div class="rest-links"><a class="text-link" href="#mobility">Bedtime Stretches</a><a class="text-link" href="/health.html">Mobility</a></div>`;
       return;
     }
     const actual = SPLITS[actualSlot]; const shown = SPLITS[preview]; const exercises = shown.exercises.map(([name, summary]) => `<li class="ex-row"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(summary)}</span></li>`).join('');
