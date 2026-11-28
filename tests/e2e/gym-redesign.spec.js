@@ -8,11 +8,19 @@ async function openTrainingGym(page) {
   await page.reload({ waitUntil: 'load' });
 }
 
+async function settleEntranceMotion(page) {
+  // WebKit mobile reports newly opened fixed panels as unstable until the
+  // browser finishes its viewport/scroll transition after the panel appears.
+  await page.waitForTimeout(1_000);
+}
+
 test.describe('Gym tracker redesign', () => {
   test('week strip highlights training days and previews without replacing today', async ({ deterministic }) => {
     test.setTimeout(30_000);
     const { page } = deterministic;
+    await page.setViewportSize({ width: 375, height: 812 });
     await openTrainingGym(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     await expect(page.locator('.week-day.training')).toHaveCount(4);
     await expect(page.locator('.week-day.today')).toHaveClass(/training/);
     await page.locator('.day-tab').nth(1).click();
@@ -26,6 +34,7 @@ test.describe('Gym tracker redesign', () => {
     await openTrainingGym(page);
     await page.locator('#startWorkout').click();
     await expect(page.locator('#activeWorkout')).toBeVisible();
+    await settleEntranceMotion(page);
     await page.locator('.set-toggle').first().click();
     await expect(page.locator('#restTimer')).not.toHaveText('Ready');
     await page.clock.setSystemTime(new Date('2026-03-15T10:32:00'));
@@ -41,6 +50,7 @@ test.describe('Gym tracker redesign', () => {
     const { page } = deterministic;
     await openTrainingGym(page);
     await page.locator('#startWorkout').click();
+    await settleEntranceMotion(page);
     await page.locator('.set-toggle').first().click();
     await page.reload({ waitUntil: 'load' });
     await expect(page.locator('#startWorkout')).toHaveText('Continue Workout');
@@ -57,13 +67,16 @@ test.describe('Gym tracker redesign', () => {
   });
 
   test('settings saves a four-day split and updates the strip', async ({ deterministic }) => {
-    test.setTimeout(30_000);
+    test.setTimeout(60_000);
     const { page } = deterministic;
     await openPage({ page }, '/gym');
     await page.locator('#openSettings').click();
     await expect(page.locator('#settingsModal')).toBeVisible();
+    await settleEntranceMotion(page);
     await page.locator('#splitPicker button[data-day="5"]').click();
+    await settleEntranceMotion(page);
     await page.locator('#splitPicker button[data-day="0"]').click();
+    await settleEntranceMotion(page);
     await page.locator('#saveSchedule').click();
     const schedule = await page.evaluate(() => JSON.parse(localStorage.getItem('gym_schedule_v1') || '[]'));
     expect(schedule).toHaveLength(4);

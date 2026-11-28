@@ -6,7 +6,8 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/grind", "destination": "/grind-log.html" },
-    { "source": "/skills", "destination": "/progression-tab.html" }
+    { "source": "/skills", "destination": "/progression-tab.html" },
+    { "source": "/brain", "destination": "/brain.html" }
   ]
 }
 

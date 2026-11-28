@@ -5,6 +5,9 @@
 export function createStateGatewayMock() {
   const state = new Map();
   const events = [];
+  const brainEvents = new Map();
+  let brainSeq = 0;
+  let brainState = null;
   const writes = [];
   const reads = [];
   const scenario = {
@@ -13,7 +16,11 @@ export function createStateGatewayMock() {
     key: 'correct-test-key',
     rejectPassphrase: false,
   };
-  const operations = { read: 'get_state', write: 'set_state', probe: 'nexus_state_updated_at', events_read: 'get_events', events_append: 'append_events' };
+  const operations = {
+    read: 'get_state', write: 'set_state', probe: 'nexus_state_updated_at', events_read: 'get_events', events_append: 'append_events',
+    brain_identity: 'nexus_brain_identity', brain_push_events: 'nexus_brain_push_events', brain_push_deletes: 'nexus_brain_push_deletes',
+    brain_pull_events: 'nexus_brain_pull_events', brain_pull_state: 'nexus_brain_pull_state', brain_push_state: 'nexus_brain_push_state'
+  };
 
   async function handle(route) {
     const request = route.request();
@@ -56,6 +63,30 @@ export function createStateGatewayMock() {
         if (event && !known.has(event.id)) { events.push(event); known.add(event.id); }
       }
       return route.fulfill({ json: { data: events.length } });
+    }
+    if (fn === 'nexus_brain_identity') return route.fulfill({ json: { data: 'nexus-single-user-gateway' } });
+    if (fn === 'nexus_brain_push_events') {
+      for (const event of payload.events || []) {
+        if (!brainEvents.has(event.id)) brainEvents.set(event.id, { ...event, deleted_at: null, seq: ++brainSeq });
+      }
+      return route.fulfill({ json: { data: (payload.events || []).length } });
+    }
+    if (fn === 'nexus_brain_push_deletes') {
+      for (const id of payload.ids || []) {
+        const row = brainEvents.get(id);
+        if (row && !row.deleted_at) brainEvents.set(id, { ...row, deleted_at: new Date().toISOString(), seq: ++brainSeq });
+      }
+      return route.fulfill({ json: { data: (payload.ids || []).length } });
+    }
+    if (fn === 'nexus_brain_pull_events') {
+      const rows = [...brainEvents.values()].filter(row => row.seq > payload.since).sort((a, b) => a.seq - b.seq).slice(0, payload.limit);
+      return route.fulfill({ json: { data: rows } });
+    }
+    if (fn === 'nexus_brain_pull_state') return route.fulfill({ json: { data: brainState ? [brainState] : [] } });
+    if (fn === 'nexus_brain_push_state') {
+      const incoming = payload.state;
+      if (!brainState || Date.parse(incoming.updated_at) > Date.parse(brainState.updated_at)) brainState = incoming;
+      return route.fulfill({ json: { data: [brainState] } });
     }
     return route.fulfill({ status: 400, json: { error: 'Unsupported operation' } });
   }

@@ -188,6 +188,10 @@ test.describe('visual — components in isolation', () => {
   test('gym tracker — exercise list rows', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/gym');
+    // The recovery-day card holds the exercise list for the next session; make
+    // today a training day so the list renders (the redesign hides it on rest days).
+    await page.evaluate(() => localStorage.setItem('gym_schedule_v1', JSON.stringify([0, 2, 4, 5])));
+    await page.reload({ waitUntil: 'load' });
     await freezeForShot(page);
     const list = page.locator('#exerciseList');
     await expect(list).toHaveScreenshot('component-gym-exercise-list.png', { maxDiffPixelRatio: 0.01 });

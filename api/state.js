@@ -3,7 +3,11 @@ const { createHash, timingSafeEqual } = require('node:crypto');
 
 const OPERATIONS = {
   read: 'get_state', write: 'set_state', probe: 'nexus_state_updated_at',
-  events_read: 'get_events', events_append: 'append_events'
+  events_read: 'get_events', events_append: 'append_events',
+  brain_identity: 'nexus_brain_identity',
+  brain_push_events: 'nexus_brain_push_events', brain_push_deletes: 'nexus_brain_push_deletes',
+  brain_pull_events: 'nexus_brain_pull_events', brain_pull_state: 'nexus_brain_pull_state',
+  brain_push_state: 'nexus_brain_push_state'
 };
 const MAX_BYTES = 1024 * 1024;
 function matchesSecret(candidate, secret) {
@@ -23,6 +27,31 @@ function parameters(body) {
   if (body.action === 'events_read') {
     if (body.since != null && (typeof body.since !== 'string' || !Number.isFinite(Date.parse(body.since)))) throw invalid('Invalid since');
     return { p_since: body.since || null };
+  }
+  if (body.action === 'brain_identity') return {};
+  if (body.action === 'brain_push_events') {
+    if (!Array.isArray(body.events) || body.events.length > 200) throw invalid('Invalid Brain events');
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const regions = new Set(['focus', 'body', 'people', 'create', 'habits']);
+    const sources = new Set(['manual', 'import', 'module', 'api']);
+    for (const event of body.events) {
+      if (!event || !uuid.test(event.id || '') || !regions.has(event.region) || typeof event.note !== 'string' || event.note.length > 500 || !Number.isInteger(event.weight) || event.weight < 1 || event.weight > 100 || !sources.has(event.source) || typeof event.created_at !== 'string' || !Number.isFinite(Date.parse(event.created_at))) throw invalid('Invalid Brain event');
+    }
+    return { p_events: body.events.map(({ id, region, note, weight, source, created_at }) => ({ id, region, note, weight, source, created_at })) };
+  }
+  if (body.action === 'brain_push_deletes') {
+    if (!Array.isArray(body.ids) || body.ids.length > 50 || body.ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) throw invalid('Invalid Brain delete ids');
+    return { p_ids: body.ids };
+  }
+  if (body.action === 'brain_pull_events') {
+    if (!Number.isSafeInteger(body.since) || body.since < 0 || !Number.isInteger(body.limit) || body.limit < 1 || body.limit > 500) throw invalid('Invalid Brain cursor');
+    return { p_since: body.since, p_limit: body.limit };
+  }
+  if (body.action === 'brain_pull_state') return {};
+  if (body.action === 'brain_push_state') {
+    const state = body.state;
+    if (!state || !Number.isInteger(state.streak) || state.streak < 0 || !(state.last_completed === null || /^\d{4}-\d{2}-\d{2}$/.test(state.last_completed)) || typeof state.updated_at !== 'string' || !Number.isFinite(Date.parse(state.updated_at))) throw invalid('Invalid Brain state');
+    return { p_streak: state.streak, p_last_completed: state.last_completed, p_updated_at: state.updated_at };
   }
   if (!Array.isArray(body.events) || body.events.length > 1000) throw invalid('Invalid events');
   const types = { gym: ['workout_done', 'workout_bonus', 'session'], grind: ['xp', 'workout_bonus', 'habit_bonus'], skills: ['session'], habits: ['habit_done', 'habit_bonus', 'habit_defined'] };

@@ -161,7 +161,16 @@ body{
 .c-gym         {grid-column:span 2}  .c-calisthenics{grid-column:span 1}
   .c-skills      {grid-column:span 1}  .c-stat      {grid-column:span 1}
   .c-pulse {grid-column:span 2}
-  .c-streak,.c-facescan {grid-column:span 1}
+  .c-streak,.c-facescan,.c-brain {grid-column:span 1}
+
+  .brain-card-bars { display:grid; gap:7px; margin:12px 0 16px; }
+  .brain-mini-row { display:grid; grid-template-columns:54px 1fr 32px; align-items:center; gap:8px; font-size:11px; color:var(--text-secondary); }
+  .brain-mini-row strong { color:var(--text-primary); text-align:right; font-variant-numeric:tabular-nums; }
+  .brain-mini-track { height:5px; border-radius:999px; background:color-mix(in srgb,var(--text-primary) 9%,transparent); overflow:hidden; }
+  .brain-mini-fill { height:100%; border-radius:999px; background:var(--bar); }
+  .brain-card-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .brain-card-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:var(--r-pill); border:1px solid var(--border); background:var(--sbg); color:var(--text-primary); font-size:10px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
+  .brain-card-action { position:relative; z-index:1; display:inline-flex; align-items:center; gap:7px; min-height:42px; border:1px solid var(--border); border-radius:10px; padding:9px 13px; background:var(--sbg); color:var(--text-primary); font-size:11.5px; font-weight:700; }
 
   .pulse-card, .facescan-card { min-height: 220px; }
   .pulse-layout { display:flex; align-items:center; gap:26px; }
@@ -922,7 +931,7 @@ body{
 @media(max-width:780px){
   .bento{grid-template-columns:1fr 1fr}
   .c-goals,.c-gym,.c-pulse{grid-column:span 2}
-  .c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-streak,.c-facescan{grid-column:span 1}
+  .c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-streak,.c-facescan,.c-brain{grid-column:span 1}
 }
 @media(max-width:520px){
   .quick-actions { gap: 11px; }
@@ -936,7 +945,7 @@ body{
   .qa-copy small { font-size: 8px; }
   .qa-arrow { position: absolute; right: 10px; bottom: 10px; font-size: 12px; }
   .bento{grid-template-columns:1fr}
-  .c-goals,.c-gym,.c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan{grid-column:span 1}
+  .c-goals,.c-gym,.c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain{grid-column:span 1}
   .greeting-h1{font-size:26px}
   .big-n{font-size:34px}
   .ring-hero-card{flex-direction:row;align-items:center;gap:14px;padding:16px}
@@ -996,6 +1005,7 @@ body{
       <a href="/gym" class="nav-link" data-route="gym">Gym</a>
       <a href="/skills" class="nav-link" data-route="calisthenics">Calisthenics</a>
       <a href="/grind" class="nav-link" data-route="grind">Grind Log</a>
+      <a href="/brain" class="nav-link" data-route="brain">Brain</a>
     </nav>
     <div class="header-right">
       <div class="sync-status-badge" id="syncStatusBadge" data-sync-state="pending" role="status" aria-live="polite" aria-atomic="true" aria-label="Cloud sync status: Syncing" title="Cloud sync status">
@@ -1257,6 +1267,22 @@ body{
       <p class="card-caption streak-caption">Day streak</p>
       <div class="div"></div>
       <div class="meta-list" id="nexusStats"></div>
+    </article>
+
+    <!-- ── BRAIN ── -->
+    <!-- BRAIN — 1 col -->
+    <article class="glass card c-brain reveal d7" aria-label="Brain neural tracker module" onclick="window.location='/brain'">
+      <div class="card-top">
+        <span class="card-eyebrow">Neural System</span>
+        <div class="card-icon" aria-hidden="true">🧠</div>
+      </div>
+      <h2 class="card-h">Brain</h2>
+      <p class="card-sub" id="brainCardSub">Daily reflection · 0-day streak</p>
+      <div class="brain-card-bars" id="brainCardBars"></div>
+      <div class="brain-card-foot">
+        <span class="brain-card-badge" id="brainCardPromptBadge">Prompt ready</span>
+        <button class="brain-card-action" type="button" onclick="event.stopPropagation(); window.location='/brain'">Open Brain <span aria-hidden="true">↗</span></button>
+      </div>
     </article>
 
   </main>
@@ -2401,7 +2427,27 @@ body{
 
 })();
 </script>
+<script type="module">
+  import { brainStore, REGION_META } from '/scripts/brain-store.js';
 
+  function renderBrainCard(state = brainStore.getState()) {
+    const sub = document.getElementById('brainCardSub');
+    const bars = document.getElementById('brainCardBars');
+    const badge = document.getElementById('brainCardPromptBadge');
+    if (!sub || !bars || !badge) return;
 
+    const streak = state.streak || 0;
+    sub.textContent = `Daily reflection · ${streak}-day streak`;
+    const promptRegion = REGION_META.find((r) => r.key === state.todayPrompt.region)?.label || state.todayPrompt.region;
+    badge.textContent = state.todayPrompt.completed ? 'Checked in today ✓' : `Today: ${promptRegion}`;
+    bars.innerHTML = REGION_META.map((meta) => {
+      const pct = Math.round((state.regions[meta.key] || 0) * 100);
+      return `<div class="brain-mini-row"><span>${meta.label}</span><div class="brain-mini-track"><div class="brain-mini-fill" style="width:${pct}%"></div></div><strong>${pct}%</strong></div>`;
+    }).join('');
+  }
+
+  brainStore.subscribe(renderBrainCard);
+  renderBrainCard();
+</script>
 </body>
 </html>

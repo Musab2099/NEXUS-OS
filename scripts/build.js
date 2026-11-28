@@ -28,6 +28,7 @@ const ROOT_PAGE_FILES = [
   'progression-tab.html',
   'facescan.html',
   'live-workout.html',
+  'brain.html',
   'offline.html',
 ];
 
@@ -37,11 +38,13 @@ const ROOT_PAGE_FILES = [
 const CLEAN_ROUTE_ALIASES = {
   grind: 'grind-log.html',
   skills: 'progression-tab.html',
+  brain: 'brain.html',
 };
 
 // Directories whose entire contents are copied to dist
 const PASSTHROUGH_DIRS = [
   'src',
+  'modules',
   'public',
 ];
 
@@ -80,6 +83,9 @@ function copyDirRecursive(srcDir, destDir, ignoreRelPaths = new Set()) {
     if (ignoreRelPaths.has(relFromRoot)) {
       continue;
     }
+    if (relFromRoot.split('/').includes('node_modules')) {
+      continue;
+    }
 
     if (entry.isDirectory()) {
       copyDirRecursive(srcPath, destPath, ignoreRelPaths);
@@ -103,7 +109,8 @@ function copyAllAssets() {
   for (const dir of PASSTHROUGH_DIRS) {
     const srcDir = path.join(ROOT, dir);
     const destDir = path.join(DIST, dir);
-    copyDirRecursive(srcDir, destDir);
+    const ignored = dir === 'modules' ? new Set(['modules/brain/tests']) : new Set();
+    copyDirRecursive(srcDir, destDir, ignored);
   }
 
   // 3. Also expose the runtime asset directories at the dist root. The

@@ -48,6 +48,7 @@
   function saveSession(session) { state[sessionKey()] = session; persistState(); syncWorkout(session); }
   function doneMap() { const map = safe(DONE_LS, {}); return map && typeof map === 'object' ? map : {}; }
   function doneFor(date, slot) { return Boolean(state[`done_${slot}_${date}`]) || Number(doneMap()[date]) > 0; }
+  function workoutSlot() { const actual = todaySlot(); return actual === -1 ? (previewSlot ?? 0) : actual; }
   function restSecs(value) { const match = String(value).match(/(\d+)/); return match ? Number(match[1]) : 60; }
   function totalSets(slot) { return SPLITS[slot].exercises.reduce((total, [, summary]) => total + Number(summary.match(/\d+/)?.[0] || 0), 0); }
   function completedSets(session) { return Object.values(session?.sets || {}).filter((set) => set.done).length; }
@@ -84,12 +85,32 @@
     if (actualSlot === -1) {
       const next = upcoming(); const countdown = next.offset === 1 ? 'tomorrow' : `in ${next.offset} days`;
       const previewRows = current.exercises.map(([name, summary]) => `<li class="ex-row"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(summary)}</span></li>`).join('');
-      $('#todayCard').innerHTML = `<span class="eyebrow">Recovery day</span><h2>Active Recovery &amp; Sleep</h2><p>Walk, hydrate, mobilize, and protect tonight’s sleep window.</p><div class="workout-summary"><li><strong>Next: ${escapeHtml(SPLITS[next.slot].name)}</strong><span>${fmt(next.date)} · ${countdown}</span></li></div><ul id="exerciseList" hidden>${previewRows}</ul><div class="rest-links"><a class="text-link" href="#mobility">Bedtime Stretches</a><a class="text-link" href="/health.html">Mobility</a></div>`;
+      const restSlot = workoutSlot();
+      const status = state[`done_${restSlot}_${dateKey()}`] ? 'Workout complete ✓' : state[`missed_${restSlot}_${dateKey()}`] ? 'Workout missed' : 'Mark workout done';
+      $('#todayCard').innerHTML = `<span class="eyebrow">Recovery day</span><h2>Active Recovery &amp; Sleep</h2><p>Walk, hydrate, mobilize, and protect tonight’s sleep window.</p><ul class="workout-summary"><li><strong>Next: ${escapeHtml(SPLITS[next.slot].name)}</strong><span>${fmt(next.date)} · ${countdown}</span></li></ul><ul id="exerciseList" hidden>${previewRows}</ul><div class="rest-links"><a class="text-link" href="#mobility">Bedtime Stretches</a><a class="text-link" href="/health.html">Mobility</a></div><div class="legacy-status-actions"><button class="status-button ${status === 'Workout complete ✓' ? 'complete' : ''}" id="doneBtnEl" type="button">${status}</button><button class="status-button ${status === 'Workout missed' ? 'missed' : ''}" id="missedBtnEl" type="button">${status === 'Workout missed' ? 'Missed' : 'Mark missed'}</button></div>`;
+      bindStatusActions(restSlot);
       return;
     }
     const actual = SPLITS[actualSlot]; const shown = SPLITS[preview]; const exercises = shown.exercises.map(([name, summary]) => `<li class="ex-row"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(summary)}</span></li>`).join('');
-    $('#todayCard').innerHTML = `<span class="eyebrow">Today’s workout</span><h2>${escapeHtml(actual.name)}</h2><p>${escapeHtml(actual.muscles)}</p><ul class="workout-summary" id="exerciseList">${exercises}</ul><div class="workout-actions"><button class="primary-button" id="startWorkout" type="button">${inProgress ? 'Continue Workout' : 'Start Workout'}</button></div>`;
+    const status = state[`done_${actualSlot}_${dateKey()}`] ? 'Workout complete ✓' : state[`missed_${actualSlot}_${dateKey()}`] ? 'Workout missed' : 'Mark workout done';
+    $('#todayCard').innerHTML = `<span class="eyebrow">Today’s workout</span><h2>${escapeHtml(actual.name)}</h2><p>${escapeHtml(actual.muscles)}</p><ul class="workout-summary" id="exerciseList">${exercises}</ul><div class="workout-actions"><button class="primary-button" id="startWorkout" type="button">${inProgress ? 'Continue Workout' : 'Start Workout'}</button></div><div class="legacy-status-actions"><button class="status-button ${status === 'Workout complete ✓' ? 'complete' : ''}" id="doneBtnEl" type="button">${status}</button><button class="status-button ${status === 'Workout missed' ? 'missed' : ''}" id="missedBtnEl" type="button">${status === 'Workout missed' ? 'Missed' : 'Mark missed'}</button></div>`;
     $('#startWorkout').addEventListener('click', () => openWorkout(actualSlot));
+    bindStatusActions(actualSlot);
+  }
+  function bindStatusActions(slot) {
+    $('#doneBtnEl')?.addEventListener('click', () => setManualStatus(slot, 'done'));
+    $('#missedBtnEl')?.addEventListener('click', () => setManualStatus(slot, 'missed'));
+  }
+  function setManualStatus(slot, status) {
+    const key = dateKey(); const done = status === 'done';
+    state[`done_${slot}_${key}`] = done;
+    state[`missed_${slot}_${key}`] = !done && status === 'missed';
+    state[`hist_${key}`] = { day: slot, dayName: SPLITS[slot].name, done, missed: state[`missed_${slot}_${key}`] };
+    persistState();
+    if (done) {
+      const map = doneMap(); map[key] = Math.max(1, Number(map[key]) || 0); persist(DONE_LS, map); awardWorkout(key, slot);
+    }
+    renderToday(); renderWeek(); renderInsights();
   }
   function openWorkout(slot) {
     let session = activeSession();

@@ -24,7 +24,7 @@ test('built worker precaches every shipped asset and removes only obsolete NEXUS
     const name = (await caches.keys()).find(k => /^nexus-[a-f0-9]{20}$/.test(k));
     return (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname);
   });
-  for (const path of ['/index.html', '/gym.html', '/health.html', '/skills/index.html', '/grind/index.html', '/offline.html', '/scripts/nexus-stats.js', '/scripts/events.js']) expect(assets).toContain(path);
+  for (const path of ['/index.html', '/gym.html', '/health.html', '/skills/index.html', '/grind/index.html', '/brain/index.html', '/offline.html', '/scripts/nexus-stats.js', '/scripts/events.js', '/scripts/brain-store.js']) expect(assets).toContain(path);
 });
 
 test('fresh offline clean routes, cached reload and unknown-page fallback work', async ({ page, context }) => {

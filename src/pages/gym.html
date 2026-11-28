@@ -22,14 +22,19 @@
   <script src="/scripts/workout-persistence.js"></script>
   <script src="/scripts/topbar.js" defer></script>
   <script src="/scripts/animations.js" defer></script>
-  <script src="/scripts/gym.js" defer></script>
 </head>
 <body>
   <header class="navbar" data-navbar>
     <a class="logo" href="/index.html" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt=""></span><span class="logo-text">NEXUS</span></a>
-    <nav class="nav-pill" aria-label="NEXUS navigation"><a class="nav-link" data-route="home" href="/index.html">Home</a><a class="nav-link" data-route="goals" href="/index.html#goals-section">Goals</a><a class="nav-link" data-route="wellness" href="/health.html">Wellness</a><a class="nav-link active" data-route="gym" href="/gym.html" aria-current="page">Gym</a><a class="nav-link" data-route="calisthenics" href="/progression-tab.html">Calisthenics</a><a class="nav-link" data-route="grind" href="/grind-log.html">Grind Log</a></nav>
+    <nav class="nav-pill" aria-label="NEXUS navigation"><a class="nav-link" data-route="home" href="/index.html">Home</a><a class="nav-link" data-route="goals" href="/index.html#goals-section">Goals</a><a class="nav-link" data-route="wellness" href="/health.html">Wellness</a><a class="nav-link active" data-route="gym" href="/gym.html" aria-current="page">Gym</a><a class="nav-link" data-route="calisthenics" href="/progression-tab.html">Calisthenics</a><a class="nav-link" data-route="grind" href="/grind-log.html">Grind Log</a><a class="nav-link" data-route="brain" href="/brain.html">Brain</a></nav>
     <div class="header-right"><div class="theme-dropdown" data-theme-control><button class="theme-toggle" type="button" data-theme-button>THEME</button><div class="dropdown-menu" data-theme-menu role="menu"><button data-theme-option="lock-in">LOCK IN</button><button data-theme-option="nexus-dark">NEXUS Dark</button><button data-theme-option="periwinkle">Focus</button><button data-theme-option="arctic-white">Arctic White</button></div></div></div>
   </header>
+  <!-- Ambient orb layer -->
+  <div class="orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
   <main class="gym-shell" id="gym">
     <header class="gym-header">
       <div><div class="gym-header-meta"><span class="phase-badge">Phase 1 · Foundation</span><time id="todayDate"></time></div><h1>Calisthenics Strength</h1></div>
@@ -60,6 +65,7 @@
     <details class="gym-details"><summary>Body measurements</summary><div id="measurements" class="compact-list"></div></details>
   </main>
 
-  <dialog class="settings-modal" id="settingsModal" aria-labelledby="settingsTitle"><form method="dialog"><header><div><span class="eyebrow">Training plan</span><h2 id="settingsTitle">4-day split</h2></div><button class="icon-button" value="cancel" aria-label="Close settings">×</button></header><p>Choose four training days in split order. Your saved schedule updates the week immediately.</p><div id="splitPicker" class="split-picker"></div><div class="modal-actions"><button class="quiet-button" value="cancel">Cancel</button><button class="primary-button" type="button" id="saveSchedule">Save split</button></div></form></dialog>
+  <dialog class="settings-modal" id="settingsModal" aria-labelledby="settingsTitle"><form method="dialog"><header><div><span class="eyebrow">Training plan</span><h2 id="settingsTitle">4-day split</h2></div><button class="icon-button" value="cancel" aria-label="Close settings">×</button></header><p>Choose four training days in split order. Your saved schedule updates the week immediately.</p><div id="splitPicker" class="split-picker"></div><div class="modal-actions"><button class="quiet-button" value="cancel">Cancel</button><button class="primary-button" type="button" id="saveSchedule">Save split</button></div></form>  </dialog>
+  <script src="/scripts/gym.js"></script>
 </body>
 </html>

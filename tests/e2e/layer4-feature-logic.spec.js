@@ -817,6 +817,7 @@ test.describe('Layer 4 — navigation and routing', () => {
     { url: '/gym', title: /Calisthenics Strength — NEXUS/ },
     { url: '/grind', title: /Grind/i },
     { url: '/skills', title: /Skills|Progress|Calisthenics/i },
+    { url: '/brain', title: /Brain — NEXUS/i },
   ];
 
   for (const { url, title } of ROUTES) {
@@ -847,5 +848,54 @@ test.describe('Layer 4 — navigation and routing', () => {
     await expect(page).toHaveURL(/\/gym$/);
     await expect(page.locator('header.navbar[data-navbar]')).toBeVisible();
     await expect(page.locator('.day-tab')).toHaveCount(4);
+  });
+});
+
+// ─── Brain ───────────────────────────────────────────────────────────────────
+
+test.describe('Layer 4 — brain neural tracker', () => {
+  test('daily check-in completes prompt, increments streak, and persists across reload', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/brain');
+
+    await expect(page.locator('#brainHeroStreak')).toHaveText('0d');
+    await page.locator('#brainPromptNote').fill('Deep work session on NEXUS');
+    await page.locator('#brainCompleteBtn').click();
+
+    await expect(page.locator('#brainCompleteBtn')).toBeDisabled();
+    await expect(page.locator('#brainHeroStreak')).toHaveText('1d');
+    await expect(page.locator('#brainFeed')).toContainText('Deep work session on NEXUS');
+
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#brainHeroStreak')).toHaveText('1d');
+    await expect(page.locator('#brainCompleteBtn')).toBeDisabled();
+  });
+
+  test('logging, filtering, and deleting signals update region levels and dashboard card', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/brain');
+
+    await page.locator('#brainLogRegion').selectOption('create');
+    await page.locator('#brainWeightGroup [data-weight="4"]').click();
+    await page.locator('#brainLogNote').fill('Shipped Brain UI');
+    await page.locator('#brainLogBtn').click();
+
+    await expect(page.locator('#brainFeed')).toContainText('Shipped Brain UI');
+    await expect.poll(() => page.evaluate(() => window.NexusBrain.getState().regions.create)).toBeGreaterThan(0);
+
+    // Filter by Create region
+    await page.locator('#brainFilterChips [data-region="create"]').click();
+    await expect(page.locator('#brainFeedFilterBadge')).toHaveText('Region: Create');
+
+    // Dashboard card reflects stored brain activity
+    await openPage({ page }, '/');
+    await expect(page.locator('#brainCardBars')).toContainText('Create');
+    await expect(page.locator('.c-brain')).toBeVisible();
+
+    // Return to /brain and delete the signal
+    await page.locator('.c-brain .brain-card-action').click();
+    await expect(page).toHaveURL(/\/brain$/);
+    await page.locator('.brain-del-btn').first().click();
+    await expect(page.locator('#brainHeroCount')).toHaveText('0');
   });
 });

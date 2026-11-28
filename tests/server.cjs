@@ -15,4 +15,4 @@ http.createServer((request, response) => {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { response.writeHead(404).end('Not found'); return; }
   response.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   fs.createReadStream(file).pipe(response);
-}).listen(3100, '127.0.0.1', () => console.log('NEXUS test server: http://127.0.0.1:3100'));
+}).listen(Number(process.env.PORT) || 3100, '127.0.0.1', () => console.log(`NEXUS test server: http://127.0.0.1:${Number(process.env.PORT) || 3100}`));

@@ -80,7 +80,7 @@
   }
 
   function initCards() {
-    var selectors = '.card, .glass, .glass-card, .ltg-card, .ov-card, .level-card, .xp-hero, .stat-box, .hist-chart-wrap, .goal-contrib-card, .mood-chart-card, .gh-metric';
+    var selectors = '.card, .glass, .glass-card, .ltg-card, .ov-card, .level-card, .xp-hero, .stat-box, .hist-chart-wrap, .goal-contrib-card, .mood-chart-card, .gh-metric, .week-card, .today-card, .insight-card';
     var cards = all(selectors);
     var alreadySeen = false;
     try { alreadySeen = sessionStorage.getItem('nx-entrance-seen') === '1'; } catch (e) { console.warn('[NEXUS animations] session storage read failed', e); }
@@ -539,6 +539,7 @@
       { label: 'Start Workout', hint: 'Live workout mode', icon: '▶', href: '/live-workout.html', keys: 'start workout live session' },
       { label: 'Check Skills', hint: 'Calisthenics progressions', icon: '✦', href: '/progression-tab.html', keys: 'skills calisthenics planche handstand' },
       { label: 'Open Grind Log', hint: 'XP and daily output', icon: 'ϟ', href: '/grind-log.html', keys: 'grind log xp productivity' },
+      { label: 'Open Brain', hint: 'Neural map & daily prompt', icon: '🧠', href: '/brain', keys: 'brain neural prompt streak focus body people create habits' },
       { label: 'Weekly Check-in', hint: 'FaceScan AI', icon: '◉', href: '/facescan.html', keys: 'facescan face scan check in check-in' },
       { label: 'Log 30 XP Deep Work', hint: 'Grind Log · focus', icon: '+', run: logDeepWorkXP, keys: 'xp grind deep work focus 30 log' },
       { label: 'Audio Chime & Haptics Test', hint: 'Play the crystal bell', icon: '♪', run: testChime, keys: 'chime audio sound bell haptics test' },

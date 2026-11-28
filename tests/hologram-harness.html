@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brain hologram harness</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#050607;color:#f2f3f4;font:14px Arial,sans-serif}.controls{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px;background:#17191b;border-bottom:1px solid #383b3e}.controls label{display:flex;gap:8px;align-items:center}.controls input{width:130px;accent-color:#ff3328}.controls button,.controls select{padding:7px 10px;background:#08090a;color:#f4f5f5;border:1px solid #555;border-radius:6px}.stage{width:min(100vw,1100px);height:min(75vh,760px);min-height:360px;margin:0 auto}.brain-hologram-canvas{display:block;max-width:100%;touch-action:manipulation}.brain-hologram-keyboard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.brain-hologram-keyboard:focus-within{z-index:2;inset:auto 10px 10px;width:auto;height:auto;display:flex;gap:8px;clip-path:none}.brain-hologram-keyboard button{padding:6px;background:#161719;color:#fff;border:1px solid #777;border-radius:5px}
+  </style>
+</head>
+<body>
+  <div class="controls" id="controls"></div>
+  <div class="stage" id="brain-hologram-mount"></div>
+  <script type="module">
+    import { mountBrainHologram } from '/modules/brain/brain-hologram.js';
+    import { REGION_META } from '/src/scripts/brain-config.js';
+    const listeners = new Set(), pulses = new Set();
+    const state = { regions: Object.fromEntries(REGION_META.map(({ key }) => [key, 0])), selected: null, streak: 0, todayPrompt: {} };
+    const store = {
+      getState: () => ({ ...state, regions: { ...state.regions } }),
+      subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+      on(name, fn) { if (name !== 'pulse') return () => {}; pulses.add(fn); return () => pulses.delete(fn); },
+      select(key) { state.selected = key; listeners.forEach((fn) => fn(store.getState())); }
+    };
+    const renderer = mountBrainHologram(document.getElementById('brain-hologram-mount'), { store });
+    const host = document.getElementById('controls');
+    for (const meta of REGION_META) {
+      const label = document.createElement('label'); label.textContent = meta.label;
+      const input = document.createElement('input'); input.type = 'range'; input.min = '0'; input.max = '1'; input.step = '.05'; input.value = '0'; input.dataset.region = meta.key;
+      input.addEventListener('input', () => { state.regions[meta.key] = Number(input.value); listeners.forEach((fn) => fn(store.getState())); });
+      label.appendChild(input); host.appendChild(label);
+    }
+    for (const [caption, action] of [['Pulse all', () => pulses.forEach((fn) => fn({ region: 'all', strength: 1 }))], ['Pulse selected', () => pulses.forEach((fn) => fn({ region: state.selected || 'focus', strength: .8 }))], ['Select / clear', () => store.select(state.selected ? null : 'focus')], ['Resize', () => { document.querySelector('.stage').style.width = document.querySelector('.stage').style.width === '320px' ? '100%' : '320px'; renderer.resize(); }], ['Export PNG', async () => { const blob = await renderer.exportShareImage({ regionLevels: state.regions, streak: 7, topNotes: ['Harness sample'] }); document.getElementById('exportResult').textContent = `${blob.type} · ${blob.size} bytes`; }]]) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = caption; button.addEventListener('click', action); host.appendChild(button);
+    }
+    const status = document.createElement('span'); status.id = 'exportResult'; host.appendChild(status);
+    window.hologramHarness = { renderer, store, state, mountBrainHologram, destroy: () => renderer.destroy() };
+  </script>
+</body>
+</html>

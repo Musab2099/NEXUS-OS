@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nexus-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07051A">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/themes.css">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/liquid-amethyst.css">
+  <link rel="stylesheet" href="/styles/animations.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NEXUS">
+  <title>Brain — NEXUS</title>
+  <style>
+    @media(max-width:600px){.page,.shell,main{padding-bottom:0!important}}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    button,input,textarea,select{font-family:inherit}
+    html,body{
+      min-height:100vh;
+      background:var(--bg);
+      color:var(--t1);
+      font-family:'Inter',system-ui,-apple-system,sans-serif;
+      overflow-x:hidden;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      -webkit-font-smoothing:antialiased;
+    }
+    .orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .orb{position:absolute;border-radius:50%}
+    .orb-1{width:520px;height:520px;background:var(--a1);filter:blur(140px);opacity:.12;top:-140px;right:-110px}
+    .orb-2{width:400px;height:400px;background:var(--a2);filter:blur(120px);opacity:.08;bottom:-100px;left:-80px}
+    .orb-3{width:280px;height:280px;background:var(--a3);filter:blur(100px);opacity:.06;top:45%;left:38%}
+
+    .brain-shell{
+      position:relative;
+      z-index:1;
+      width:min(1100px, calc(100% - 32px));
+      min-height:100dvh;
+      margin:0 auto;
+      padding:28px 0 84px;
+    }
+    .brain-back{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      min-height:42px;
+      padding:8px 14px;
+      margin-bottom:18px;
+      border:1px solid var(--border);
+      border-radius:var(--r-pill);
+      background:var(--sbg);
+      color:var(--t2);
+      font-size:12px;
+      font-weight:600;
+      text-decoration:none;
+      transition:border-color .18s ease, color .18s ease, background .18s ease;
+    }
+    .brain-back:hover{border-color:var(--bdr-hov);color:var(--t1)}
+
+    .brain-hero{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:22px;
+    }
+    .brain-kicker{
+      color:var(--a2);
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.2em;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+    .brain-title{
+      color:var(--t1);
+      font-size:clamp(28px, 5vw, 44px);
+      font-weight:900;
+      letter-spacing:-.04em;
+      line-height:1.05;
+    }
+    .brain-sub{
+      margin-top:8px;
+      max-width:560px;
+      color:var(--t2);
+      font-size:13.5px;
+      line-height:1.55;
+    }
+    .brain-hero-pills{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .brain-stat-pill{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width:108px;
+      padding:10px 14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--card);
+    }
+    .brain-stat-pill span{
+      color:var(--t2);
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+    }
+    .brain-stat-pill strong{
+      color:var(--t1);
+      font-size:20px;
+      font-weight:800;
+      font-variant-numeric:tabular-nums;
+    }
+
+    .brain-grid{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:16px;
+      align-items:start;
+    }
+    .brain-stack{display:grid;gap:16px}
+    .brain-card{
+      padding:22px;
+      border:1px solid var(--border);
+      border-radius:var(--r-card);
+      background:var(--card);
+      backdrop-filter:var(--glass-blur);
+      -webkit-backdrop-filter:var(--glass-blur);
+    }
+    .brain-card-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .brain-eyebrow{
+      color:var(--t2);
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    .brain-card h2{
+      color:var(--t1);
+      font-size:19px;
+      font-weight:750;
+      letter-spacing:-.02em;
+      margin-bottom:6px;
+    }
+    .brain-card-copy{
+      color:var(--t2);
+      font-size:12.5px;
+      line-height:1.5;
+    }
+
+    /* Neural Cortex Map */
+    .brain-map-wrap{
+      position:relative;
+      margin:14px 0 16px;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:var(--card-2);
+      overflow:hidden;
+    }
+    .brain-hologram-mount{
+      --holo-bg:var(--bg);
+      --holo-surface:var(--card);
+      --holo-border:var(--border);
+      --holo-text:var(--t1);
+      --holo-muted:var(--t2);
+      --holo-grid:var(--t2);
+      --holo-primary:var(--t1);
+      --holo-accent:var(--a2);
+      --holo-accent-soft:var(--a1);
+      position:relative;
+      width:100%;
+      height:clamp(340px,54vw,520px);
+      min-height:340px;
+      overflow:hidden;
+      border-radius:12px;
+      background:var(--holo-bg);
+    }
+    .brain-hologram-canvas{display:block;max-width:100%;touch-action:manipulation;cursor:pointer;outline:none}
+    .brain-hologram-canvas:focus-visible{outline:2px solid var(--holo-accent);outline-offset:-4px}
+    .brain-hologram-keyboard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .brain-hologram-keyboard:focus-within{z-index:2;inset:auto 10px 10px;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--holo-border);border-radius:10px;background:var(--holo-surface);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);clip-path:none;white-space:normal}
+    .brain-hologram-keyboard button{min-width:40px;min-height:40px;padding:6px 9px;color:var(--holo-text);background:var(--sbg);border:1px solid var(--holo-border);border-radius:6px;cursor:pointer}
+    .brain-hologram-keyboard button[aria-pressed="true"]{background-color:var(--pill-on);border-color:var(--pill-on);color:var(--pill-tc)}
+    .brain-hologram-keyboard button:focus-visible{outline:2px solid var(--holo-accent);outline-offset:2px}
+    .brain-hologram-fallback{display:grid;gap:16px;padding:35px 10px;color:var(--holo-text)}
+    .brain-hologram-fallback-row{display:grid;grid-template-columns:80px 40px 1fr;align-items:center;gap:12px;padding:0;color:var(--holo-text);text-align:left;background:none;border:0;cursor:pointer}
+    .brain-hologram-fallback-row i{height:8px;border-radius:8px;background:var(--card-2);border:1px solid var(--holo-border);overflow:hidden}
+    .brain-hologram-fallback-fill{display:block;width:4%;height:100%;border-radius:inherit;background:var(--holo-accent);transition:width .3s ease}
+    .brain-hologram-fallback-row:focus-visible{outline:2px solid var(--holo-accent);outline-offset:4px}
+    .brain-svg{
+      display:block;
+      width:100%;
+      max-width:440px;
+      height:auto;
+      margin:0 auto;
+    }
+    .brain-edge{
+      stroke:var(--border);
+      stroke-width:1.6;
+      fill:none;
+      transition:stroke .25s ease, stroke-opacity .25s ease;
+    }
+    .brain-edge.is-active{
+      stroke:var(--a2);
+      stroke-width:2.4;
+    }
+    .brain-cortex-outline{
+      fill:color-mix(in srgb, var(--a1) 7%, transparent);
+      stroke:var(--border);
+      stroke-width:1.4;
+    }
+    .brain-node{cursor:pointer}
+    .brain-node-ring{
+      fill:none;
+      stroke:var(--a2);
+      stroke-width:2;
+      opacity:0;
+      transform-origin:center;
+    }
+    .brain-node-core{
+      fill:var(--card);
+      stroke:var(--a2);
+      stroke-width:2.2;
+      transition:transform .2s ease, fill .2s ease, stroke .2s ease;
+    }
+    .brain-node.is-selected .brain-node-core{
+      fill:var(--pill-on);
+      stroke:var(--t1);
+    }
+    .brain-node-pct{
+      fill:var(--t1);
+      font-size:11px;
+      font-weight:800;
+      text-anchor:middle;
+      dominant-baseline:central;
+      pointer-events:none;
+    }
+    .brain-node.is-selected .brain-node-pct{
+      fill:var(--pill-tc);
+    }
+    .brain-node-lbl{
+      fill:var(--t2);
+      font-size:11px;
+      font-weight:700;
+      text-anchor:middle;
+      pointer-events:none;
+    }
+    @keyframes brainPulseWave{
+      0%{opacity:.95;stroke-width:3}
+      100%{opacity:0;stroke-width:18}
+    }
+    .brain-pulse-ring{
+      fill:none;
+      stroke:var(--a3);
+      pointer-events:none;
+      opacity:0;
+    }
+    .brain-pulse-ring.is-pulsing{
+      animation:brainPulseWave .85s ease-out forwards;
+    }
+    @media (prefers-reduced-motion:reduce){
+      .brain-pulse-ring.is-pulsing{animation:none;opacity:.45}
+    }
+
+    .brain-region-chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .brain-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      min-height:42px;
+      padding:8px 13px;
+      border:1px solid var(--border);
+      border-radius:var(--r-pill);
+      background:var(--sbg);
+      color:var(--t1);
+      font-size:12px;
+      font-weight:600;
+      cursor:pointer;
+      transition:border-color .18s ease, background .18s ease;
+    }
+    .brain-chip:hover{border-color:var(--bdr-hov)}
+    .brain-chip[aria-pressed="true"]{
+      background-color:var(--pill-on);
+      border-color:var(--pill-on);
+      color:var(--pill-tc);
+    }
+    .brain-chip-pct{
+      font-size:11px;
+      font-weight:700;
+      font-variant-numeric:tabular-nums;
+      opacity:.9;
+    }
+    .brain-selected-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:14px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:var(--sbg);
+      color:var(--t2);
+      font-size:12px;
+      line-height:1.45;
+    }
+    .brain-selected-bar strong{color:var(--t1)}
+
+    /* Daily Prompt */
+    .brain-prompt-q{
+      margin:10px 0 14px;
+      padding:14px 16px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--card-2);
+      color:var(--t1);
+      font-size:14px;
+      font-weight:600;
+      line-height:1.5;
+    }
+    .brain-streak-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+      color:var(--t2);
+      font-size:12px;
+      font-weight:600;
+    }
+    .brain-streak-row strong{color:var(--t1);font-variant-numeric:tabular-nums}
+    .brain-track{
+      height:7px;
+      border-radius:999px;
+      background:var(--card-2);
+      border:1px solid var(--border);
+      overflow:hidden;
+      margin-bottom:14px;
+    }
+    .brain-track-fill{
+      height:100%;
+      background:var(--bar);
+      border-radius:999px;
+      transition:width .35s ease;
+    }
+    .brain-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      padding:4px 10px;
+      border-radius:var(--r-pill);
+      border:1px solid var(--border);
+      background:var(--sbg);
+      color:var(--t1);
+      font-size:11px;
+      font-weight:700;
+    }
+
+    /* Forms & Buttons */
+    .brain-field{display:grid;gap:6px;margin-bottom:12px}
+    .brain-field label{
+      color:var(--t2);
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .brain-input,
+    .brain-textarea,
+    .brain-select{
+      width:100%;
+      min-height:42px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:11px;
+      background:var(--card-2);
+      color:var(--t1);
+      font-size:13px;
+      outline:none;
+    }
+    .brain-textarea{min-height:68px;resize:vertical}
+    .brain-input:focus,.brain-textarea:focus,.brain-select:focus{
+      border-color:var(--a2);
+    }
+    .brain-weight-row{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(0, 1fr));
+      gap:6px;
+    }
+    .brain-weight-btn{
+      min-height:42px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:var(--sbg);
+      color:var(--t1);
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .brain-weight-btn[aria-pressed="true"]{
+      background-color:var(--pill-on);
+      border-color:var(--pill-on);
+      color:var(--pill-tc);
+    }
+    .brain-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .brain-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      min-height:42px;
+      padding:10px 16px;
+      border:1px solid var(--border);
+      border-radius:11px;
+      background:var(--sbg);
+      color:var(--t1);
+      font-size:12.5px;
+      font-weight:700;
+      cursor:pointer;
+      transition:border-color .18s ease, transform .15s ease;
+    }
+    .brain-btn:hover{border-color:var(--bdr-hov)}
+    .brain-btn.primary{
+      background-color:var(--pill-on);
+      border-color:var(--pill-on);
+      color:var(--pill-tc);
+    }
+    .brain-btn:disabled{opacity:.55;cursor:not-allowed}
+    .brain-status{
+      margin-top:10px;
+      color:var(--t2);
+      font-size:12px;
+      min-height:18px;
+    }
+
+    /* Region Breakdown */
+    .brain-levels{display:grid;gap:12px;margin-top:12px}
+    .brain-level-row{display:grid;gap:5px}
+    .brain-level-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      font-size:12.5px;
+    }
+    .brain-level-name{color:var(--t1);font-weight:700}
+    .brain-level-meta{color:var(--t2);font-size:11.5px;font-variant-numeric:tabular-nums}
+    .brain-halflife-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:16px;
+      padding-top:14px;
+      border-top:1px solid var(--border);
+    }
+    .brain-halflife-row input[type="range"]{
+      flex:1;
+      min-height:42px;
+      accent-color:var(--a2);
+      cursor:pointer;
+    }
+
+    /* Events Feed */
+    .brain-feed{display:grid;gap:10px;margin-top:12px}
+    .brain-event{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:13px;
+      background:var(--card-2);
+    }
+    .brain-event-body{min-width:0;flex:1;display:grid;gap:5px}
+    .brain-event-top{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:7px;
+      font-size:11px;
+      color:var(--t2);
+    }
+    .brain-event-note{
+      color:var(--t1);
+      font-size:13px;
+      line-height:1.45;
+      word-break:break-word;
+    }
+    .brain-del-btn{
+      min-width:42px;
+      min-height:42px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:var(--sbg);
+      color:var(--t1);
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      flex-shrink:0;
+    }
+    .brain-del-btn:hover{border-color:var(--bdr-hov)}
+    .brain-empty{
+      padding:18px;
+      border:1px dashed var(--border);
+      border-radius:13px;
+      color:var(--t2);
+      font-size:12.5px;
+      text-align:center;
+    }
+
+    @media(max-width:860px){
+      .brain-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:600px){
+      .brain-shell{width:calc(100% - 24px);padding:20px 0 72px}
+      .brain-card{padding:16px}
+      .brain-selected-bar{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+  <script src="/scripts/app.js"></script>
+  <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
+  <script src="/scripts/theme.js" defer></script>
+  <script src="/scripts/sync.js"></script>
+  <script src="/scripts/topbar.js" defer></script>
+  <script src="/scripts/animations.js" defer></script>
+</head>
+<body>
+  <header class="navbar" data-navbar>
+    <a class="logo" href="/" aria-label="NEXUS home">
+      <span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt="NEXUS logo"></span>
+      <span class="logo-text">NEXUS</span>
+    </a>
+    <nav class="nav-pill" aria-label="NEXUS navigation">
+      <a href="/" class="nav-link" data-route="home">Home</a>
+      <a href="/#goals-section" class="nav-link" data-route="goals">Goals</a>
+      <a href="/health" class="nav-link" data-route="wellness">Wellness</a>
+      <a href="/gym" class="nav-link" data-route="gym">Gym</a>
+      <a href="/skills" class="nav-link" data-route="calisthenics">Calisthenics</a>
+      <a href="/grind" class="nav-link" data-route="grind">Grind Log</a>
+      <a href="/brain" class="nav-link active" data-route="brain" aria-current="page">Brain</a>
+    </nav>
+    <div class="header-right">
+      <div class="theme-dropdown" data-theme-control>
+        <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
+        <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
+          <button type="button" data-theme-option="nexus-dark" role="menuitemradio">NEXUS Dark</button>
+          <button type="button" data-theme-option="periwinkle" role="menuitemradio">Focus</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="brain-shell" aria-label="Brain neural tracker">
+    <a class="brain-back" href="/">← Back to dashboard</a>
+
+    <section class="brain-hero">
+      <div>
+        <div class="brain-kicker">Neural System · Brain</div>
+        <h1 class="brain-title">Wire the signal.</h1>
+        <p class="brain-sub">Track the five regions of your day — Focus, Body, People, Create, and Habits — with decaying activation levels and a daily reflection streak.</p>
+      </div>
+      <div class="brain-hero-pills">
+        <div class="brain-stat-pill">
+          <span>Streak</span>
+          <strong id="brainHeroStreak">0d</strong>
+        </div>
+        <div class="brain-stat-pill">
+          <span>Signals</span>
+          <strong id="brainHeroCount">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="brain-grid">
+      <div class="brain-stack">
+        <!-- Neural Map -->
+        <article class="glass brain-card nx-anim-card" aria-label="Brain region map">
+          <div class="brain-card-head">
+            <span class="brain-eyebrow">Neural Topology</span>
+            <span class="brain-badge" id="brainOverallBadge">0% active</span>
+          </div>
+          <h2>Five-Region Cortex</h2>
+          <p class="brain-card-copy">Select a region to inspect its guiding question and filter recent signals.</p>
+
+          <div class="brain-map-wrap">
+            <div class="brain-hologram-mount" id="brain-hologram-mount"></div>
+          </div>
+
+          <div class="brain-region-chips" id="brainFilterChips" role="group" aria-label="Filter by region"></div>
+          <div class="brain-selected-bar" id="brainSelectedBar">
+            <span id="brainSelectedText">All regions active. Tap a region to inspect or filter signals.</span>
+            <button type="button" class="brain-btn" id="brainClearSelectBtn" hidden>Show all</button>
+          </div>
+        </article>
+
+        <!-- Region Breakdown & Decay -->
+        <article class="glass brain-card nx-anim-card" aria-label="Region activation breakdown">
+          <div class="brain-card-head">
+            <span class="brain-eyebrow">Activation Levels</span>
+            <span class="brain-badge" id="brainHalfLifeBadge">7d half-life</span>
+          </div>
+          <h2>Signal Decay &amp; Balance</h2>
+          <div class="brain-levels" id="brainLevelsList"></div>
+          <div class="brain-halflife-row">
+            <label for="brainHalfLifeInput">Decay half-life</label>
+            <input id="brainHalfLifeInput" type="range" min="1" max="60" step="1" value="7">
+            <strong id="brainHalfLifeVal">7d</strong>
+          </div>
+        </article>
+      </div>
+
+      <div class="brain-stack">
+        <!-- Daily Reflection Prompt -->
+        <article class="glass brain-card nx-anim-card" aria-label="Daily reflection prompt">
+          <div class="brain-card-head">
+            <span class="brain-eyebrow" id="brainPromptMeta">Daily Prompt</span>
+            <span class="brain-badge" id="brainPromptRegionBadge">Focus</span>
+          </div>
+          <h2>Daily Check-in</h2>
+          <p class="brain-prompt-q" id="brainPromptQuestion">Loading today's prompt…</p>
+
+          <div class="brain-streak-row">
+            <span>7-day milestone progress</span>
+            <strong id="brainStreakLabel">0 / 7 days</strong>
+          </div>
+          <div class="brain-track" role="progressbar" id="brainStreakTrack" aria-label="Daily prompt streak progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+            <div class="brain-track-fill" id="brainStreakFill" style="width:0%"></div>
+          </div>
+
+          <div class="brain-field">
+            <label for="brainPromptNote">Reflection note (optional)</label>
+            <textarea id="brainPromptNote" class="brain-textarea" maxlength="500" placeholder="Capture one honest answer for today…"></textarea>
+          </div>
+          <div class="brain-actions">
+            <button type="button" class="brain-btn primary" id="brainCompleteBtn">Complete Daily Check-in</button>
+            <span class="brain-badge" id="brainAtRiskBadge" hidden>Streak at risk today</span>
+          </div>
+          <p class="brain-status" id="brainPromptStatus" role="status"></p>
+        </article>
+
+        <!-- Log Signal -->
+        <article class="glass brain-card nx-anim-card" aria-label="Log a brain signal">
+          <div class="brain-card-head">
+            <span class="brain-eyebrow">Manual Signal</span>
+            <span class="brain-badge">+Weight 1–5</span>
+          </div>
+          <h2>Log Region Activity</h2>
+          <div class="brain-field">
+            <label for="brainLogRegion">Region</label>
+            <select id="brainLogRegion" class="brain-select">
+              <option value="focus">Focus — deep, uninterrupted work</option>
+              <option value="body">Body — train, move, or recover</option>
+              <option value="people">People — real time in someone</option>
+              <option value="create">Create — build or make something new</option>
+              <option value="habits">Habits — routine you committed to</option>
+            </select>
+          </div>
+          <div class="brain-field">
+            <label>Intensity weight</label>
+            <div class="brain-weight-row" id="brainWeightGroup" role="group" aria-label="Signal weight from 1 to 5">
+              <button type="button" class="brain-weight-btn" data-weight="1" aria-pressed="false">1</button>
+              <button type="button" class="brain-weight-btn" data-weight="2" aria-pressed="false">2</button>
+              <button type="button" class="brain-weight-btn" data-weight="3" aria-pressed="true">3</button>
+              <button type="button" class="brain-weight-btn" data-weight="4" aria-pressed="false">4</button>
+              <button type="button" class="brain-weight-btn" data-weight="5" aria-pressed="false">5</button>
+            </div>
+          </div>
+          <div class="brain-field">
+            <label for="brainLogNote">Note</label>
+            <input id="brainLogNote" class="brain-input" type="text" maxlength="500" placeholder="What moved this region today?">
+          </div>
+          <div class="brain-actions">
+            <button type="button" class="brain-btn primary" id="brainLogBtn">Log Signal</button>
+          </div>
+          <p class="brain-status" id="brainLogStatus" role="status"></p>
+        </article>
+
+        <!-- Recent Signals Feed -->
+        <article class="glass brain-card nx-anim-card" aria-label="Recent brain signals">
+          <div class="brain-card-head">
+            <span class="brain-eyebrow">Signal History</span>
+            <span class="brain-badge" id="brainFeedFilterBadge">All regions</span>
+          </div>
+          <h2>Recent Signals</h2>
+          <div class="brain-feed" id="brainFeed" aria-live="polite"></div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { brainStore, REGION_META } from '/modules/brain/brain-store.js';
+    import { startBrainSyncGateway } from '/modules/brain/brain-sync-gateway.js';
+    import { mountBrainHologram } from '/modules/brain/brain-hologram.js';
+
+    window.NexusBrain = brainStore;
+    const brainSync = startBrainSyncGateway({ store: brainStore });
+    if (window.location.hostname === 'localhost') {
+      window.__brain = { store: brainStore, sync: brainSync };
+    }
+    window.NexusBrainHologram = mountBrainHologram(document.getElementById('brain-hologram-mount'));
+
+    const metaMap = Object.fromEntries(REGION_META.map((m) => [m.key, m]));
+    let selectedWeight = 3;
+
+    function escapeHtml(text) {
+      return String(text == null ? '' : text).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function formatTime(iso) {
+      const ms = Date.parse(iso);
+      if (!Number.isFinite(ms)) return '';
+      const d = new Date(ms);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+        ' · ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function triggerPulse(region) {
+      const targets = region === 'all' ? REGION_META.map((r) => r.key) : [region];
+      for (const key of targets) {
+        const ring = document.querySelector(`[data-pulse="${key}"]`);
+        if (!ring) continue;
+        ring.classList.remove('is-pulsing');
+        void ring.getBoundingClientRect();
+        ring.classList.add('is-pulsing');
+      }
+    }
+
+    function renderFilterChips(state, counts) {
+      const host = document.getElementById('brainFilterChips');
+      host.innerHTML = '';
+      for (const meta of REGION_META) {
+        const pct = Math.round((state.regions[meta.key] || 0) * 100);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'brain-chip';
+        btn.dataset.region = meta.key;
+        btn.setAttribute('aria-pressed', String(state.selected === meta.key));
+        btn.innerHTML = `<span>${escapeHtml(meta.label)}</span><span class="brain-chip-pct">${pct}% · ${counts[meta.key] || 0}</span>`;
+        btn.addEventListener('click', () => {
+          brainStore.select(state.selected === meta.key ? null : meta.key);
+        });
+        host.appendChild(btn);
+      }
+    }
+
+    function renderMap(state) {
+      for (const meta of REGION_META) {
+        const node = document.querySelector(`[data-node="${meta.key}"]`);
+        const pctEl = document.querySelector(`[data-pct="${meta.key}"]`);
+        if (!node || !pctEl) continue;
+        const pct = Math.round((state.regions[meta.key] || 0) * 100);
+        pctEl.textContent = pct + '%';
+        node.classList.toggle('is-selected', state.selected === meta.key);
+      }
+      document.querySelectorAll('.brain-edge').forEach((edge) => {
+        const pair = (edge.dataset.edge || '').split('-');
+        const active = !state.selected || pair.includes(state.selected);
+        edge.classList.toggle('is-active', Boolean(state.selected && active));
+      });
+
+      const barText = document.getElementById('brainSelectedText');
+      const clearBtn = document.getElementById('brainClearSelectBtn');
+      if (state.selected && metaMap[state.selected]) {
+        const m = metaMap[state.selected];
+        barText.innerHTML = `<strong>${escapeHtml(m.label)}:</strong> ${escapeHtml(m.question)}`;
+        clearBtn.hidden = false;
+      } else {
+        barText.textContent = 'All regions active. Tap a region to inspect or filter signals.';
+        clearBtn.hidden = true;
+      }
+    }
+
+    function renderLevels(state, counts) {
+      const host = document.getElementById('brainLevelsList');
+      host.innerHTML = REGION_META.map((meta) => {
+        const pct = Math.round((state.regions[meta.key] || 0) * 100);
+        const count = counts[meta.key] || 0;
+        return `
+          <div class="brain-level-row">
+            <div class="brain-level-top">
+              <span class="brain-level-name">${escapeHtml(meta.label)}</span>
+              <span class="brain-level-meta">${pct}% · ${count} signal${count === 1 ? '' : 's'}</span>
+            </div>
+            <div class="brain-track">
+              <div class="brain-track-fill" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const avg = Math.round(
+        (REGION_META.reduce((sum, m) => sum + (state.regions[m.key] || 0), 0) / REGION_META.length) * 100
+      );
+      document.getElementById('brainOverallBadge').textContent = avg + '% active';
+    }
+
+    function renderDailyPrompt(state, streakInfo) {
+      const prompt = state.todayPrompt;
+      const regionLabel = metaMap[prompt.region]?.label || prompt.region;
+      document.getElementById('brainPromptMeta').textContent = `Daily Prompt · ${prompt.date}`;
+      document.getElementById('brainPromptRegionBadge').textContent = regionLabel;
+      document.getElementById('brainPromptQuestion').textContent = prompt.question;
+      document.getElementById('brainStreakLabel').textContent = `${streakInfo.progress} / ${streakInfo.goal} days`;
+      const track = document.getElementById('brainStreakTrack');
+      track.setAttribute('aria-valuenow', String(streakInfo.progress));
+      track.setAttribute('aria-valuemax', String(streakInfo.goal));
+      document.getElementById('brainStreakFill').style.width = Math.round((streakInfo.progress / streakInfo.goal) * 100) + '%';
+
+      const completeBtn = document.getElementById('brainCompleteBtn');
+      const noteInput = document.getElementById('brainPromptNote');
+      const atRiskBadge = document.getElementById('brainAtRiskBadge');
+      const statusEl = document.getElementById('brainPromptStatus');
+
+      atRiskBadge.hidden = !streakInfo.atRisk;
+      if (prompt.completed) {
+        completeBtn.disabled = true;
+        completeBtn.textContent = 'Completed Today ✓';
+        noteInput.disabled = true;
+        statusEl.textContent = `Streak active: ${streakInfo.streak} day${streakInfo.streak === 1 ? '' : 's'}.`;
+      } else {
+        completeBtn.disabled = false;
+        completeBtn.textContent = 'Complete Daily Check-in';
+        noteInput.disabled = false;
+        statusEl.textContent = '';
+      }
+    }
+
+    function renderFeed(state) {
+      const filterBadge = document.getElementById('brainFeedFilterBadge');
+      filterBadge.textContent = state.selected && metaMap[state.selected]
+        ? `Region: ${metaMap[state.selected].label}`
+        : 'All regions';
+
+      const events = brainStore.getEvents({ region: state.selected || undefined, limit: 25 });
+      const feed = document.getElementById('brainFeed');
+      if (!events.length) {
+        feed.innerHTML = '<div class="brain-empty">No signals logged yet for this view. Complete today’s prompt or log one above.</div>';
+        return;
+      }
+
+      feed.innerHTML = '';
+      for (const ev of events) {
+        const row = document.createElement('div');
+        row.className = 'brain-event';
+        const label = metaMap[ev.region]?.label || ev.region;
+        const noteText = ev.note || `${label} signal logged`;
+        row.innerHTML = `
+          <div class="brain-event-body">
+            <div class="brain-event-top">
+              <span class="brain-badge">${escapeHtml(label)}</span>
+              <span class="brain-badge">+${ev.weight}</span>
+              <span>${escapeHtml(ev.source)}</span>
+              <span>${escapeHtml(formatTime(ev.created_at))}</span>
+            </div>
+            <div class="brain-event-note">${escapeHtml(noteText)}</div>
+          </div>
+          <button type="button" class="brain-del-btn" aria-label="Delete signal" title="Delete signal">×</button>`;
+        row.querySelector('.brain-del-btn').addEventListener('click', () => {
+          brainStore.deleteEvent(ev.id);
+        });
+        feed.appendChild(row);
+      }
+    }
+
+    function renderAll(state = brainStore.getState()) {
+      const counts = brainStore.getCounts();
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const streakInfo = brainStore.getStreakInfo();
+      const settings = brainStore.getSettings();
+
+      document.getElementById('brainHeroStreak').textContent = streakInfo.streak + 'd';
+      document.getElementById('brainHeroCount').textContent = String(total);
+      document.getElementById('brainHalfLifeInput').value = String(settings.halfLifeDays);
+      document.getElementById('brainHalfLifeVal').textContent = settings.halfLifeDays + 'd';
+      document.getElementById('brainHalfLifeBadge').textContent = settings.halfLifeDays + 'd half-life';
+
+      if (state.selected) {
+        document.getElementById('brainLogRegion').value = state.selected;
+      }
+
+      renderFilterChips(state, counts);
+      renderMap(state);
+      renderLevels(state, counts);
+      renderDailyPrompt(state, streakInfo);
+      renderFeed(state);
+    }
+
+    document.querySelectorAll('[data-node]').forEach((node) => {
+      const key = node.dataset.node;
+      node.addEventListener('click', () => {
+        const current = brainStore.getState().selected;
+        brainStore.select(current === key ? null : key);
+      });
+    });
+
+    document.getElementById('brainClearSelectBtn').addEventListener('click', () => {
+      brainStore.select(null);
+    });
+
+    document.querySelectorAll('#brainWeightGroup .brain-weight-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedWeight = Number(btn.dataset.weight) || 3;
+        document.querySelectorAll('#brainWeightGroup .brain-weight-btn').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+      });
+    });
+
+    document.getElementById('brainCompleteBtn').addEventListener('click', async () => {
+      const noteEl = document.getElementById('brainPromptNote');
+      const statusEl = document.getElementById('brainPromptStatus');
+      const res = await brainStore.completePrompt({ note: noteEl.value });
+      if (res.alreadyCompleted) {
+        statusEl.textContent = 'Already completed today.';
+        return;
+      }
+      noteEl.value = '';
+      if (typeof window.nexusChime === 'function') window.nexusChime();
+      const msg = res.milestone
+        ? `7-day milestone! ${res.streak}-day streak.`
+        : `Check-in saved · ${res.streak}-day streak.`;
+      statusEl.textContent = msg;
+      if (typeof window.nexusToast === 'function') window.nexusToast(msg);
+    });
+
+    document.getElementById('brainLogBtn').addEventListener('click', async () => {
+      const region = document.getElementById('brainLogRegion').value;
+      const noteEl = document.getElementById('brainLogNote');
+      const statusEl = document.getElementById('brainLogStatus');
+      const ev = await brainStore.logEvent({
+        region,
+        weight: selectedWeight,
+        note: noteEl.value,
+        source: 'manual'
+      });
+      noteEl.value = '';
+      if (typeof window.nexusChime === 'function') window.nexusChime();
+      const label = metaMap[ev.region]?.label || ev.region;
+      statusEl.textContent = `Logged +${ev.weight} to ${label}.`;
+      if (typeof window.nexusToast === 'function') window.nexusToast(`${label} +${ev.weight} logged`);
+    });
+
+    document.getElementById('brainHalfLifeInput').addEventListener('input', (e) => {
+      const days = Number(e.target.value);
+      if (Number.isFinite(days)) brainStore.setHalfLife(days);
+    });
+
+    brainStore.subscribe(renderAll);
+    brainStore.on('pulse', ({ region }) => triggerPulse(region));
+    renderAll();
+  </script>
+</body>
+</html>

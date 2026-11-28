@@ -53,10 +53,10 @@ const BODY_FONT_EXPECTATION = {
 const TAP_TARGET_ALLOWLIST = {
   // Shared header
   'dashboard:a.logo': '32px tall brand link', 'wellness:a.logo': '32px', 'gym:a.logo': '32px',
-  'calisthenics:a.logo': '32px', 'grind:a.logo': '32px', 'facescan:a.logo': '32px',
+  'calisthenics:a.logo': '32px', 'grind:a.logo': '32px', 'brain:a.logo': '32px', 'facescan:a.logo': '32px',
   'dashboard:button.theme-toggle': '30px tall theme button', 'wellness:button.theme-toggle': '30px',
   'gym:button.theme-toggle': '30px', 'calisthenics:button.theme-toggle': '30px',
-  'grind:button.theme-toggle': '30px', 'facescan:button.theme-toggle': '30px',
+  'grind:button.theme-toggle': '30px', 'brain:button.theme-toggle': '30px', 'facescan:button.theme-toggle': '30px',
   // Dashboard
   'dashboard:button#ringSettingsBtn.ring-settings-btn': '27px gear icon',
   'dashboard:button#manageGoalsBtn.btn-primary': '31px tall',

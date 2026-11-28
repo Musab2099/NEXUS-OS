@@ -44,6 +44,7 @@
     if (fileName === 'gym.html' || fileName === 'gym') return 'gym';
     if (fileName === 'progression-tab.html' || fileName === 'progression-tab' || fileName === 'skills') return 'calisthenics';
     if (fileName === 'grind-log.html' || fileName === 'grind-log' || fileName === 'grind') return 'grind';
+    if (fileName === 'brain.html' || fileName === 'brain') return 'brain';
 
     return 'home';
   }

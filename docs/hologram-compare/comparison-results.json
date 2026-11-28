@@ -1,0 +1,143 @@
+{
+  "reports": [
+    {
+      "name": "iteration-1",
+      "levels": {
+        "focus": 0,
+        "body": 0,
+        "people": 0,
+        "create": 0,
+        "habits": 0
+      },
+      "selected": null,
+      "rgbMeanAbsoluteDifference": 18.4,
+      "canvas": "937x707"
+    },
+    {
+      "name": "iteration-2",
+      "levels": {
+        "focus": 0.95,
+        "body": 0.65,
+        "people": 0.15,
+        "create": 0.1,
+        "habits": 0.1
+      },
+      "selected": "focus",
+      "rgbMeanAbsoluteDifference": 18.55,
+      "canvas": "937x707"
+    },
+    {
+      "name": "iteration-3",
+      "levels": {
+        "focus": 0.78,
+        "body": 0.9,
+        "people": 0.12,
+        "create": 0.12,
+        "habits": 0.12
+      },
+      "selected": null,
+      "rgbMeanAbsoluteDifference": 18.6,
+      "canvas": "937x707"
+    },
+    {
+      "name": "all-one",
+      "levels": {
+        "focus": 1,
+        "body": 1,
+        "people": 1,
+        "create": 1,
+        "habits": 1
+      },
+      "selected": null,
+      "rgbMeanAbsoluteDifference": 19.35,
+      "canvas": "937x707"
+    }
+  ],
+  "canvasSelection": {
+    "selectedOnFirstClick": "focus",
+    "clearedOnSecondClick": true
+  },
+  "keyboardSelection": {
+    "enterSelected": "focus",
+    "arrowSelected": "body",
+    "enterCleared": true
+  },
+  "interaction": {
+    "selected": "focus",
+    "exportType": "image/png",
+    "exportSize": 747834,
+    "exportDimensions": "1080x1350"
+  },
+  "responsive": [
+    {
+      "viewportWidth": 320,
+      "canvasCssWidth": 320,
+      "canvasPresent": true
+    },
+    {
+      "viewportWidth": 768,
+      "canvasCssWidth": 768,
+      "canvasPresent": true
+    },
+    {
+      "viewportWidth": 1440,
+      "canvasCssWidth": 1440,
+      "canvasPresent": true
+    }
+  ],
+  "dprChecks": [
+    {
+      "dpr": 1,
+      "cssWidth": 480,
+      "pixelWidth": 480
+    },
+    {
+      "dpr": 2,
+      "cssWidth": 480,
+      "pixelWidth": 960
+    },
+    {
+      "dpr": 3,
+      "cssWidth": 480,
+      "pixelWidth": 960
+    }
+  ],
+  "aria": "Brain hologram. Focus 100 percent, Body 100 percent, People 100 percent, Create 100 percent, Habits 100 percent. Selected Focus.",
+  "pageErrors": [],
+  "fallback": {
+    "rows": 5,
+    "focusLevel": "70%"
+  },
+  "pageIntegration": {
+    "mountedCanvas": 1,
+    "ariaLabel": "Brain hologram. Focus 0 percent, Body 0 percent, People 0 percent, Create 0 percent, Habits 0 percent.",
+    "realStoreCheck": {
+      "storeMethods": [
+        [
+          "completePrompt",
+          "function"
+        ],
+        [
+          "getDailyPrompt",
+          "function"
+        ],
+        [
+          "getStreakInfo",
+          "function"
+        ],
+        [
+          "onLocalChange",
+          "function"
+        ],
+        [
+          "mergeRemote",
+          "function"
+        ]
+      ],
+      "focusLevel": 0.5714285689025248,
+      "selected": "focus",
+      "ariaUpdated": true
+    },
+    "pageErrors": []
+  }
+}
