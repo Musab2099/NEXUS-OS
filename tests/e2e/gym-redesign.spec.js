@@ -6,17 +6,24 @@ async function openTrainingGym(page) {
   await openPage({ page }, '/gym');
   await page.evaluate((schedule) => localStorage.setItem('gym_schedule_v1', JSON.stringify(schedule)), TRAINING_SCHEDULE);
   await page.reload({ waitUntil: 'load' });
+  await settleEntranceMotion(page);
 }
 
 async function settleEntranceMotion(page) {
-  // WebKit mobile reports newly opened fixed panels as unstable until the
-  // browser finishes its viewport/scroll transition after the panel appears.
+  // Let the page's short entrance transition settle before interacting. This
+  // keeps WebKit mobile's hit testing reliable while preserving real taps.
   await page.waitForTimeout(1_000);
 }
 
 test.describe('Gym tracker redesign', () => {
+  test.beforeEach(async ({ deterministic }) => {
+    // The shared suite runs browser projects concurrently; WebKit on this
+    // host can take longer than the default action budget to settle taps.
+    deterministic.page.setDefaultTimeout(30_000);
+  });
+
   test('week strip highlights training days and previews without replacing today', async ({ deterministic }) => {
-    test.setTimeout(30_000);
+    test.setTimeout(60_000);
     const { page } = deterministic;
     await page.setViewportSize({ width: 375, height: 812 });
     await openTrainingGym(page);
@@ -29,7 +36,7 @@ test.describe('Gym tracker redesign', () => {
   });
 
   test('start, complete a set, fast-forward rest, and finish', async ({ deterministic }) => {
-    test.setTimeout(30_000);
+    test.setTimeout(60_000);
     const { page } = deterministic;
     await openTrainingGym(page);
     await page.locator('#startWorkout').click();
@@ -46,7 +53,7 @@ test.describe('Gym tracker redesign', () => {
   });
 
   test('continues a persisted in-progress workout after reload', async ({ deterministic }) => {
-    test.setTimeout(30_000);
+    test.setTimeout(60_000);
     const { page } = deterministic;
     await openTrainingGym(page);
     await page.locator('#startWorkout').click();
@@ -59,7 +66,7 @@ test.describe('Gym tracker redesign', () => {
   });
 
   test('renders the recovery card on an unscheduled day', async ({ deterministic }) => {
-    test.setTimeout(30_000);
+    test.setTimeout(60_000);
     const { page } = deterministic;
     await openPage({ page }, '/gym');
     await expect(page.locator('#todayCard h2')).toHaveText('Active Recovery & Sleep');
@@ -70,6 +77,7 @@ test.describe('Gym tracker redesign', () => {
     test.setTimeout(60_000);
     const { page } = deterministic;
     await openPage({ page }, '/gym');
+    await settleEntranceMotion(page);
     await page.locator('#openSettings').click();
     await expect(page.locator('#settingsModal')).toBeVisible();
     await settleEntranceMotion(page);
@@ -84,10 +92,11 @@ test.describe('Gym tracker redesign', () => {
   });
 
   test('set controls meet mobile tap target and every theme renders', async ({ deterministic }) => {
-    test.setTimeout(30_000);
+    test.setTimeout(60_000);
     const { page } = deterministic;
     await openTrainingGym(page);
     await page.locator('#startWorkout').click();
+    await settleEntranceMotion(page);
     const box = await page.locator('.set-toggle').first().boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);

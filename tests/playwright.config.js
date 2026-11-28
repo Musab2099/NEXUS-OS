@@ -18,7 +18,7 @@ import { defineConfig, devices } from '@playwright/test';
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3100';
 
 const MOBILE_IGNORE = ['**/layer1-*.spec.js', '**/layer2-*.spec.js', '**/layer3-*.spec.js', '**/layer6-*.spec.js', '**/layer7-*.spec.js'];
-const WEBKIT_IGNORE = ['**/layer2-*.spec.js', '**/layer3-*.spec.js', '**/layer4-*.spec.js', '**/layer6-*.spec.js', '**/layer7-*.spec.js', '**/gym-redesign.spec.js'];
+const WEBKIT_IGNORE = ['**/layer2-*.spec.js', '**/layer3-*.spec.js', '**/layer4-*.spec.js', '**/layer6-*.spec.js', '**/layer7-*.spec.js'];
 
 export default defineConfig({
   testDir: './e2e',
