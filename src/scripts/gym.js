@@ -146,6 +146,11 @@
   }
   function renderSettings() { const selected = draftSchedule || schedule(); $('#splitPicker').innerHTML = DOW.map((name, day) => `<button type="button" class="${selected.includes(day) ? 'selected' : ''}" data-day="${day}">${name.slice(0, 3)}</button>`).join(''); $('#splitPicker').querySelectorAll('button').forEach((button) => button.addEventListener('click', () => { const day = Number(button.dataset.day); const next = new Set(draftSchedule || schedule()); if (next.has(day)) next.delete(day); else if (next.size < 4) next.add(day); draftSchedule = [...next].sort((a, b) => a - b); renderSettings(); })); }
   function initSettings() { const modal = $('#settingsModal'); $('#openSettings').addEventListener('click', () => { draftSchedule = clone(schedule()); renderSettings(); modal.showModal(); }); $('#saveSchedule').addEventListener('click', () => { if (!draftSchedule || draftSchedule.length !== 4) return; persist(SCHEDULE_LS, draftSchedule); draftSchedule = null; previewSlot = null; modal.close(); renderWeek(); renderToday(); }); }
-  function init() { renderHeader(); renderWeek(); renderToday(); renderInsights(); initSettings(); $('#minimizeWorkout').addEventListener('click', closeWorkout); $('#finishWorkout').addEventListener('click', finishWorkout); if (activeSession()) renderToday(); window.addEventListener('nexus:sync-deleted', () => { state = safe(LS, {}); renderWeek(); renderToday(); renderInsights(); }); }
+  function syncThemeColor() {
+    const themeColor = $('meta[name="theme-color"]');
+    const background = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if (themeColor && background) themeColor.setAttribute('content', background);
+  }
+  function init() { syncThemeColor(); new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); renderHeader(); renderWeek(); renderToday(); renderInsights(); initSettings(); $('#minimizeWorkout').addEventListener('click', closeWorkout); $('#finishWorkout').addEventListener('click', finishWorkout); if (activeSession()) renderToday(); window.addEventListener('nexus:sync-deleted', () => { state = safe(LS, {}); renderWeek(); renderToday(); renderInsights(); }); }
   document.addEventListener('DOMContentLoaded', init);
 })();

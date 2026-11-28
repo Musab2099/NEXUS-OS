@@ -104,6 +104,7 @@ test.describe('Gym tracker redesign', () => {
       await page.evaluate((nextTheme) => window.NexusTheme.set(nextTheme), theme);
       await expect(page.locator('.sticky-workout-bar')).toBeVisible();
       expect(await page.locator('html').getAttribute('data-theme')).toBe(theme);
+      await expect.poll(() => page.locator('meta[name="theme-color"]').getAttribute('content')).toBe(await page.locator('html').evaluate((html) => getComputedStyle(html).getPropertyValue('--bg').trim()));
     }
   });
 });
