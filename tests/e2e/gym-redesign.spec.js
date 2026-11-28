@@ -1,5 +1,11 @@
 import { test, expect, openPage } from '../helpers/deterministic.js';
 
+// WebKit stalls the animation timeline under the fixture's fixed clock, so
+// entrance transitions stay running and taps never resolve as stable. Drop
+// entrance motion like the theme rollout spec does; the pinned clock stays so
+// the schedule assertions still describe the same day.
+test.use({ reducedMotion: 'reduce', hasTouch: true });
+
 const TRAINING_SCHEDULE = [0, 2, 4, 5];
 
 async function openTrainingGym(page) {
