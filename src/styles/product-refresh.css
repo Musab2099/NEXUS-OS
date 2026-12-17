@@ -1,0 +1,309 @@
+/* Shared NEXUS product language across every module. */
+html,
+body {
+  min-height: 100%;
+  background: var(--bg) !important;
+}
+
+body::before,
+body::after,
+.orbs {
+  display: none !important;
+}
+
+.navbar {
+  width: min(calc(100% - 40px), 1200px);
+  margin-inline: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--topbar-bg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.nav-pill {
+  padding: 3px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.nav-pill a,
+.nav-link {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.nav-link.active,
+.nav-link.is-active,
+.nav-pill a.active {
+  box-shadow: none;
+}
+
+main,
+.gym-shell,
+.shell,
+.brain-shell,
+.face-shell {
+  width: min(calc(100% - 48px), 1120px);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-top: 36px;
+  padding-bottom: max(88px, env(safe-area-inset-bottom));
+}
+
+.tab-nav {
+  gap: 7px;
+  margin: 0 0 22px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--card);
+}
+
+.tab-btn {
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--t2);
+  font: 600 13px var(--font);
+  transition: color .18s ease, background .18s ease;
+}
+
+.tab-btn:hover {
+  background: var(--card-2);
+  color: var(--t1);
+}
+
+.tab-btn.active {
+  background: color-mix(in srgb, var(--a1) 20%, var(--card-2));
+  color: var(--t1);
+}
+
+.tab-panel.active {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.tab-panel > .card,
+.tab-panel > .gh-config-card,
+.tab-panel > #ghStatus,
+.tab-panel > #ghDashboard {
+  min-width: 0;
+  margin: 0;
+}
+
+#tab-habits.active,
+#tab-intel.active {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#tab-habits > .card,
+#tab-intel > * {
+  grid-column: 1 / -1;
+}
+
+.card,
+.week-card,
+.today-card,
+.insight-card,
+.gym-details,
+.brain-card,
+.face-card,
+.progression-panel,
+.ltg-card {
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  background: var(--card) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.card,
+.week-card,
+.today-card,
+.insight-card,
+.face-card {
+  padding: 22px;
+}
+
+.gym-shell {
+  max-width: 1120px;
+}
+
+.gym-header {
+  margin: 4px 0 24px;
+}
+
+.gym-header h1,
+.brain-title,
+.face-title {
+  font-weight: 750;
+  letter-spacing: -.045em;
+}
+
+.week-card {
+  margin-bottom: 16px;
+  padding: 18px;
+}
+
+.week-card .week-day {
+  min-height: 72px;
+  border-radius: 13px;
+}
+
+.today-card {
+  padding: 24px;
+}
+
+.today-card h2 {
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.insight-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.insight-card {
+  padding: 20px;
+}
+
+.secondary-section {
+  margin-top: 30px;
+}
+
+.section-heading h2 {
+  font-size: 21px;
+  letter-spacing: -.025em;
+}
+
+.brain-hero,
+.face-hero {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: none;
+}
+
+.face-orb {
+  box-shadow: none !important;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: var(--font);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--a2);
+  outline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  #tab-sleep.active,
+  #tab-recovery.active {
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+  }
+
+  #tab-sleep > .card:first-child,
+  #tab-recovery > .card:first-child {
+    grid-row: span 2;
+  }
+}
+
+@media (max-width: 780px) {
+  .navbar {
+    width: min(calc(100% - 24px), 1120px);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  main,
+  .gym-shell,
+  .shell,
+  .brain-shell,
+  .face-shell {
+    width: min(calc(100% - 32px), 680px);
+    padding-top: 26px;
+  }
+
+  .tab-panel.active {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tab-panel > * {
+    grid-column: 1 / -1;
+  }
+
+  .insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .navbar {
+    width: 100%;
+    border-radius: 0 0 16px 16px;
+  }
+
+  main,
+  .gym-shell,
+  .shell,
+  .brain-shell,
+  .face-shell {
+    width: calc(100% - 24px);
+    padding-top: 20px;
+  }
+
+  .tab-nav {
+    margin-inline: -2px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    min-height: 40px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  .card,
+  .week-card,
+  .today-card,
+  .insight-card,
+  .face-card {
+    padding: 17px;
+  }
+
+  .week-card .week-day {
+    min-width: 0;
+    min-height: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
