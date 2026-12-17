@@ -1,0 +1,338 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NEXUS 2.0 — DESKTOP LAYOUT (>= 1024px only)
+
+   Every layout rule lives inside `@media (min-width: 1024px)`. Below that
+   breakpoint the mobile/tablet rendering is untouched.
+
+   The shared header (.navbar) becomes the persistent left rail on desktop;
+   mobile and tablet keep the same header exactly as it renders today.
+
+   Activation: desktop-shell.js adds `nx-desktop-shell` to <html> only when
+   the page has the shared header and the viewport is >= 1024px. Pages
+   without the header (offline.html) never receive it, so this file is inert
+   there.
+
+   Colors come from themes.css tokens only — no hardcoded colors — so all
+   four themes (LOCK IN, NEXUS Dark, Arctic White, Focus) keep working.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Shell-enhanced markup only exists after desktop-shell.js has run on a
+   >= 1024px viewport. This single rule keeps the extra rail glyph inert if
+   the window is later resized below the breakpoint; it changes nothing that
+   the mobile/tablet layout renders. */
+.nx-side-glyph {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  /* ─── Rail tokens ─────────────────────────────────────────────────── */
+  html.nx-desktop-shell {
+    --nx-rail-w: 248px;
+    --nx-rail-w-collapsed: 78px;
+    --nx-rail-now: var(--nx-rail-w);
+    --nx-canvas-max: 1560px;
+    --nx-canvas-gutter: clamp(18px, 3vw, 48px);
+  }
+
+  html.nx-desktop-shell.nx-rail-collapsed {
+    --nx-rail-now: var(--nx-rail-w-collapsed);
+  }
+
+  /* Reserve the rail so no page content ever sits underneath it.
+     No transition here: collapsing changes the reserve in one step, while
+     the rail itself animates its own width. */
+  /* Reserve the rail horizontally and the sticky header's old vertical
+     footprint on top, so desktop content starts at the same rhythm as the
+     mobile/tablet layout instead of jumping up under the viewport edge. */
+  html.nx-desktop-shell body {
+    padding-left: var(--nx-rail-now);
+    padding-top: 62.5px;
+  }
+
+  /* ─── Shared header → persistent left rail ────────────────────────── */
+  html.nx-desktop-shell body .navbar,
+  html.nx-desktop-shell.js-loading .navbar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 240;
+    width: var(--nx-rail-now);
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 18px 12px 16px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--topbar-bg);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none !important;
+    opacity: 1 !important;
+    transition: width .24s var(--ease-pop, cubic-bezier(.34, 1.56, .64, 1));
+  }
+
+  /* Brand block */
+  html.nx-desktop-shell .navbar > .logo {
+    flex: 0 0 auto;
+    padding: 6px 8px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Module list: the existing pill nav, stacked vertically. */
+  html.nx-desktop-shell .navbar > .nav-pill {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  html.nx-desktop-shell .nav-pill a,
+  html.nx-desktop-shell .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  html.nx-desktop-shell .nav-pill a:hover,
+  html.nx-desktop-shell .nav-pill a:focus-visible {
+    background: var(--sbg);
+    color: var(--t1);
+  }
+
+  /* Controls stack at the bottom of the rail. */
+  html.nx-desktop-shell .navbar > .header-right {
+    order: 2;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    margin-top: auto;
+  }
+
+  html.nx-desktop-shell .header-right .sync-status-badge {
+    justify-content: flex-start;
+    min-height: 30px;
+  }
+
+  html.nx-desktop-shell .theme-dropdown,
+  html.nx-desktop-shell .theme-toggle {
+    width: 100%;
+  }
+
+  html.nx-desktop-shell .theme-toggle {
+    min-height: 38px;
+    font-size: 10px;
+    letter-spacing: .12em;
+  }
+
+  /* The dropdown opens upward from the bottom of the rail. */
+  html.nx-desktop-shell .dropdown-menu {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    min-width: 0;
+  }
+
+  /* Legacy header controls (live-workout) still fill the rail width. */
+  html.nx-desktop-shell .navbar > button {
+    width: 100%;
+  }
+
+  /* Cache-busted rail toggle, injected by desktop-shell.js. */
+  html.nx-desktop-shell .nx-rail-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-2);
+    color: var(--t2);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .18s ease, background .18s ease, border-color .18s ease;
+  }
+
+  html.nx-desktop-shell .nx-rail-toggle:hover,
+  html.nx-desktop-shell .nx-rail-toggle:focus-visible {
+    color: var(--t1);
+    background: var(--sbg);
+    border-color: var(--a2);
+    outline: none;
+  }
+
+  /* ─── Collapsed rail ──────────────────────────────────────────────── */
+  html.nx-desktop-shell.nx-rail-collapsed .logo {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  html.nx-desktop-shell.nx-rail-collapsed .logo-text,
+  html.nx-desktop-shell.nx-rail-collapsed .nx-side-label,
+  html.nx-desktop-shell.nx-rail-collapsed #syncStatusLabel {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  html.nx-desktop-shell.nx-rail-collapsed .nav-pill a,
+  html.nx-desktop-shell.nx-rail-collapsed .nav-link {
+    justify-content: center;
+    padding: 0;
+  }
+
+  html.nx-desktop-shell.nx-rail-collapsed .nx-side-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+
+  html.nx-desktop-shell.nx-rail-collapsed .header-right .sync-status-badge {
+    justify-content: center;
+  }
+
+  /* Keep a visible, accessible theme control on the collapsed rail.
+     font-size: 0 hides the visible label without removing the button's
+     accessible name, which still comes from its "THEME" text. */
+  html.nx-desktop-shell.nx-rail-collapsed .theme-toggle {
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  html.nx-desktop-shell.nx-rail-collapsed .theme-toggle::before {
+    content: "◐";
+    display: block;
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  /* ─── Content canvas ──────────────────────────────────────────────── */
+  html.nx-desktop-shell .page,
+  html.nx-desktop-shell main:not(.bento):not(.gym-shell),
+  html.nx-desktop-shell .shell,
+  html.nx-desktop-shell .brain-shell,
+  html.nx-desktop-shell .face-shell {
+    width: min(calc(100% - (var(--nx-canvas-gutter) * 2)), var(--nx-canvas-max));
+    max-width: var(--nx-canvas-max);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+
+  html.nx-desktop-shell .page {
+    padding: 0 0 64px;
+  }
+
+  /* No sticky bar above the canvas any more: trim the old offsets. */
+  html.nx-desktop-shell .greeting {
+    margin-top: 26px;
+  }
+
+  html.nx-desktop-shell #goals-section,
+  html.nx-desktop-shell .page,
+  html.nx-desktop-shell .shell,
+  html.nx-desktop-shell main {
+    scroll-margin-top: 24px;
+  }
+
+  /* The critical first-paint rules in style.css carry !important for the
+     mobile header. Match them while js-loading is present so the rail looks
+     identical before and after the class is removed (no layout shift). */
+  html.nx-desktop-shell.js-loading .navbar,
+  html.nx-desktop-shell .navbar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+  }
+
+  html.nx-desktop-shell.js-loading .navbar > .logo,
+  html.nx-desktop-shell .navbar > .logo {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  html.nx-desktop-shell.js-loading .navbar > .nav-pill,
+  html.nx-desktop-shell .navbar > .nav-pill {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+  }
+
+  html.nx-desktop-shell.js-loading .nav-pill a,
+  html.nx-desktop-shell .nav-pill a,
+  html.nx-desktop-shell.js-loading .nav-link,
+  html.nx-desktop-shell .nav-link {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  html.nx-desktop-shell.js-loading .navbar > .header-right,
+  html.nx-desktop-shell .navbar > .header-right {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+  }
+
+  /* Wide screens get a taller canvas cap without stretching line lengths. */
+  @media (min-width: 1920px) {
+    html.nx-desktop-shell {
+      --nx-canvas-max: 1680px;
+    }
+  }
+}

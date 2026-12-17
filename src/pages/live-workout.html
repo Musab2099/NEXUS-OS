@@ -8,7 +8,9 @@
   <meta name="theme-color" content="#080808">
   <!-- Canonical LOCK IN tokens; legacy themes keep their page-local tokens. -->
   <link rel="stylesheet" href="/styles/themes.css" id="live-canonical-theme" media="not all">
-  <script src="/scripts/app.js"></script>
+  <link rel="stylesheet" href="/styles/desktop.css">
+<script src="/scripts/app.js"></script>
+<script src="/scripts/desktop-shell.js"></script>
   <script>
     document.getElementById('live-canonical-theme').media = document.documentElement.dataset.theme === 'lock-in' ? 'all' : 'not all';
   </script>
