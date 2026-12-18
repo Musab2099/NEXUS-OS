@@ -37,6 +37,9 @@ env/
 # Supabase CLI local link state (never commit)
 supabase/.temp/
 
+# Local database backups (never commit)
+backups/
+
 # Local Playwright output/logs
 tests/*.log
 tests/playwright-report/
