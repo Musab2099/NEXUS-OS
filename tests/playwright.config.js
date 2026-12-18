@@ -47,6 +47,11 @@ export default defineConfig({
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     {
+      name: 'chromium-desktop-1920',
+      testMatch: ['**/desktop-*.spec.js'],
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+    },
+    {
       name: 'chromium-mobile',
       testIgnore: MOBILE_IGNORE,
       use: {
