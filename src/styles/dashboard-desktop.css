@@ -1,0 +1,171 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NEXUS 2.0 — DASHBOARD DESKTOP GRID (>= 1024px only)
+
+   Every rule lives inside `@media (min-width: 1024px)`. Below that
+   breakpoint the dashboard keeps its existing mobile/tablet bento layout.
+
+   The cards keep their existing markup; only their grid placement changes.
+   Columns come from themes.css tokens (no hardcoded colors) so all four
+   themes (LOCK IN, NEXUS Dark, Arctic White, Focus) keep working.
+
+   Rows:
+     1) hero      day ring (c-ring) + OVR ring & rank (c-pulse)
+     2) side-by-side goals (c-goals), streaks/habits (c-streak),
+        calisthenics skills (c-calisthenics)
+     3) grind attributes (c-grind), wellness (c-wellness), gym (c-gym)
+     4) highlights (c-skills), facescan, NEXUS stats, brain
+
+   Space is reserved for async-filled regions (week strip, rings'
+   breakdown, heatmap, bars, lists) so load-time fills do not shift layout.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+  html.nx-desktop-shell main.bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(12px, 1.3vw, 20px);
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  html.nx-desktop-shell main.bento > * {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* ─── Row 1: hero row (day ring + OVR ring/rank) ──────────────────── */
+  html.nx-desktop-shell main.bento > .c-ring {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  html.nx-desktop-shell main.bento > .c-pulse {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+  }
+
+  /* ─── Row 2: goals, streaks/habits, calisthenics side by side ─────── */
+  html.nx-desktop-shell main.bento > .c-goals {
+    grid-column: 1 / span 4;
+    grid-row: 2;
+  }
+
+  html.nx-desktop-shell main.bento > .c-streak {
+    grid-column: 5 / span 4;
+    grid-row: 2;
+  }
+
+  html.nx-desktop-shell main.bento > .c-calisthenics {
+    grid-column: 9 / span 4;
+    grid-row: 2;
+  }
+
+  /* ─── Row 3: grind attributes, wellness, gym ──────────────────────── */
+  html.nx-desktop-shell main.bento > .c-grind {
+    grid-column: 1 / span 3;
+    grid-row: 3;
+  }
+
+  html.nx-desktop-shell main.bento > .c-wellness {
+    grid-column: 4 / span 3;
+    grid-row: 3;
+  }
+
+  html.nx-desktop-shell main.bento > .c-gym {
+    grid-column: 7 / span 6;
+    grid-row: 3;
+  }
+
+  /* ─── Row 4: highlights, facescan, stats, brain ───────────────────── */
+  html.nx-desktop-shell main.bento > .c-skills {
+    grid-column: 1 / span 3;
+    grid-row: 4;
+  }
+
+  html.nx-desktop-shell main.bento > .c-facescan {
+    grid-column: 4 / span 3;
+    grid-row: 4;
+  }
+
+  html.nx-desktop-shell main.bento > .c-stat {
+    grid-column: 7 / span 3;
+    grid-row: 4;
+  }
+
+  html.nx-desktop-shell main.bento > .c-brain {
+    grid-column: 10 / span 3;
+    grid-row: 4;
+  }
+
+  /* ─── Space reservations for async-filled regions ─────────────────── */
+  html.nx-desktop-shell .week-strip .week-days {
+    min-height: 76px;
+  }
+
+  html.nx-desktop-shell main.bento #pulseBreakdown {
+    min-height: 84px;
+  }
+
+  html.nx-desktop-shell main.bento #heatmap {
+    min-height: 95px;
+  }
+
+  html.nx-desktop-shell main.bento #brainCardBars {
+    min-height: 111px;
+  }
+
+  html.nx-desktop-shell main.bento #caliSkills {
+    min-height: 247px;
+  }
+
+  html.nx-desktop-shell main.bento #streakList {
+    min-height: 180px;
+  }
+
+  html.nx-desktop-shell main.bento #weeklyHighlights {
+    min-height: 57px;
+  }
+
+  html.nx-desktop-shell main.bento #nexusStats {
+    min-height: 86px;
+  }
+
+  /* ─── 1024–1279: tighter rhythm so 12 columns fit the narrower canvas ─ */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    html.nx-desktop-shell main.bento > .card {
+      padding: 18px;
+    }
+
+    html.nx-desktop-shell main.bento > .ring-hero-card {
+      gap: 14px;
+    }
+
+    html.nx-desktop-shell main.bento .pulse-layout {
+      gap: 16px;
+    }
+  }
+
+  /* ─── 1280+: wider hero split (ring 4 / pulse 8) ──────────────────── */
+  @media (min-width: 1280px) {
+    html.nx-desktop-shell main.bento > .c-ring {
+      grid-column: 1 / span 4;
+    }
+
+    html.nx-desktop-shell main.bento > .c-pulse {
+      grid-column: 5 / span 8;
+    }
+  }
+
+  /* ─── 1920+: give the OVR card more room on the wide canvas ───────── */
+  @media (min-width: 1920px) {
+    html.nx-desktop-shell main.bento > .c-ring {
+      grid-column: 1 / span 3;
+    }
+
+    html.nx-desktop-shell main.bento > .c-pulse {
+      grid-column: 4 / span 9;
+    }
+  }
+}
