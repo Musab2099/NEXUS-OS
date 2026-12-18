@@ -6,7 +6,7 @@ test('Brain gateway validates browser payloads and calls only fixed server RPCs'
   const previous = { ...process.env }, originalFetch = global.fetch;
   process.env.NEXUS_SECRET = 'server-test-secret';
   process.env.SUPABASE_URL = 'https://supabase.test';
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'server-only-key';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.test-signature';
   const calls = [];
   global.fetch = async (url, init) => {
     calls.push({ url: String(url), init });

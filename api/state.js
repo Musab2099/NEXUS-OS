@@ -10,6 +10,20 @@ const OPERATIONS = {
   brain_push_state: 'nexus_brain_push_state'
 };
 const MAX_BYTES = 1024 * 1024;
+const PUBLISHABLE_PREFIX = 'sb_publishable_';
+// Supabase sends API keys in `apikey`. Legacy service_role keys are JWTs and
+// also work as a Bearer token; new sb_secret_ keys are not JWTs and must not
+// be sent as a Bearer token.
+function buildSupabaseHeaders(serviceKey, extra) {
+  const key = typeof serviceKey === 'string' ? serviceKey.trim() : '';
+  if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is missing');
+  if (key.startsWith(PUBLISHABLE_PREFIX)) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY contains a publishable key (sb_publishable_...). Use a secret key (sb_secret_...) or the legacy service_role JWT.');
+  }
+  const headers = Object.assign({ apikey: key }, extra || {});
+  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
+  return headers;
+}
 function matchesSecret(candidate, secret) {
   if (typeof candidate !== 'string' || typeof secret !== 'string') return false;
   return timingSafeEqual(createHash('sha256').update(candidate).digest(), createHash('sha256').update(secret).digest());
@@ -77,6 +91,13 @@ module.exports = async function state(req, res) {
   const url = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return send(503, { error: 'Sync is not configured' });
+  let supabaseHeaders;
+  try {
+    supabaseHeaders = buildSupabaseHeaders(serviceKey, { 'Content-Type': 'application/json' });
+  } catch (error) {
+    console.error('[NEXUS sync] ' + error.message);
+    return send(503, { error: 'Sync is misconfigured: ' + error.message });
+  }
   let body, args;
   try {
     const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
@@ -89,7 +110,7 @@ module.exports = async function state(req, res) {
   try {
     const remote = await fetch(new URL('/rest/v1/rpc/' + OPERATIONS[body.action], url), {
       method: 'POST', signal: controller.signal,
-      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' },
+      headers: supabaseHeaders,
       body: JSON.stringify(args)
     });
     if (!remote.ok) return send(502, { error: 'Remote sync failed' });
@@ -99,3 +120,4 @@ module.exports = async function state(req, res) {
     return send(error.name === 'AbortError' ? 504 : 502, { error: 'Remote sync unavailable' });
   } finally { clearTimeout(timer); }
 };
+module.exports.buildSupabaseHeaders = buildSupabaseHeaders;

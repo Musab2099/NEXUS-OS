@@ -1,12 +1,26 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('../../api/state.js');
+const { buildSupabaseHeaders } = handler;
+const JWT_KEY = 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.test-signature';
+
+test('buildSupabaseHeaders sends both header forms for legacy JWTs and apikey only for sb_secret_ keys', () => {
+  const extra = { 'Content-Type': 'application/json' };
+  const legacy = buildSupabaseHeaders(JWT_KEY, extra);
+  assert.equal(legacy.apikey, JWT_KEY);
+  assert.equal(legacy.Authorization, 'Bearer ' + JWT_KEY);
+  assert.equal(legacy['Content-Type'], 'application/json');
+  const secret = buildSupabaseHeaders('sb_secret_example-not-a-real-key', extra);
+  assert.equal(secret.apikey, 'sb_secret_example-not-a-real-key');
+  assert.equal(Object.prototype.hasOwnProperty.call(secret, 'Authorization'), false);
+  assert.throws(() => buildSupabaseHeaders('sb_publishable_example-not-a-real-key'), /publishable key/);
+});
 
 test('state gateway rejects unauthorized calls and forwards only allowed operations with server credentials', async () => {
   const previous = { ...process.env }, originalFetch = global.fetch;
   process.env.NEXUS_SECRET = 'server-test-secret';
   process.env.SUPABASE_URL = 'https://supabase.test';
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'server-only-key';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = JWT_KEY;
   const calls = [];
   global.fetch = async (url, init) => { calls.push({ url: String(url), init }); return new Response(JSON.stringify([{ key: 'x', data: { count: 1 } }])); };
   const invoke = async (body, key = 'server-test-secret', method = 'POST') => {
@@ -29,8 +43,8 @@ test('state gateway rejects unauthorized calls and forwards only allowed operati
     assert.equal(read.status, 200);
     assert.deepEqual(read.body.data[0].data, { count: 1 });
     assert.equal(calls[0].url, 'https://supabase.test/rest/v1/rpc/get_state');
-    assert.equal(calls[0].init.headers.Authorization, 'Bearer server-only-key');
-    assert.equal(calls[0].init.headers.apikey, 'server-only-key');
+    assert.equal(calls[0].init.headers.Authorization, 'Bearer ' + JWT_KEY);
+    assert.equal(calls[0].init.headers.apikey, JWT_KEY);
     assert.deepEqual(JSON.parse(calls[0].init.body), { p_key: 'x' });
     await invoke({ action: 'write', key: 'x', data: { count: 2 }, insertOnly: true });
     assert.deepEqual(JSON.parse(calls[1].init.body), { p_key: 'x', p_data: { count: 2 }, p_insert_only: true });
@@ -40,6 +54,16 @@ test('state gateway rejects unauthorized calls and forwards only allowed operati
     assert.equal(JSON.parse(calls[3].init.body).events[0].sourceKey, undefined);
     global.fetch = async () => new Response('sensitive database error', { status: 500 });
     assert.equal((await invoke({ action: 'read', key: 'x' })).status, 502);
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_example-not-a-real-key';
+    global.fetch = async (url, init) => { calls.push({ url: String(url), init }); return new Response(JSON.stringify([])); };
+    const secretOk = await invoke({ action: 'read', key: 'x' });
+    assert.equal(secretOk.status, 200);
+    assert.equal(calls[4].init.headers.apikey, 'sb_secret_example-not-a-real-key');
+    assert.equal(Object.prototype.hasOwnProperty.call(calls[4].init.headers, 'Authorization'), false);
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_publishable_example-not-a-real-key';
+    const badKey = await invoke({ action: 'read', key: 'x' });
+    assert.equal(badKey.status, 503);
+    assert.match(badKey.body.error, /publishable key/);
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     assert.equal((await invoke({ action: 'read', key: 'x' })).status, 503);
   } finally {
