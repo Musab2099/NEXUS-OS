@@ -1,0 +1,29 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NEXUS 2.0 — GYM DESKTOP LAYOUT (>= 1024px only)
+
+   Every rule lives inside `@media (min-width: 1024px)`. Below that
+   breakpoint the gym page keeps its existing mobile/tablet rendering.
+
+   Step 1: reserve space for content that gym.js renders after first paint,
+   so /gym does not shift on load. Heights were measured from the rendered
+   page at 1440x900 (training day and recovery day) with a box-sizing
+   border-box box model. No skeleton markup is added to gym.html.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+  /* ─── Reserve space for async-rendered gym content ────────────────── */
+  html.nx-desktop-shell #weekStrip {
+    box-sizing: border-box;
+    min-height: 119px;
+  }
+
+  html.nx-desktop-shell #todayCard {
+    box-sizing: border-box;
+    min-height: 432px;
+  }
+
+  html.nx-desktop-shell .secondary-section {
+    box-sizing: border-box;
+    min-height: 282px;
+  }
+}
