@@ -228,6 +228,7 @@ test('rejected NEXUS key is dropped until the user re-enters it', async () => {
   assert.equal(r.nx.getStatus(), 'locked');
   // A later successful prompt re-arms the client without any re-registration.
   r.context.window.prompt = () => 'test-key-value';
+  await r.nx.requestPassphrase();
   r.context.fetch = async (url, init) => {
     const body = JSON.parse(init.body);
     if (body.action === 'write') r.remote.set(body.key, body.data);

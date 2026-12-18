@@ -3,13 +3,13 @@ import { brainStore } from './brain-store.js';
 
 const GATEWAY_USER_ID = 'nexus-single-user-gateway';
 
-function defaultGetKey() {
+async function defaultGetKey() {
   const nexusSync = typeof window !== 'undefined' && window.NexusSync;
-  const current = nexusSync && typeof nexusSync.getPassphrase === 'function' ? nexusSync.getPassphrase() : null;
-  if (current) return current;
-  if (typeof window !== 'undefined' && typeof window.prompt === 'function' && nexusSync && typeof nexusSync.setPassphrase === 'function') {
-    const answer = window.prompt('Enter your NEXUS sync key (stored on this device):');
-    if (typeof answer === 'string' && nexusSync.setPassphrase(answer)) return answer;
+  // One shared key flow: sync.js owns the modal and the once-per-session gate.
+  if (nexusSync && typeof nexusSync.ensureKey === 'function') return nexusSync.ensureKey();
+  if (nexusSync && typeof nexusSync.getPassphrase === 'function') {
+    const current = nexusSync.getPassphrase();
+    if (current) return current;
   }
   try { return JSON.parse(localStorage.getItem('nexus_passphrase_v1')) || null; } catch { return null; }
 }

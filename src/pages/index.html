@@ -1383,14 +1383,17 @@ body{
   /* Dashboard sync status — driven solely by NexusSync's public status API. */
   const syncStatusBadge = document.getElementById('syncStatusBadge');
   const syncStatusLabel = document.getElementById('syncStatusLabel');
-  const SYNC_STATUS_LABELS = { synced: 'Synced', offline: 'Offline', pending: 'Syncing', locked: 'Locked' };
+  const SYNC_STATUS_LABELS = { synced: 'Synced', offline: 'Offline', pending: 'Syncing', locked: 'Needs key' };
   function renderSyncStatus(status) {
     if (!syncStatusBadge || !syncStatusLabel) return;
+    const nx = window.NexusSync;
+    const wrong = status === 'locked' && nx && typeof nx.getKeyState === 'function' && nx.getKeyState() === 'rejected';
     const state = Object.prototype.hasOwnProperty.call(SYNC_STATUS_LABELS, status) ? status : 'offline';
+    const label = wrong ? 'Wrong key' : SYNC_STATUS_LABELS[state];
     syncStatusBadge.dataset.syncState = state;
-    syncStatusLabel.textContent = SYNC_STATUS_LABELS[state];
-    syncStatusBadge.setAttribute('aria-label', 'Cloud sync status: ' + SYNC_STATUS_LABELS[state]);
-    syncStatusBadge.title = 'Cloud sync status: ' + SYNC_STATUS_LABELS[state];
+    syncStatusLabel.textContent = label;
+    syncStatusBadge.setAttribute('aria-label', 'Cloud sync status: ' + label);
+    syncStatusBadge.title = 'Cloud sync status: ' + label;
   }
   function bindSyncStatus() {
     const nx = window.NexusSync;

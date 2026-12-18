@@ -4,6 +4,7 @@
   'use strict';
   const QUEUE_KEY = 'nexus_sync_queue_v1';
   const PASS_KEY = 'nexus_passphrase_v1';
+  const PROMPT_KEY = 'nexus_sync_prompt_v1'; // sessionStorage: auto-prompt asked at most once per session
   const TOMB_KEY = 'nexus_deletions_v1'; // synced delete log: { [key]: epochMs }
   const WRITE_KEY = 'nexus_sync_written_v1'; // device-local: last local write per key
   const TOMB_TTL = 15000;
@@ -17,21 +18,139 @@
   function read(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (error) { console.warn('[NEXUS sync] local save failed', error); return false; } }
   function online() { return navigator.onLine !== false; }
-  function getPass() { const value = read(PASS_KEY, null); return typeof value === 'string' && value.length ? value : null; }
+  const UI_KEY = 'nexus_sync_ui_v1';
+  let keyPrompt = null;
+  const sessionFallback = { asked: false, rejected: false, rejectedShown: false };
+  function readSession() {
+    try {
+      const raw = sessionStorage.getItem(PROMPT_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' ? parsed : sessionFallback;
+    } catch (_) { return sessionFallback; }
+  }
+  function writeSession(update) {
+    const next = Object.assign({}, readSession(), update);
+    sessionFallback.asked = !!next.asked;
+    sessionFallback.rejected = !!next.rejected;
+    sessionFallback.rejectedShown = !!next.rejectedShown;
+    try { sessionStorage.setItem(PROMPT_KEY, JSON.stringify(next)); } catch (_) {}
+    return next;
+  }
+  function getPass() { const value = read(PASS_KEY, null); return typeof value === 'string' && value.trim().length ? value.trim() : null; }
   function isAuthError(error) { return !!error && (error.code === '401' || error.code === '403'); }
   function clearPass() { try { localStorage.removeItem(PASS_KEY); } catch (_) {} }
+  function getKeyState() { if (getPass()) return 'set'; return readSession().rejected ? 'rejected' : 'missing'; }
   function setPassphrase(value) {
-    if (typeof value !== 'string' || value.length < 8) return false;
-    if (!write(PASS_KEY, value)) return false; notify(); return true;
+    const clean = typeof value === 'string' ? value.trim() : '';
+    if (clean.length < 8) return false;
+    if (!write(PASS_KEY, clean)) return false;
+    writeSession({ asked: true, rejected: false });
+    notify(); return true;
+  }
+  function closeKeyPrompt(value) {
+    const open = keyPrompt;
+    if (!open) return;
+    keyPrompt = null;
+    try { open.cleanup(); } catch (_) {}
+    open.resolve(value);
+  }
+  function canShowModal() {
+    return typeof document !== 'undefined' && typeof document.createElement === 'function' && !!document.body;
+  }
+  function showKeyModal(reason) {
+    if (keyPrompt) return keyPrompt.promise;
+    if (!canShowModal()) {
+      // Node/VM fallback: no DOM, so use window.prompt when a test provides one.
+      let answer = null;
+      if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+        try { answer = window.prompt(reason === 'wrong' ? 'Wrong NEXUS sync key. Enter it again:' : 'Enter your NEXUS sync key (stored on this device):'); } catch (_) { answer = null; }
+      }
+      const clean = typeof answer === 'string' ? answer.trim() : '';
+      if (clean.length >= 8 && write(PASS_KEY, clean)) {
+        writeSession({ asked: true, rejected: false });
+        return Promise.resolve(clean);
+      }
+      return Promise.resolve(null);
+    }
+    const wrong = reason === 'wrong';
+    const backdrop = document.createElement('div');
+    backdrop.id = 'nxSyncKeyModal';
+    backdrop.className = 'nx-sync-backdrop';
+    const panel = document.createElement('form');
+    panel.className = 'nx-sync-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'nxSyncKeyTitle');
+    panel.setAttribute('aria-describedby', 'nxSyncKeyMessage');
+    const title = document.createElement('h2');
+    title.id = 'nxSyncKeyTitle'; title.className = 'nx-sync-title';
+    title.textContent = wrong ? 'Wrong sync key' : 'Connect cloud sync';
+    const message = document.createElement('p');
+    message.id = 'nxSyncKeyMessage'; message.className = 'nx-sync-message';
+    message.textContent = wrong
+      ? 'The server rejected that key. Check the key and try again.'
+      : 'Enter your NEXUS sync key. It is stored only on this device.';
+    const label = document.createElement('label');
+    label.className = 'nx-sync-label'; label.setAttribute('for', 'nxSyncKeyInput'); label.textContent = 'Sync key';
+    const input = document.createElement('input');
+    input.id = 'nxSyncKeyInput'; input.className = 'nx-sync-input';
+    input.type = 'password'; input.autocomplete = 'off'; input.spellcheck = false;
+    input.setAttribute('autocapitalize', 'off');
+    const error = document.createElement('p');
+    error.id = 'nxSyncKeyError'; error.className = 'nx-sync-error'; error.setAttribute('role', 'alert');
+    const actions = document.createElement('div');
+    actions.className = 'nx-sync-actions';
+    const cancel = document.createElement('button');
+    cancel.id = 'nxSyncKeyCancel'; cancel.type = 'button'; cancel.className = 'nx-sync-btn'; cancel.textContent = 'Cancel';
+    const save = document.createElement('button');
+    save.id = 'nxSyncKeySave'; save.type = 'submit'; save.className = 'nx-sync-btn is-primary'; save.textContent = 'Save key';
+    const onKey = event => { if (event.key === 'Escape') { event.preventDefault(); closeKeyPrompt(null); } };
+    panel.addEventListener('submit', event => {
+      event.preventDefault();
+      const clean = input.value.trim();
+      if (clean.length < 8) { error.textContent = 'That key is too short. Paste the full NEXUS sync key.'; input.focus(); return; }
+      try { sessionStorage.setItem(UI_KEY, '1'); } catch (_) {}
+      if (!setPassphrase(clean)) { error.textContent = 'This browser could not save the key.'; return; }
+      closeKeyPrompt(clean);
+      flushQueue().catch(() => {});
+    });
+    cancel.addEventListener('click', () => closeKeyPrompt(null));
+    backdrop.addEventListener('mousedown', event => { if (event.target === backdrop) closeKeyPrompt(null); });
+    document.addEventListener('keydown', onKey);
+    actions.appendChild(cancel); actions.appendChild(save);
+    panel.appendChild(title); panel.appendChild(message); panel.appendChild(label); panel.appendChild(input); panel.appendChild(error); panel.appendChild(actions);
+    backdrop.appendChild(panel);
+    document.body.appendChild(backdrop);
+    let resolvePrompt;
+    const promise = new Promise(resolve => { resolvePrompt = resolve; });
+    keyPrompt = {
+      promise,
+      resolve: resolvePrompt,
+      cleanup: () => { document.removeEventListener('keydown', onKey); if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop); }
+    };
+    try { input.focus(); } catch (_) {}
+    return promise;
+  }
+  function autoKeyPrompt(reason) {
+    const flags = readSession();
+    if (reason === 'wrong') {
+      if (flags.rejectedShown) return Promise.resolve(null);
+      writeSession({ asked: true, rejected: true, rejectedShown: true });
+      return showKeyModal('wrong');
+    }
+    if (flags.asked) return Promise.resolve(null);
+    writeSession({ asked: true });
+    return showKeyModal('normal');
   }
   function ensurePass() {
     const stored = getPass();
-    if (stored) return stored;
-    if (typeof window.prompt !== 'function') return null;
-    let answer = null;
-    try { answer = window.prompt('Enter your NEXUS sync key (stored on this device):'); } catch (_) { return null; }
-    if (typeof answer !== 'string' || answer.length < 8) return null;
-    return write(PASS_KEY, answer) ? answer : null;
+    if (stored) return Promise.resolve(stored);
+    if (keyPrompt) return keyPrompt.promise;
+    return autoKeyPrompt(readSession().rejected ? 'wrong' : 'normal');
+  }
+  function requestPassphrase() {
+    if (keyPrompt) return keyPrompt.promise;
+    return showKeyModal(readSession().rejected ? 'wrong' : 'normal');
   }
   function queue() { const q = read(QUEUE_KEY, []); return Array.isArray(q) ? q.filter(e => e && typeof e.key === 'string') : []; }
   // Deletions must be explicit. A removed cloud row is indistinguishable from a
@@ -298,7 +417,7 @@
   }
   // Preserve the adapter contract without importing a browser database SDK.
   async function rpc(fn, args = {}) {
-    const pass = ensurePass();
+    const pass = await ensurePass();
     if (!pass) throw new Error('NEXUS key missing');
     const actions = { get_state: 'read', set_state: 'write', nexus_state_updated_at: 'probe', get_events: 'events_read', append_events: 'events_append' };
     if (!actions[fn]) throw new Error('Unsupported sync action');
@@ -309,11 +428,18 @@
     }));
     if (!response.ok) {
       const error = Object.assign(new Error('NEXUS sync request failed'), { code: String(response.status) });
-      if (isAuthError(error)) clearPass();
+      if (isAuthError(error)) {
+        clearPass();
+        lastOk = false;
+        writeSession({ rejected: true });
+        notify();
+        autoKeyPrompt('wrong').catch(() => {});
+      }
       throw error;
     }
     const result = await response.json();
     lastOk = true;
+    if (readSession().rejected) writeSession({ rejected: false });
     return result.data;
   }
   function enqueue(key, data, extra) {
@@ -547,7 +673,7 @@
 
   window.NexusSync = {
     save, remove, restore, isDataKey, isQueued: key => queue().some(entry => entry.key === key), load, hydrate, flush: flushQueue, getStatus: status, isOnline: online, syncDeletions: () => refreshTombstones(true),
-    getPassphrase: getPass, setPassphrase,
+    getPassphrase: getPass, setPassphrase, getKeyState, requestPassphrase, ensureKey: ensurePass,
     // Item-level tombstones: id/updatedAt stamping, visibility, GC and sync.
     items: {
       TTL: ITEM_TOMB_TTL,

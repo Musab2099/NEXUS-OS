@@ -873,3 +873,71 @@ body > main {
 @media (prefers-reduced-motion: reduce) {
   .rank-up-card, .rank-up-burst { animation: none; }
 }
+
+/* ── Sync key modal + status chip (themed with existing tokens) ───── */
+.nx-sync-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: color-mix(in srgb, var(--bg, #08060f) 68%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.nx-sync-panel {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--a1, #8a2be2) 42%, var(--border, rgba(255,255,255,.14)));
+  border-radius: var(--r-card, 22px);
+  background: color-mix(in srgb, var(--card, #14101f) 92%, var(--bg, #08060f));
+  box-shadow: 0 28px 90px color-mix(in srgb, var(--bg, #000) 72%, transparent), 0 0 38px color-mix(in srgb, var(--a1, #8a2be2) 18%, transparent);
+  color: var(--t1, #fff);
+  font-family: var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+}
+.nx-sync-title { margin: 0; font-size: 18px; letter-spacing: -.02em; color: var(--t1, #fff); }
+.nx-sync-message { margin: 0; font-size: 12px; line-height: 1.5; color: var(--t2, #b9b3cc); }
+.nx-sync-label { font: 700 10px var(--mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--t2, #b9b3cc); }
+.nx-sync-input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border-radius: 11px;
+  background: var(--input-bg, rgba(0,0,0,.28));
+  color: var(--t1, #fff);
+  font: 500 13px var(--mono, ui-monospace, monospace);
+}
+.nx-sync-input:focus { outline: 0; border-color: var(--a1, #8a2be2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1, #8a2be2) 22%, transparent); }
+.nx-sync-error { margin: 0; min-height: 15px; font-size: 11px; color: var(--danger, var(--a3, #d946ef)); }
+.nx-sync-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.nx-sync-btn {
+  padding: 9px 14px;
+  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border-radius: var(--r-pill, 999px);
+  background: transparent;
+  color: var(--t1, #fff);
+  font: 600 12px var(--font, system-ui, sans-serif);
+  cursor: pointer;
+}
+.nx-sync-btn.is-primary { border-color: transparent; background: var(--pill-on, var(--a1, #8a2be2)); color: var(--pill-tc, #fff); }
+.nx-sync-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border-radius: var(--r-pill, 999px);
+  background: color-mix(in srgb, var(--card, #14101f) 80%, transparent);
+  color: var(--t2, #b9b3cc);
+  font: 600 10px var(--mono, ui-monospace, monospace);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.nx-sync-chip[hidden] { display: none; }
+.nx-sync-chip[data-sync-state="synced"] { color: var(--green, #4ade80); }
+.nx-sync-chip[data-sync-state="locked"], .nx-sync-chip[data-sync-state="rejected"] { color: var(--a1, #a78bfa); }
