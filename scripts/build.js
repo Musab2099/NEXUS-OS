@@ -234,8 +234,18 @@ function assertNoShippedSecrets(files) {
   console.log('✓ no server credentials in shipped files');
 }
 
+// Install screenshots ship in dist/ and stay in the manifest, but the service
+// worker does not precache them: they are only used by the install prompt.
+const PRECACHE_EXCLUDED_NAMES = new Set([
+  'screenshot-dashboard-wide.png',
+  'screenshot-gym-wide.png',
+]);
+
 function generateServiceWorker() {
-  const files = shippedFiles().filter(file => path.relative(DIST, file) !== 'sw.js');
+  const files = shippedFiles().filter(file =>
+    path.relative(DIST, file) !== 'sw.js' &&
+    !PRECACHE_EXCLUDED_NAMES.has(path.basename(file))
+  );
   validateReferences(files);
   assertNoShippedSecrets(files);
   const template = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
