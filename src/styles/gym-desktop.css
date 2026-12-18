@@ -2,16 +2,101 @@
    NEXUS 2.0 — GYM DESKTOP LAYOUT (>= 1024px only)
 
    Every rule lives inside `@media (min-width: 1024px)`. Below that
-   breakpoint the gym page keeps its existing mobile/tablet rendering.
+   breakpoint the wrappers are removed by `.gym-pane { display: contents }`
+   in gym.css, so the mobile/tablet rendering and DOM order are unchanged.
 
-   Step 1: reserve space for content that gym.js renders after first paint,
-   so /gym does not shift on load. Heights were measured from the rendered
-   page at 1440x900 (training day and recovery day) with a box-sizing
-   border-box box model. No skeleton markup is added to gym.html.
+   Desktop two-pane grid:
+     - left pane: compact header, week strip, Today's Workout card
+     - right pane: active workout panel, progress section, collapsible details
+   The active workout panel is an in-pane scroll container capped by
+   viewport height; its Finish/rest-timer bar is sticky at the bottom.
+
+   Step 1 space reservations (#weekStrip, #todayCard, .secondary-section)
+   are updated from the rendered sizes inside this two-pane layout.
    ══════════════════════════════════════════════════════════════════════ */
 
 @media (min-width: 1024px) {
-  /* ─── Reserve space for async-rendered gym content ────────────────── */
+  /* ─── Two-pane shell ──────────────────────────────────────────────── */
+  html.nx-desktop-shell .gym-shell {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: clamp(18px, 2vw, 28px);
+    align-items: start;
+    max-width: 1280px;
+    width: auto;
+    margin-inline: auto;
+    padding: 24px 16px 64px;
+    box-sizing: border-box;
+  }
+
+  html.nx-desktop-shell .gym-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  html.nx-desktop-shell .gym-pane > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  /* The desktop workout panel scrolls on its own. openWorkout() still locks
+     body scroll for the mobile fullscreen overlay; on desktop the page
+     stays scrollable so the left pane and the progress section remain
+     reachable. */
+  html.nx-desktop-shell body {
+    overflow-y: auto !important;
+  }
+
+  /* ─── Left pane: compact header ───────────────────────────────────── */
+  html.nx-desktop-shell .gym-header {
+    margin: 0;
+    padding: 0 2px;
+  }
+
+  html.nx-desktop-shell .gym-header h1 {
+    font-size: 26px;
+  }
+
+  /* ─── Right pane: active workout panel ───────────────────────────── */
+  html.nx-desktop-shell #activeWorkout:not([hidden]) {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    box-sizing: border-box;
+    width: 100%;
+    max-height: calc(100vh - 120px);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 18px 18px 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow);
+  }
+
+  html.nx-desktop-shell #activeWorkout:focus {
+    outline: none;
+  }
+
+  /* Finish / rest-timer bar sticks to the bottom of the panel scroller. */
+  html.nx-desktop-shell #activeWorkout .sticky-workout-bar {
+    position: sticky;
+    z-index: 2;
+    left: auto;
+    right: auto;
+    bottom: 0;
+    margin: 16px -18px 0;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 calc(var(--r-card) - 1px) calc(var(--r-card) - 1px);
+    background: var(--sticky-bg);
+    box-shadow: none;
+  }
+
+  /* ─── Space reservations for async-rendered gym content ───────────── */
   html.nx-desktop-shell #weekStrip {
     box-sizing: border-box;
     min-height: 119px;
@@ -25,5 +110,13 @@
   html.nx-desktop-shell .secondary-section {
     box-sizing: border-box;
     min-height: 282px;
+  }
+
+  /* The wide 1920 canvas widens the heatmap grid, so the progress section
+     renders 290px tall there. */
+  @media (min-width: 1920px) {
+    html.nx-desktop-shell .secondary-section {
+      min-height: 290px;
+    }
   }
 }

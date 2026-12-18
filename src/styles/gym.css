@@ -11,3 +11,4 @@
 @media(max-width:340px){.week-strip{overflow-x:auto}}
 @media(hover:none){.gym-shell .nx-anim-card:hover{--lift:0;transform:none!important}}
 @media(min-width:650px){.insight-grid{grid-template-columns:1fr 1fr}.sticky-workout-bar{padding-left:max(24px,calc((100vw - 760px)/2));padding-right:max(24px,calc((100vw - 760px)/2))}}
+.gym-pane{display:contents}

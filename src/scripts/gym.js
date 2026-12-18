@@ -112,12 +112,21 @@
     }
     renderToday(); renderWeek(); renderInsights();
   }
+  function isDesktopGym() { return typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches; }
   function openWorkout(slot) {
     let session = activeSession();
     if (!session || session.slot !== slot) { session = { status: 'in_progress', slot, startedAt: Date.now(), sets: {}, restEndsAt: null }; saveSession(session); }
     $('#activeWorkout').hidden = false; document.body.style.overflow = 'hidden'; renderActive();
+    // Desktop renders the active workout as an in-pane panel (not a fullscreen
+    // overlay): move focus into it so keyboard users land in the session.
+    if (isDesktopGym()) { const panel = $('#activeWorkout'); if (panel && typeof panel.focus === 'function') panel.focus({ preventScroll: true }); }
   }
-  function closeWorkout() { $('#activeWorkout').hidden = true; document.body.style.overflow = ''; clearInterval(elapsedTick); clearInterval(restTick); elapsedTick = null; restTick = null; renderToday(); }
+  function closeWorkout() {
+    const wasOpen = !$('#activeWorkout').hidden;
+    $('#activeWorkout').hidden = true; document.body.style.overflow = ''; clearInterval(elapsedTick); clearInterval(restTick); elapsedTick = null; restTick = null; renderToday();
+    // Desktop: return focus to the workout trigger after the card re-renders.
+    if (wasOpen && isDesktopGym()) { const start = document.getElementById('startWorkout'); if (start && typeof start.focus === 'function') start.focus({ preventScroll: true }); }
+  }
   function formatSeconds(seconds) { const safeSeconds = Math.max(0, Math.floor(seconds)); return `${String(Math.floor(safeSeconds / 60)).padStart(2, '0')}:${String(safeSeconds % 60).padStart(2, '0')}`; }
   function renderActive() {
     const session = activeSession(); if (!session) return closeWorkout(); const split = SPLITS[session.slot]; const total = totalSets(session.slot);

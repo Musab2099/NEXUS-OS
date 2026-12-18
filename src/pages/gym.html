@@ -39,33 +39,37 @@
     <div class="orb orb-3"></div>
   </div>
   <main class="gym-shell" id="gym">
-    <header class="gym-header">
-      <div><div class="gym-header-meta"><span class="phase-badge">Phase 1 · Foundation</span><time id="todayDate"></time></div><h1>Calisthenics Strength</h1></div>
-      <button class="icon-button" id="openSettings" type="button" aria-label="Open split settings">⚙</button>
-    </header>
+    <div class="gym-pane gym-pane-left">
+      <header class="gym-header">
+        <div><div class="gym-header-meta"><span class="phase-badge">Phase 1 · Foundation</span><time id="todayDate"></time></div><h1>Calisthenics Strength</h1></div>
+        <button class="icon-button" id="openSettings" type="button" aria-label="Open split settings">⚙</button>
+      </header>
 
-    <section class="week-card" aria-label="Training week"><div class="section-line"><strong>Training week</strong><span id="weekSummary"></span></div><div class="week-strip" id="weekStrip"></div><p class="week-preview" id="weekPreview" aria-live="polite"></p></section>
+      <section class="week-card" aria-label="Training week"><div class="section-line"><strong>Training week</strong><span id="weekSummary"></span></div><div class="week-strip" id="weekStrip"></div><p class="week-preview" id="weekPreview" aria-live="polite"></p></section>
 
-    <section id="todayCard" class="today-card" aria-live="polite"></section>
+      <section id="todayCard" class="today-card" aria-live="polite"></section>
+    </div>
 
-    <section id="activeWorkout" class="active-workout" hidden aria-label="Active workout">
-      <header class="active-header"><div><span class="eyebrow">In progress</span><h2 id="activeTitle"></h2></div><button class="quiet-button" type="button" id="minimizeWorkout">Minimize</button></header>
-      <div class="active-progress"><span id="setProgress">0 / 0 sets</span><span id="activeElapsed">00:00</span></div>
-      <div id="activeExercises"></div>
-      <div class="sticky-workout-bar"><div><span class="eyebrow">Rest timer</span><strong id="restTimer">Ready</strong></div><button class="finish-button" id="finishWorkout" type="button">Finish Workout</button></div>
-    </section>
+    <div class="gym-pane gym-pane-right">
+      <section id="activeWorkout" class="active-workout" hidden aria-label="Active workout" tabindex="-1">
+        <header class="active-header"><div><span class="eyebrow">In progress</span><h2 id="activeTitle"></h2></div><button class="quiet-button" type="button" id="minimizeWorkout">Minimize</button></header>
+        <div class="active-progress"><span id="setProgress">0 / 0 sets</span><span id="activeElapsed">00:00</span></div>
+        <div id="activeExercises"></div>
+        <div class="sticky-workout-bar"><div><span class="eyebrow">Rest timer</span><strong id="restTimer">Ready</strong></div><button class="finish-button" id="finishWorkout" type="button">Finish Workout</button></div>
+      </section>
 
-    <section class="secondary-section" aria-label="Training insights">
-      <div class="section-heading"><h2>Progress</h2><span>History & consistency</span></div>
-      <div class="insight-grid">
-        <article class="insight-card"><h3>PR history</h3><div id="prHistory" class="compact-list"></div></article>
-        <article class="insight-card"><h3>Consistency & volume</h3><div id="heatmap" class="heatmap" aria-label="Workout consistency heatmap"></div></article>
-      </div>
-      <article class="insight-card"><h3>Recent sessions</h3><div id="recentSessions" class="compact-list"></div></article>
-    </section>
+      <section class="secondary-section" aria-label="Training insights">
+        <div class="section-heading"><h2>Progress</h2><span>History & consistency</span></div>
+        <div class="insight-grid">
+          <article class="insight-card"><h3>PR history</h3><div id="prHistory" class="compact-list"></div></article>
+          <article class="insight-card"><h3>Consistency & volume</h3><div id="heatmap" class="heatmap" aria-label="Workout consistency heatmap"></div></article>
+        </div>
+        <article class="insight-card"><h3>Recent sessions</h3><div id="recentSessions" class="compact-list"></div></article>
+      </section>
 
-    <details class="gym-details" id="mobility"><summary>Bedtime Stretches & Mobility</summary><p>Recover with Child’s Pose, Cat-Cow, couch stretches, and slow nasal breathing before sleep.</p><a class="text-link" href="/health.html">Open Wellness</a></details>
-    <details class="gym-details"><summary>Body measurements</summary><div id="measurements" class="compact-list"></div></details>
+      <details class="gym-details" id="mobility"><summary>Bedtime Stretches & Mobility</summary><p>Recover with Child’s Pose, Cat-Cow, couch stretches, and slow nasal breathing before sleep.</p><a class="text-link" href="/health.html">Open Wellness</a></details>
+      <details class="gym-details"><summary>Body measurements</summary><div id="measurements" class="compact-list"></div></details>
+    </div>
   </main>
 
   <dialog class="settings-modal" id="settingsModal" aria-labelledby="settingsTitle"><form method="dialog"><header><div><span class="eyebrow">Training plan</span><h2 id="settingsTitle">4-day split</h2></div><button class="icon-button" value="cancel" aria-label="Close settings">×</button></header><p>Choose four training days in split order. Your saved schedule updates the week immediately.</p><div id="splitPicker" class="split-picker"></div><div class="modal-actions"><button class="quiet-button" value="cancel">Cancel</button><button class="primary-button" type="button" id="saveSchedule">Save split</button></div></form>  </dialog>
