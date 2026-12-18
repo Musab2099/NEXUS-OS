@@ -551,8 +551,8 @@
     backdrop.setAttribute('aria-hidden', 'true');
     backdrop.innerHTML = '<section class="nx-command-panel" role="dialog" aria-modal="true" aria-labelledby="nx-command-title">' +
       '<div class="nx-command-head"><div><div class="nx-command-kicker">NEXUS COMMAND</div><h2 id="nx-command-title">What do you want to open?</h2></div><kbd>ESC</kbd></div>' +
-      '<label class="nx-command-search"><span aria-hidden="true">⌕</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Search modules or actions…" aria-label="Search commands"></label>' +
-      '<div class="nx-command-results" role="listbox" aria-label="Command results"></div>' +
+      '<label class="nx-command-search"><span aria-hidden="true">⌕</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Search modules or actions…" aria-label="Search commands" aria-controls="nx-command-results" aria-activedescendant=""></label>' +
+      '<div class="nx-command-results" id="nx-command-results" role="listbox" aria-label="Command results"></div>' +
       '<div class="nx-command-foot"><span>↑↓ Navigate</span><span>↵ Open</span><span>⌘K / Ctrl K</span></div></section>';
     document.body.appendChild(backdrop);
     var input = backdrop.querySelector('input');
@@ -563,17 +563,24 @@
 
     function visibleCommands() {
       var query = input.value;
+      var trimmed = query.trim();
       return commands.map(function (command, index) {
         return { command: command, index: index, score: fuzzyMatch(query, command.label + ' ' + command.keys) };
-      }).filter(function (item) { return item.score > 0; }).sort(function (a, b) { return b.score - a.score; });
+      }).filter(function (item) {
+        if (item.command.when && !item.command.when()) return false;
+        if (!trimmed && item.command.needsQuery) return false;
+        return item.score > 0;
+      }).sort(function (a, b) { return b.score - a.score; });
     }
     function render() {
       var list = visibleCommands();
       selected = Math.max(0, Math.min(selected, list.length - 1));
       results.innerHTML = list.length ? list.map(function (item, index) {
         var c = item.command;
-        return '<button class="nx-command-item' + (index === selected ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (index === selected) + '" style="--i:' + index + '" data-command-index="' + item.index + '"><span class="nx-command-icon" aria-hidden="true">' + c.icon + '</span><span class="nx-command-copy"><strong>' + c.label + '</strong><small>' + c.hint + '</small></span><span class="nx-command-arrow" aria-hidden="true">' + (c.href ? '↗' : '⏎') + '</span></button>';
+        return '<button class="nx-command-item' + (index === selected ? ' is-selected' : '') + '" type="button" role="option" id="nx-command-opt-' + item.index + '" aria-selected="' + (index === selected) + '" style="--i:' + index + '" data-command-index="' + item.index + '"><span class="nx-command-icon" aria-hidden="true">' + c.icon + '</span><span class="nx-command-copy"><strong>' + c.label + '</strong><small>' + c.hint + '</small></span><span class="nx-command-arrow" aria-hidden="true">' + (c.href ? '↗' : '⏎') + '</span></button>';
       }).join('') : '<div class="nx-command-empty">No matching command. Try a module name.</div>';
+      if (list.length) input.setAttribute('aria-activedescendant', 'nx-command-opt-' + list[selected].index);
+      else input.removeAttribute('aria-activedescendant');
     }
     function close() {
       if (!isOpen) return;
@@ -642,7 +649,18 @@
         else if (!event.shiftKey && (index < 0 || index === controls.length - 1)) { event.preventDefault(); controls[0].focus(); }
       }
     });
-    window.NexusCommandPalette = { open: open, close: close };
+    window.NexusCommandPalette = {
+      open: open,
+      close: close,
+      isOpen: function () { return isOpen; },
+      registerCommands: function (extra) {
+        if (!extra) return;
+        (Array.isArray(extra) ? extra : [extra]).forEach(function (command) {
+          if (command && typeof command === 'object') commands.push(command);
+        });
+        if (isOpen) render();
+      }
+    };
   }
 
   function initNavigation() {
