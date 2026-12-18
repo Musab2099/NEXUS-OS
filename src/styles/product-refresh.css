@@ -215,7 +215,7 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   #tab-sleep.active,
   #tab-recovery.active {
     grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
