@@ -17,13 +17,18 @@ test.describe('layer5 — /api/state protocol', () => {
     const { page, gateway } = deterministic;
     await page.addInitScript(() => {
       localStorage.removeItem('nexus_passphrase_v1');
-      window.prompt = () => { window.__promptCount = (window.__promptCount || 0) + 1; return 'correct-test-key'; };
+      window.prompt = () => { window.__promptCount = (window.__promptCount || 0) + 1; return 'should-not-be-used'; };
     });
     await page.goto('/');
+    const modal = page.locator('#nxSyncKeyModal');
+    await expect(modal).toBeVisible();
+    await page.fill('#nxSyncKeyInput', NEXUS_KEY);
+    await page.locator('#nxSyncKeySave').evaluate((el) => el.click());
+    await expect(modal).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     const saved = await page.evaluate(() => NexusSync.save('layer5_state', { count: 1 }));
     expect(saved.ok).toBe(true);
-    expect(await page.evaluate(() => window.__promptCount)).toBe(1);
+    expect(await page.evaluate(() => window.__promptCount || 0)).toBe(0);
     // Device key is stored locally so later writes never prompt again.
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_passphrase_v1')))).toBe(NEXUS_KEY);
     expect(await page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
@@ -36,15 +41,28 @@ test.describe('layer5 — /api/state protocol', () => {
 
   test('a rejected device key locks the client and retains writes until re-entry', async ({ deterministic }) => {
     const { page, gateway } = deterministic;
-    await page.addInitScript(() => { localStorage.removeItem('nexus_passphrase_v1'); window.prompt = () => 'wrong-test-key'; });
+    await page.addInitScript(() => { localStorage.removeItem('nexus_passphrase_v1'); });
     await page.goto('/');
+    const modal = page.locator('#nxSyncKeyModal');
+    await expect(modal).toBeVisible();
+    await page.fill('#nxSyncKeyInput', 'wrong-test-key');
+    await page.locator('#nxSyncKeySave').evaluate((el) => el.click());
+    // The 401 clears the stored key and opens one wrong-key modal.
+    await expect(page.locator('#nxSyncKeyTitle')).toHaveText('Wrong sync key');
+    await page.locator('#nxSyncKeyCancel').evaluate((el) => el.click());
+    await expect(modal).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('nexus_passphrase_v1'))).toBeNull();
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('locked');
     const rejected = await page.evaluate(() => NexusSync.save('layer5_rejected', { retained: true }));
     expect(rejected.ok).toBe(false);
     expect(rejected.queued).toBe(true);
     expect(gateway.state.has('layer5_rejected')).toBe(false);
     // User re-enters the correct device key → next save unlocks and syncs.
-    await page.evaluate(() => { window.prompt = () => 'correct-test-key'; });
+    await page.evaluate(() => { NexusSync.requestPassphrase(); });
+    await expect(modal).toBeVisible();
+    await page.fill('#nxSyncKeyInput', NEXUS_KEY);
+    await page.locator('#nxSyncKeySave').evaluate((el) => el.click());
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     const saved = await page.evaluate(() => NexusSync.save('layer5_recover', { ok: true }));
     expect(saved.ok).toBe(true);
     expect(await page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
@@ -54,7 +72,6 @@ test.describe('layer5 — /api/state protocol', () => {
 
   test('offline writes collapse to one queued entry and flush on reconnect', async ({ deterministic, context }) => {
     const { page, gateway } = deterministic;
-    await page.addInitScript(() => { window.prompt = () => 'correct-test-key'; });
     await page.goto('/');
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     await context.setOffline(true);
@@ -69,7 +86,6 @@ test.describe('layer5 — /api/state protocol', () => {
 
   test('deleting a key clears the cloud row and removes a stale local copy', async ({ deterministic }) => {
     const { page, gateway } = deterministic;
-    await page.addInitScript(() => { window.prompt = () => 'correct-test-key'; });
     await page.goto('/');
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     await page.evaluate(() => NexusSync.save('layer5_delete', { count: 1 }));
@@ -93,7 +109,6 @@ test.describe('layer5 — /api/state protocol', () => {
 
   test('NexusEvents pushes its event shape through the gateway', async ({ deterministic }) => {
     const { page, gateway } = deterministic;
-    await page.addInitScript(() => { window.prompt = () => 'correct-test-key'; });
     await page.goto('/');
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     const event = await page.evaluate(() => {

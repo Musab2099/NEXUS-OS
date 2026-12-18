@@ -30,12 +30,21 @@ import { APP_PAGES, SEL, waitForAnimations } from '../helpers/index.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STYLES_DIR = path.join(HERE, '../../src/styles');
 
+
 // Pages that ship static `.orb` glow divs (index inlines its own copy).
 const ORB_PAGES = APP_PAGES.filter((p) =>
   ['dashboard', 'wellness', 'gym', 'grind', 'calisthenics', 'brain'].includes(p.name)
 );
 
 const OVERLAY_PAGES = APP_PAGES.filter((p) => p.route !== null);
+
+// Raw-page tests have no seeded sync key, so the first load opens the sync-key
+// modal. Dismiss it before clicking page controls under test.
+async function dismissSyncModal(page) {
+  const cancel = page.locator('#nxSyncKeyCancel');
+  if (await cancel.count()) await cancel.evaluate((el) => el.click());
+  await expect(page.locator('#nxSyncKeyModal')).toHaveCount(0);
+}
 
 // ─── Ambient orbs ─────────────────────────────────────────────────────────────
 
@@ -321,6 +330,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
 
   test('theme dropdown: open/close leaves no overlay and no scroll lock', async ({ page }) => {
     await openPage({ page }, '/');
+    await dismissSyncModal(page);
     const control = page.locator(SEL.themeControl).first();
     const button = page.locator(SEL.themeButton).first();
     await button.click();
@@ -353,6 +363,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
 
   test('wellness tabs: switching tabs swaps panels without stuck classes or errors', async ({ page }) => {
     await openPage({ page }, '/health');
+    await dismissSyncModal(page);
     await waitForAnimations(page);
 
     const sleep = page.locator('.tab-btn[data-tab="sleep"]');
@@ -373,6 +384,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
 
   test('gym day tabs: clicking tabs updates active state and exercise list re-renders', async ({ page }) => {
     await openPage({ page }, '/gym');
+    await dismissSyncModal(page);
     await waitForAnimations(page);
 
     const tabs = page.locator('.day-tab');
