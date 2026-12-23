@@ -146,6 +146,63 @@ function copyAllAssets() {
   }
 }
 
+// One source of truth for the navigation icon sprite. Every shell page gets the
+// same inline <symbol> set injected into its HTML so icons render before any
+// JavaScript runs; no page carries a hand-pasted copy of the sprite.
+const ICON_SPRITE = path.join(ROOT, 'src/assets/nx-icons.svg');
+
+function injectIconSprite() {
+  if (!fs.existsSync(ICON_SPRITE)) return;
+  const sprite = fs.readFileSync(ICON_SPRITE, 'utf8').trim();
+  const pages = [
+    ...ROOT_PAGE_FILES.map(file => path.join(DIST, file)),
+    ...Object.keys(CLEAN_ROUTE_ALIASES).map(route => path.join(DIST, route, 'index.html')),
+  ];
+  for (const page of pages) {
+    if (!fs.existsSync(page)) continue;
+    let html = fs.readFileSync(page, 'utf8');
+    if (!html.includes('data-navbar') || html.includes('data-nx-sprite')) continue;
+    const bodyTag = /<body\b[^>]*>/i.exec(html);
+    if (!bodyTag) continue;
+    const at = bodyTag.index + bodyTag[0].length;
+    html = html.slice(0, at) + '\n  <!-- NEXUS icon sprite (source: src/assets/nx-icons.svg) -->\n  ' + sprite + '\n' + html.slice(at);
+    fs.writeFileSync(page, html);
+  }
+}
+
+// Head-time desktop rail bootstrap. Inline so the rail state (stored choice, or
+// the 1024-1279 collapsed / >=1280 expanded default) is on <html> before first
+// layout even when external scripts are delayed or throttled.
+const RAIL_BOOTSTRAP = `<script id="nx-rail-bootstrap">
+(function () {
+  try {
+    var h = document.documentElement, m = window.matchMedia;
+    if (!m || !m('(min-width: 1024px)').matches) return;
+    var s = null;
+    try { s = window.localStorage.getItem('nexus_desktop_rail'); } catch (e) {}
+    var state = (s === 'collapsed' || s === 'expanded') ? s : (m('(min-width: 1280px)').matches ? 'expanded' : 'collapsed');
+    h.classList.add('nx-desktop-shell');
+    h.classList.toggle('nx-rail-collapsed', state === 'collapsed');
+    h.classList.toggle('nx-rail-expanded', state === 'expanded');
+  } catch (e) {}
+})();
+</script>`;
+
+function injectRailBootstrap() {
+  const pages = [
+    ...ROOT_PAGE_FILES.map(file => path.join(DIST, file)),
+    ...Object.keys(CLEAN_ROUTE_ALIASES).map(route => path.join(DIST, route, 'index.html')),
+  ];
+  for (const page of pages) {
+    if (!fs.existsSync(page)) continue;
+    let html = fs.readFileSync(page, 'utf8');
+    if (!html.includes('data-navbar') || html.includes('nx-rail-bootstrap')) continue;
+    if (html.indexOf('</head>') === -1) continue;
+    html = html.replace(/<\/head>/i, RAIL_BOOTSTRAP + '\n</head>');
+    fs.writeFileSync(page, html);
+  }
+}
+
 function createRootEntry() {
   try {
     const source = path.join(ROOT, 'src/pages/index.html');
@@ -275,6 +332,8 @@ function main() {
 
     // Create the root dashboard entry point.
     createRootEntry();
+    injectIconSprite();
+    injectRailBootstrap();
     generateServiceWorker();
 
     console.log('✓ build complete → dist/');

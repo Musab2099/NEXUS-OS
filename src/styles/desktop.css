@@ -16,12 +16,12 @@
    three themes (Midnight, Arctic White, LOCK IN) keep working.
    ══════════════════════════════════════════════════════════════════════ */
 
-/* Shell-enhanced markup only exists after desktop-shell.js has run on a
-   >= 1024px viewport. This single rule keeps the extra rail glyph inert if
-   the window is later resized below the breakpoint; it changes nothing that
-   the mobile/tablet layout renders. */
-.nx-side-glyph {
-  display: none;
+/* No-JS desktop fallback: without the shell class, show a compact wrapped nav
+   without group labels instead of stacked group columns. */
+@media (min-width: 1024px) {
+  html[data-theme]:not(.nx-desktop-shell) .nav-pill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  html[data-theme]:not(.nx-desktop-shell) .nav-pill .nav-group { display: contents; }
+  html[data-theme]:not(.nx-desktop-shell) .nav-pill .nav-group-label { display: none; }
 }
 
 /* Shared in-app logo mark for pages that load desktop.css without style.css
@@ -38,6 +38,16 @@ html[data-theme] .logo-icon {
 
 html[data-theme] .logo-icon img {
   display: none !important;
+}
+
+/* Injected icon sprite never takes layout space, even on pages that load
+   desktop.css without style.css (live-workout). */
+[data-nx-sprite] {
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none;
 }
 
 /* Shared type floor for legacy page-local sizes: uppercase micro-labels stay at
@@ -68,8 +78,8 @@ html[data-theme] body .face-field label {
 @media (min-width: 1024px) {
   /* ─── Rail tokens ─────────────────────────────────────────────────── */
   html.nx-desktop-shell {
-    --nx-rail-w: 248px;
-    --nx-rail-w-collapsed: 78px;
+    --nx-rail-w: 244px;
+    --nx-rail-w-collapsed: 72px;
     --nx-rail-now: var(--nx-rail-w);
     --nx-canvas-max: 1560px;
     --nx-canvas-gutter: clamp(18px, 3vw, 48px);
@@ -110,9 +120,8 @@ html[data-theme] body .face-field label {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 14px;
-    overflow-x: hidden;
-    overflow-y: auto;
+    gap: var(--sp-3, 12px);
+    overflow: visible;
     border: 0;
     border-right: 1px solid var(--border);
     border-radius: 0;
@@ -122,73 +131,171 @@ html[data-theme] body .face-field label {
     backdrop-filter: none;
     transform: none !important;
     opacity: 1 !important;
-    transition: width .24s var(--ease-pop, cubic-bezier(.34, 1.56, .64, 1));
+    transition: width .22s ease;
+  }
+
+  /* Short viewports: the rail scrolls; collapsed tooltips still work on hover. */
+  @media (max-height: 660px) {
+    html.nx-desktop-shell body .navbar,
+    html.nx-desktop-shell.js-loading .navbar {
+      overflow-y: auto;
+    }
   }
 
   /* Brand block */
   html.nx-desktop-shell .navbar > .logo {
     flex: 0 0 auto;
-    padding: 6px 8px 14px;
+    min-height: 44px;
+    padding: 2px var(--sp-2, 8px) var(--sp-3, 12px);
     border-bottom: 1px solid var(--border);
+    gap: var(--sp-3, 12px);
+    font-size: var(--fs-sm, 13px);
+    letter-spacing: .16em;
   }
 
-  /* Module list: the existing pill nav, stacked vertically. */
+  /* Module list: grouped nav, stacked vertically. */
+  html.nx-desktop-shell body .navbar > .nav-pill,
   html.nx-desktop-shell .navbar > .nav-pill {
     flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 3px;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: var(--sp-2, 8px);
     width: 100%;
     max-width: none;
+    height: auto;
     margin: 0;
     padding: 0;
     overflow: visible;
-    background: transparent;
-    border: 0;
+    background: transparent !important;
+    border: 0 !important;
     border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html.nx-desktop-shell .nav-pill .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  html.nx-desktop-shell .nav-pill .nav-group-label {
+    display: block;
+    padding: var(--sp-2, 8px) var(--sp-3, 12px) var(--sp-1, 4px);
+    color: var(--t3);
+    font: 700 var(--fs-micro, 11px) var(--mono, ui-monospace, monospace);
+    letter-spacing: .12em;
+    text-transform: uppercase;
   }
 
   html.nx-desktop-shell .nav-pill a,
   html.nx-desktop-shell .nav-link {
-    display: flex;
+    position: relative;
+    display: flex !important;
     align-items: center;
     justify-content: flex-start;
+    gap: var(--sp-3, 12px);
     width: 100%;
     box-sizing: border-box;
     min-height: 44px;
-    padding: 0 13px;
-    border-radius: 12px;
-    font-size: 13px;
+    height: auto;
+    padding: 0 var(--sp-3, 12px);
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--t2);
+    font-size: var(--fs-sm, 13px);
     font-weight: 600;
     letter-spacing: 0;
+    line-height: 1.2;
     white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  html.nx-desktop-shell .nav-pill .nx-nav-ico {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    color: var(--t2);
   }
 
   html.nx-desktop-shell .nav-pill a:hover,
   html.nx-desktop-shell .nav-pill a:focus-visible {
     background: var(--sbg);
     color: var(--t1);
+    outline: none;
+  }
+  html.nx-desktop-shell .nav-pill a:hover .nx-nav-ico,
+  html.nx-desktop-shell .nav-pill a:focus-visible .nx-nav-ico {
+    color: var(--t1);
+  }
+  html.nx-desktop-shell .nav-pill a:focus-visible,
+  html.nx-desktop-shell .header-right button:focus-visible,
+  html.nx-desktop-shell .header-right a:focus-visible {
+    outline: 2px solid var(--border-strong);
+    outline-offset: 2px;
   }
 
-  /* Controls stack at the bottom of the rail. */
+  /* One active indicator on the rail: soft fill + left accent bar. */
+  html.nx-desktop-shell body .nav-pill .nav-link.active,
+  html.nx-desktop-shell body .nav-pill .nav-link.is-active,
+  html.nx-desktop-shell .nav-pill a.active,
+  html.nx-desktop-shell .nav-link.is-active {
+    color: var(--t1) !important;
+    background: var(--accent-soft) !important;
+    box-shadow: inset 2px 0 0 var(--a1) !important;
+  }
+  html.nx-desktop-shell body .nav-pill .nav-link.active .nx-nav-ico,
+  html.nx-desktop-shell body .nav-pill .nav-link.is-active .nx-nav-ico,
+  html.nx-desktop-shell .nav-pill a.active .nx-nav-ico {
+    color: var(--a2);
+  }
+
+  /* Controls stack at the bottom of the rail (footer). */
   html.nx-desktop-shell .navbar > .header-right {
     order: 2;
     flex: 0 0 auto;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--sp-2, 8px);
     width: 100%;
     min-width: 0;
     margin-top: auto;
+    padding-top: var(--sp-3, 12px);
+    border-top: 1px solid var(--border);
   }
 
-  html.nx-desktop-shell .header-right .sync-status-badge {
+  html.nx-desktop-shell .header-right .sync-status-badge,
+  html.nx-desktop-shell .header-right .nx-sync-chip {
+    display: inline-flex;
+    align-items: center;
     justify-content: flex-start;
-    min-height: 30px;
+    gap: var(--sp-2, 8px);
+    width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 0 var(--sp-3, 12px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--sbg);
+    color: var(--t2);
+    font: inherit;
+    font-size: var(--fs-micro, 11px);
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
   }
+  html.nx-desktop-shell .header-right .nx-sync-chip[hidden] { display: none; }
+  html.nx-desktop-shell .header-right .nx-sync-chip[data-sync-state="synced"],
+  html.nx-desktop-shell .header-right .sync-status-badge[data-sync-state="synced"] { color: var(--green); }
+  html.nx-desktop-shell .header-right .nx-sync-chip[data-sync-state="locked"],
+  html.nx-desktop-shell .header-right .nx-sync-chip[data-sync-state="rejected"] { color: var(--a2); }
 
   html.nx-desktop-shell .theme-dropdown,
   html.nx-desktop-shell .theme-toggle {
@@ -196,9 +303,30 @@ html[data-theme] body .face-field label {
   }
 
   html.nx-desktop-shell .theme-toggle {
-    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sp-2, 8px);
+    min-height: 44px;
+    padding: 0 var(--sp-3, 12px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--sbg);
+    color: var(--t2);
     font-size: var(--fs-micro, 11px);
     letter-spacing: .12em;
+  }
+  html.nx-desktop-shell .theme-toggle::before {
+    content: "◐";
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  html.nx-desktop-shell .theme-toggle:hover,
+  html.nx-desktop-shell .theme-toggle:focus-visible {
+    color: var(--t1);
+    background: var(--card);
+    border-color: var(--border-strong);
   }
 
   /* The dropdown opens upward from the bottom of the rail. */
@@ -215,43 +343,59 @@ html[data-theme] body .face-field label {
     width: 100%;
   }
 
-  /* Cache-busted rail toggle, injected by desktop-shell.js. */
+  /* Rail collapse toggle, injected by desktop-shell.js into the footer. */
   html.nx-desktop-shell .nx-rail-toggle {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: var(--sp-2, 8px);
     width: 100%;
     box-sizing: border-box;
-    min-height: 38px;
-    padding: 0 10px;
-    border: 1px solid var(--border-strong, var(--border));
+    min-height: 44px;
+    padding: 0 var(--sp-3, 12px);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--card-2);
+    background: var(--sbg);
     color: var(--t2);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-sm, 13px);
+    font-weight: 600;
     line-height: 1;
     cursor: pointer;
     transition: color .18s ease, background .18s ease, border-color .18s ease;
   }
 
+  html.nx-desktop-shell .nx-rail-toggle-ico {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .18s ease;
+  }
+
   html.nx-desktop-shell .nx-rail-toggle:hover,
   html.nx-desktop-shell .nx-rail-toggle:focus-visible {
     color: var(--t1);
-    background: var(--sbg);
-    border-color: var(--a2);
-    outline: none;
+    background: var(--card);
+    border-color: var(--border-strong);
   }
 
   /* ─── Collapsed rail ──────────────────────────────────────────────── */
+  html.nx-desktop-shell.nx-rail-collapsed .navbar > .logo,
   html.nx-desktop-shell.nx-rail-collapsed .logo {
     justify-content: center;
     padding-inline: 0;
   }
 
   html.nx-desktop-shell.nx-rail-collapsed .logo-text,
-  html.nx-desktop-shell.nx-rail-collapsed .nx-side-label,
-  html.nx-desktop-shell.nx-rail-collapsed #syncStatusLabel {
+  html.nx-desktop-shell.nx-rail-collapsed .nav-pill .nav-group-label,
+  html.nx-desktop-shell.nx-rail-collapsed .nav-pill .nx-nav-label,
+  html.nx-desktop-shell.nx-rail-collapsed #syncStatusLabel,
+  html.nx-desktop-shell.nx-rail-collapsed .nx-rail-toggle-label {
     position: absolute !important;
     width: 1px;
     height: 1px;
@@ -267,39 +411,61 @@ html[data-theme] body .face-field label {
   html.nx-desktop-shell.nx-rail-collapsed .nav-pill a,
   html.nx-desktop-shell.nx-rail-collapsed .nav-link {
     justify-content: center;
+    gap: 0;
     padding: 0;
   }
 
-  html.nx-desktop-shell.nx-rail-collapsed .nx-side-glyph {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: .02em;
+  /* Tooltip on hover/focus in collapsed mode (title is the native fallback). */
+  html.nx-desktop-shell.nx-rail-collapsed .nav-pill .nav-link::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 10px);
+    z-index: 300;
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--card-2);
+    box-shadow: var(--shadow);
+    color: var(--t1);
+    font-size: var(--fs-xs, 12px);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(4px, -50%);
+    transition: opacity .14s ease, transform .14s ease;
+  }
+  html.nx-desktop-shell.nx-rail-collapsed .nav-pill .nav-link:hover::after,
+  html.nx-desktop-shell.nx-rail-collapsed .nav-pill .nav-link:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
   }
 
-  html.nx-desktop-shell.nx-rail-collapsed .header-right .sync-status-badge {
+  html.nx-desktop-shell.nx-rail-collapsed .header-right .sync-status-badge,
+  html.nx-desktop-shell.nx-rail-collapsed .header-right .nx-sync-chip {
     justify-content: center;
+    padding: 0;
   }
+  html.nx-desktop-shell.nx-rail-collapsed .header-right .sync-status-badge,
+  html.nx-desktop-shell.nx-rail-collapsed .header-right .nx-sync-chip { min-height: 44px; }
 
-  /* Keep a visible, accessible theme control on the collapsed rail.
-     font-size: 0 hides the visible label without removing the button's
-     accessible name, which still comes from its "THEME" text. */
   html.nx-desktop-shell.nx-rail-collapsed .theme-toggle {
     width: 100%;
-    height: 38px;
-    min-height: 38px;
+    height: 44px;
+    min-height: 44px;
     padding: 0;
+    justify-content: center;
     font-size: 0;
   }
 
-  html.nx-desktop-shell.nx-rail-collapsed .theme-toggle::before {
-    content: "◐";
-    display: block;
-    font-size: 15px;
-    letter-spacing: 0;
+  html.nx-desktop-shell.nx-rail-collapsed .nx-rail-toggle {
+    justify-content: center;
+    padding: 0;
+  }
+  html.nx-desktop-shell.nx-rail-collapsed .nx-rail-toggle-ico {
+    transform: rotate(180deg);
   }
 
   /* ─── Content canvas ──────────────────────────────────────────────── */

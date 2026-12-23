@@ -37,7 +37,7 @@ html[data-theme="lock-in"] body :is(.nx-anim-card, [data-tiltable]):hover {
   transform: none !important;
   box-shadow: none !important;
 }
-html[data-theme="lock-in"] :is(.nx-energy-ring, .ring-fill, .pulse-ring, .nx-tab-ink, .nx-nav-indicator, .nav-link.active::after, .nav-link.is-active::after) {
+html[data-theme="lock-in"] :is(.nx-energy-ring, .ring-fill, .pulse-ring, .nx-tab-ink) {
   filter: none !important;
   box-shadow: none !important;
 }
@@ -63,7 +63,6 @@ html[data-theme="lock-in"] body :is(.stretch-item.active-pose, .sp-preset-btn.ac
 html[data-theme="lock-in"] body :is(.div, .cat-bar-track) { background: var(--border) !important; }
 html[data-theme="lock-in"] body :is(.hist-bar, .level-dot) { background: var(--a2) !important; }
 html[data-theme="lock-in"] body :is(.card-link, a.logo, .nav-link) { color: var(--t2); }
-html[data-theme="lock-in"] body .nav-link.active { color: var(--pill-tc) !important; }
 
 /* Ambient layer is injected by animations.js and never captures input. */
 body {
@@ -94,13 +93,6 @@ body > main {
 
 .nav-pill a {
   position: relative;
-}
-
-.nx-nav-indicator ~ .nav-link.active,
-.nx-nav-indicator ~ .nav-link.is-active {
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--pill-tc, #fff) !important;
 }
 
 .nx-ambient {
@@ -256,20 +248,6 @@ body > main {
     rotateX(var(--tilt-x, 0deg))
     rotateY(var(--tilt-y, 0deg))
     scale(.98);
-}
-
-.nav-link.active::after,
-.nav-link.is-active::after {
-  content: '';
-  position: absolute;
-  right: 14%;
-  bottom: -5px;
-  left: 14%;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--nx-anim-primary);
-  box-shadow: 0 0 14px var(--nx-anim-primary);
-  pointer-events: none;
 }
 
 .nx-toggle-spring .toggle-track::after,
@@ -570,11 +548,6 @@ body > main {
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes nx-nav-indicator-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
   @keyframes nx-flame-pulse {
     0%, 100% { transform: scale(1); filter: hue-rotate(0deg); }
     50% { transform: scale(1.15); filter: hue-rotate(15deg); }
@@ -634,7 +607,6 @@ body > main {
   .nx-destructive-shake { animation: nx-destructive-shake .3s ease-in-out both; }
   .nx-command-backdrop.is-open { animation: nx-command-backdrop-in .15s ease both; }
   .nx-command-backdrop.is-open .nx-command-panel { animation: nx-command-panel-in .22s cubic-bezier(.16, 1, .3, 1) both; }
-  .nx-nav-indicator { animation: nx-nav-indicator-in .25s var(--nx-anim-ease) both; }
   .nx-pulse-score.is-counting { animation: nx-pulse-number .28s var(--nx-anim-spring) both; }
   .streak-flame { display: inline-block; animation: nx-flame-pulse 1.5s ease-in-out infinite; }
   .nx-skeleton { animation: nx-skeleton-shimmer 1.5s ease-in-out infinite; }
@@ -662,8 +634,7 @@ body > main {
 
   .nx-progress-target,
   .nx-energy-ring,
-  .nx-tab-ink,
-  .nx-nav-indicator { transition: none !important; }
+  .nx-tab-ink { transition: none !important; }
 
   .nx-command-backdrop,
   .nx-command-panel,
@@ -765,8 +736,6 @@ body > main {
 }
 .nx-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
-.nx-nav-indicator { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; border-radius: 999px; background: var(--pill-on, var(--a1, #7C3AED)); box-shadow: 0 0 18px color-mix(in srgb, var(--a1, #7C3AED) 42%, transparent); transition: width .28s cubic-bezier(.16, 1, .3, 1), transform .28s cubic-bezier(.16, 1, .3, 1), height .28s cubic-bezier(.16, 1, .3, 1); }
-.nx-nav-indicator ~ .nav-link { z-index: 1; }
 
 @media (max-width: 600px) {
   .nx-command-backdrop { padding: 10vh 12px 18px; }

@@ -49,7 +49,8 @@
     const fileName = path.split('/').pop() || 'index.html';
 
     if (window.location.hash === '#goals-section' && isHomePath(fileName)) return 'goals';
-    if (isHomePath(fileName) || fileName === 'facescan.html' || fileName === 'facescan') return 'home';
+    if (isHomePath(fileName)) return 'home';
+    if (fileName === 'facescan.html' || fileName === 'facescan') return 'facescan';
     if (fileName === 'health.html' || fileName === 'health') return 'wellness';
     if (fileName === 'gym.html' || fileName === 'gym') return 'gym';
     if (fileName === 'progression-tab.html' || fileName === 'progression-tab' || fileName === 'skills') return 'calisthenics';

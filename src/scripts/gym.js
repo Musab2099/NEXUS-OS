@@ -116,14 +116,14 @@
   function openWorkout(slot) {
     let session = activeSession();
     if (!session || session.slot !== slot) { session = { status: 'in_progress', slot, startedAt: Date.now(), sets: {}, restEndsAt: null }; saveSession(session); }
-    $('#activeWorkout').hidden = false; document.body.style.overflow = 'hidden'; renderActive();
+    $('#activeWorkout').hidden = false; document.documentElement.classList.add('nx-workout-open'); document.body.style.overflow = 'hidden'; renderActive();
     // Desktop renders the active workout as an in-pane panel (not a fullscreen
     // overlay): move focus into it so keyboard users land in the session.
     if (isDesktopGym()) { const panel = $('#activeWorkout'); if (panel && typeof panel.focus === 'function') panel.focus({ preventScroll: true }); }
   }
   function closeWorkout() {
     const wasOpen = !$('#activeWorkout').hidden;
-    $('#activeWorkout').hidden = true; document.body.style.overflow = ''; clearInterval(elapsedTick); clearInterval(restTick); elapsedTick = null; restTick = null; renderToday();
+    $('#activeWorkout').hidden = true; document.documentElement.classList.remove('nx-workout-open'); document.body.style.overflow = ''; clearInterval(elapsedTick); clearInterval(restTick); elapsedTick = null; restTick = null; renderToday();
     // Desktop: return focus to the workout trigger after the card re-renders.
     if (wasOpen && isDesktopGym()) { const start = document.getElementById('startWorkout'); if (start && typeof start.focus === 'function') start.focus({ preventScroll: true }); }
   }
@@ -161,5 +161,8 @@
     if (themeColor && background) themeColor.setAttribute('content', background);
   }
   function init() { syncThemeColor(); new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); renderHeader(); renderWeek(); renderToday(); renderInsights(); initSettings(); $('#minimizeWorkout').addEventListener('click', closeWorkout); $('#finishWorkout').addEventListener('click', finishWorkout); if (activeSession()) renderToday(); window.addEventListener('nexus:sync-deleted', () => { state = safe(LS, {}); renderWeek(); renderToday(); renderInsights(); }); }
-  document.addEventListener('DOMContentLoaded', init);
+  // gym.js sits at the end of <body>, after all gym markup, so init() can render
+  // immediately instead of waiting for deferred scripts. Rendering before first
+  // paint keeps the week card / today card space stable (no late CLS).
+  if (document.readyState === 'loading') init(); else init();
 })();

@@ -27,11 +27,30 @@
   <script src="/scripts/topbar.js" defer></script>
   <script src="/scripts/animations.js" defer></script>
   <script src="/scripts/desktop-keys.js" defer></script>
+  <script src="/scripts/mobile-nav.js" defer></script>
 </head>
 <body>
   <header class="navbar" data-navbar>
     <a class="logo" href="/index.html" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt=""></span><span class="logo-text">NEXUS</span></a>
-    <nav class="nav-pill" aria-label="NEXUS navigation"><a class="nav-link" data-route="home" href="/index.html">Home</a><a class="nav-link" data-route="goals" href="/index.html#goals-section">Goals</a><a class="nav-link" data-route="wellness" href="/health.html">Wellness</a><a class="nav-link active" data-route="gym" href="/gym.html" aria-current="page">Gym</a><a class="nav-link" data-route="calisthenics" href="/progression-tab.html">Calisthenics</a><a class="nav-link" data-route="grind" href="/grind-log.html">Grind Log</a><a class="nav-link" data-route="brain" href="/brain.html">Brain</a></nav>
+    <nav class="nav-pill" aria-label="NEXUS navigation">
+      <div class="nav-group" role="group" aria-labelledby="nx-group-overview">
+        <span class="nav-group-label" id="nx-group-overview">Overview</span>
+        <a class="nav-link" data-route="home" href="/index.html" data-tooltip="Home"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-home"></use></svg><span class="nx-nav-label">Home</span></a>
+        <a class="nav-link" data-route="goals" href="/index.html#goals-section" data-tooltip="Goals"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-goals"></use></svg><span class="nx-nav-label">Goals</span></a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nx-group-track">
+        <span class="nav-group-label" id="nx-group-track">Track</span>
+        <a class="nav-link" data-route="wellness" href="/health.html" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
+        <a class="nav-link active" data-route="gym" href="/gym.html" aria-current="page" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
+        <a class="nav-link" data-route="calisthenics" href="/progression-tab.html" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
+        <a class="nav-link" data-route="grind" href="/grind-log.html" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
+        <span class="nav-group-label" id="nx-group-mind">Mind</span>
+        <a class="nav-link" data-route="brain" href="/brain.html" data-tooltip="Brain"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-brain"></use></svg><span class="nx-nav-label">Brain</span></a>
+      </div>
+      <button type="button" class="nav-more-btn" data-nav-more aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-more-sheet"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-more"></use></svg><span class="nx-nav-label">More</span></button>
+    </nav>
     <div class="header-right"><div class="theme-dropdown" data-theme-control><button class="theme-toggle" type="button" data-theme-button>THEME</button><div class="dropdown-menu" data-theme-menu role="menu"><button data-theme-option="lock-in">LOCK IN</button><button data-theme-option="midnight">Midnight</button><button data-theme-option="arctic-white">Arctic White</button></div></div></div>
   </header>
   <!-- Ambient orb layer -->

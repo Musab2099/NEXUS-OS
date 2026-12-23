@@ -103,6 +103,11 @@
   --gap: var(--sp-3);
   --page-gutter: var(--sp-4);
   --card-padding: var(--sp-4);
+  /* Mobile shell: slim top bar + fixed bottom tab bar + More sheet. */
+  --nx-topbar-h: 52px;
+  --nx-tabbar-h: 64px;
+  --nx-tabbar-safe: calc(var(--nx-tabbar-h) + env(safe-area-inset-bottom, 0px));
+  --nx-more-z: 900;
   --deep: var(--card-2);
   --glass-border-hover: var(--bdr-hov);
   --glass-blur: blur(12px);

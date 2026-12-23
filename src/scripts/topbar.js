@@ -25,7 +25,7 @@
     if (fileName === 'progression-tab.html' || fileName === 'progression-tab' || fileName === 'skills') return 'calisthenics';
     if (fileName === 'grind-log.html' || fileName === 'grind-log' || fileName === 'grind') return 'grind';
     if (fileName === 'brain.html' || fileName === 'brain') return 'brain';
-    if (fileName === 'facescan.html' || fileName === 'facescan') return 'home';
+    if (fileName === 'facescan.html' || fileName === 'facescan') return 'facescan';
 
     return 'home';
   }
@@ -44,7 +44,8 @@
     });
 
     if (route) document.documentElement.setAttribute('data-initial-route', route);
-    if (typeof window.NexusUpdateNavIndicator === 'function') window.NexusUpdateNavIndicator();
+    if (window.NexusMobileNav && typeof window.NexusMobileNav.sync === 'function') window.NexusMobileNav.sync();
+    window.dispatchEvent(new CustomEvent('nexus:route-change', { detail: { route } }));
   }
 
   // ─── THEME MENU ──────────────────────────────────────────────────
@@ -323,29 +324,46 @@
   function initializeSyncStatus(header) {
     const nx = window.NexusSync;
     const right = header.querySelector('.header-right');
-    if (!nx || !right || header.querySelector('#syncStatusBadge, .nx-sync-chip')) return;
+    if (!nx || !right) return;
+    const openKeySettings = () => {
+      if (typeof nx.requestPassphrase === 'function') nx.requestPassphrase();
+    };
+    // The dashboard ships a static status button; every other page gets a
+    // compact chip injected here. Both open the sync key dialog on click.
+    const badge = header.querySelector('#syncStatusBadge');
+    if (badge) {
+      if (!badge.dataset.nxSyncBound) {
+        badge.dataset.nxSyncBound = '1';
+        if (badge.tagName === 'BUTTON') {
+          badge.addEventListener('click', openKeySettings);
+        } else {
+          badge.setAttribute('role', 'button');
+          badge.setAttribute('tabindex', '0');
+          badge.addEventListener('click', openKeySettings);
+          badge.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openKeySettings(); }
+          });
+        }
+      }
+      return;
+    }
+    if (header.querySelector('.nx-sync-chip')) return;
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.id = 'nxSyncChip';
     chip.className = 'nx-sync-chip';
-    chip.hidden = true;
-    chip.addEventListener('click', () => {
-      if (typeof nx.requestPassphrase === 'function') nx.requestPassphrase();
-    });
+    chip.addEventListener('click', openKeySettings);
     const themeDropdown = right.querySelector('[data-theme-control]');
     if (themeDropdown) right.insertBefore(chip, themeDropdown); else right.appendChild(chip);
     const labels = { synced: 'Sync: connected', offline: 'Sync: offline', pending: 'Sync: syncing', locked: 'Sync: needs key' };
-    let uiSession = false;
     const render = () => {
       const status = typeof nx.getStatus === 'function' ? nx.getStatus() : 'offline';
       const wrong = status === 'locked' && typeof nx.getKeyState === 'function' && nx.getKeyState() === 'rejected';
       const label = wrong ? 'Sync: wrong key' : (labels[status] || labels.offline);
-      try { if (sessionStorage.getItem('nexus_sync_ui_v1') === '1') uiSession = true; } catch (_) {}
       chip.dataset.syncState = wrong ? 'rejected' : status;
       chip.textContent = label;
       chip.setAttribute('aria-label', label + '. Open sync key settings.');
       chip.title = label;
-      chip.hidden = !(status === 'locked' || uiSession);
     };
     render();
     if (typeof nx.onStatusChange === 'function') nx.onStatusChange(render);

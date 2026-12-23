@@ -2,7 +2,10 @@
 // The shared header stays the single source of navigation; on desktop this
 // module turns it into a persistent left rail, adds a collapse toggle and
 // remembers that choice. Nothing here runs below 1024px, where the header
-// keeps its existing mobile/tablet behaviour.
+// uses the slim top bar + bottom tab bar instead.
+//
+// Rail width default: 1024–1279px starts collapsed, >= 1280px starts expanded.
+// A stored nexus_desktop_rail value ('collapsed' | 'expanded') always wins.
 (function initializeDesktopShell() {
   'use strict';
 
@@ -11,18 +14,29 @@
 
   var RAIL_KEY = 'nexus_desktop_rail';
   var DESKTOP_QUERY = '(min-width: 1024px)';
+  var WIDE_QUERY = '(min-width: 1280px)';
   var html = document.documentElement;
   var media = typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP_QUERY) : null;
+  var wideMedia = typeof window.matchMedia === 'function' ? window.matchMedia(WIDE_QUERY) : null;
   var toggleButton = null;
   var initialized = false;
   var listenersBound = false;
 
-  function readRailState() {
+  function readStoredRailState() {
     try {
-      return window.localStorage.getItem(RAIL_KEY) === 'collapsed' ? 'collapsed' : 'expanded';
+      var value = window.localStorage.getItem(RAIL_KEY);
+      return value === 'collapsed' || value === 'expanded' ? value : null;
     } catch (error) {
-      return 'expanded';
+      return null;
     }
+  }
+
+  function defaultRailState() {
+    return wideMedia && wideMedia.matches ? 'expanded' : 'collapsed';
+  }
+
+  function resolvedRailState() {
+    return readStoredRailState() || defaultRailState();
   }
 
   function writeRailState(state) {
@@ -36,58 +50,24 @@
   function paintToggle(state) {
     if (!toggleButton) return;
     var collapsed = state === 'collapsed';
-    toggleButton.textContent = collapsed ? '›' : '‹';
+    var label = collapsed ? 'Expand navigation' : 'Collapse navigation';
     toggleButton.setAttribute('aria-expanded', String(!collapsed));
-    toggleButton.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
-    toggleButton.title = collapsed ? 'Expand navigation' : 'Collapse navigation';
+    toggleButton.setAttribute('aria-label', label);
+    toggleButton.setAttribute('title', label);
+    var text = toggleButton.querySelector('.nx-rail-toggle-label');
+    if (text) text.textContent = collapsed ? 'Expand' : 'Collapse';
+    toggleButton.classList.toggle('is-collapsed', collapsed);
   }
 
   function applyRailState(state) {
     html.classList.toggle('nx-rail-collapsed', state === 'collapsed');
+    html.classList.toggle('nx-rail-expanded', state === 'expanded');
     paintToggle(state);
   }
 
   function setRailState(state) {
     applyRailState(state);
     writeRailState(state);
-  }
-
-  /**
-   * Wraps each module label so the collapsed rail can show a glyph while the
-   * full label stays in the accessibility tree.
-   */
-  function labelNavLinks(header) {
-    if (!header) return;
-    var links = Array.prototype.slice.call(header.querySelectorAll('.nav-pill a'));
-    // Goals / Gym / Grind share a first letter, so repeated initials use two
-    // letters to stay distinguishable on the collapsed rail.
-    var initials = {};
-    links.forEach(function (link) {
-      var first = (link.textContent || '').trim().charAt(0).toUpperCase();
-      initials[first] = (initials[first] || 0) + 1;
-    });
-
-    links.forEach(function (link) {
-      if (!link || link.dataset.nxSide === 'ready') return;
-      var label = (link.textContent || '').trim();
-      if (!label) return;
-      var first = label.charAt(0).toUpperCase();
-
-      var glyph = document.createElement('span');
-      glyph.className = 'nx-side-glyph';
-      glyph.setAttribute('aria-hidden', 'true');
-      glyph.textContent = initials[first] > 1 ? label.slice(0, 2).toUpperCase() : first;
-      link.title = label;
-
-      var text = document.createElement('span');
-      text.className = 'nx-side-label';
-      text.textContent = label;
-
-      link.textContent = '';
-      link.appendChild(glyph);
-      link.appendChild(text);
-      link.dataset.nxSide = 'ready';
-    });
   }
 
   function buildToggle(header) {
@@ -103,12 +83,14 @@
       if (!nav.id) nav.id = 'nexus-primary-nav';
       button.setAttribute('aria-controls', nav.id);
     }
+    button.innerHTML = '<svg class="nx-rail-toggle-ico" aria-hidden="true" focusable="false"><use href="#nx-i-chevron"></use></svg><span class="nx-rail-toggle-label">Collapse</span>';
     button.addEventListener('click', function () {
       setRailState(html.classList.contains('nx-rail-collapsed') ? 'expanded' : 'collapsed');
     });
 
     var controls = header.querySelector('.header-right');
-    (controls || header).appendChild(button);
+    if (controls) controls.appendChild(button);
+    else header.appendChild(button);
     return button;
   }
 
@@ -124,16 +106,20 @@
       return;
     }
 
-    labelNavLinks(header);
     toggleButton = buildToggle(header);
     initialized = true;
     html.classList.add('nx-desktop-shell');
-    applyRailState(readRailState());
+    applyRailState(resolvedRailState());
   }
 
   function handleViewportChange() {
     if (media && media.matches) {
-      activate();
+      if (!initialized) {
+        activate();
+      } else {
+        // With no stored choice the default follows the viewport band.
+        applyRailState(resolvedRailState());
+      }
     } else {
       html.classList.remove('nx-desktop-shell');
     }
@@ -149,9 +135,17 @@
         media.addListener(handleViewportChange);
       }
     }
+    if (wideMedia) {
+      if (typeof wideMedia.addEventListener === 'function') {
+        wideMedia.addEventListener('change', handleViewportChange);
+      } else if (typeof wideMedia.addListener === 'function') {
+        wideMedia.addListener(handleViewportChange);
+      }
+    }
     // Cross-tab sync of the rail preference.
     window.addEventListener('storage', function (event) {
-      if (event && event.key === RAIL_KEY) applyRailState(readRailState());
+      if (event && event.key === RAIL_KEY) applyRailState(resolvedRailState());
+      if (event && event.key === null) applyRailState(resolvedRailState());
     });
   }
 
@@ -166,7 +160,9 @@
   // header itself is wired in boot() once the DOM exists.
   if (media && media.matches) {
     html.classList.add('nx-desktop-shell');
-    html.classList.toggle('nx-rail-collapsed', readRailState() === 'collapsed');
+    var headState = resolvedRailState();
+    html.classList.toggle('nx-rail-collapsed', headState === 'collapsed');
+    html.classList.toggle('nx-rail-expanded', headState === 'expanded');
   }
 
   if (document.readyState === 'loading') {

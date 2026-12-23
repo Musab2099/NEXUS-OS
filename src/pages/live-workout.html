@@ -1247,6 +1247,65 @@
       [data-tiltable], .nx-anim-card { transform: none !important; will-change: auto !important; }
     }
 
+    /* Mobile legacy header: slim top bar with a clear Home control. The full
+       nav list lives in the desktop rail (>= 1024px), so it is hidden here. */
+    @media (max-width: 1023px) {
+      .navbar[data-navbar] {
+        position: sticky !important;
+        top: 0;
+        z-index: 200 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px;
+        width: 100% !important;
+        min-height: 52px;
+        box-sizing: border-box;
+        margin: 0 !important;
+        padding: max(4px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px)) !important;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0 !important;
+        background: var(--topbar-bg);
+      }
+      .navbar[data-navbar] .nav-pill { display: none !important; }
+      .navbar[data-navbar] .logo { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: var(--logo-c, var(--a2)); text-decoration: none; }
+      .navbar[data-navbar] .logo-icon { width: 28px; height: 28px; }
+      .navbar[data-navbar] .logo-text { font-size: 13px; letter-spacing: .16em; }
+      .navbar[data-navbar] .legacy-home-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        margin-left: auto;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--glass);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .navbar[data-navbar] .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 40px;
+        padding: 0 10px;
+        position: static;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--glass);
+        color: var(--text);
+        cursor: pointer;
+      }
+    }
+    @media (min-width: 1024px) {
+      .navbar[data-navbar] .legacy-home-link { display: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
 
       *,
@@ -1275,15 +1334,16 @@
         </span>
         <span class="logo-text">NEXUS</span>
     </a>
-    <nav class="nav-pill">
-      <a href="/" class="nav-link" data-route="home">Home</a>
-      <a href="/#goals-section" class="nav-link" data-route="goals">Goals</a>
-      <a href="/health" class="nav-link" data-route="wellness">Wellness</a>
-      <a href="/gym" class="nav-link" data-route="gym">Gym</a>
-      <a href="/skills" class="nav-link" data-route="calisthenics">Calisthenics</a>
-      <a href="/grind" class="nav-link" data-route="grind">Grind Log</a>
-      <a href="/brain" class="nav-link" data-route="brain">Brain</a>
+    <nav class="nav-pill" aria-label="NEXUS navigation">
+      <a href="/" class="nav-link" data-route="home" data-tooltip="Home"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-home"></use></svg><span class="nx-nav-label">Home</span></a>
+      <a href="/#goals-section" class="nav-link" data-route="goals" data-tooltip="Goals"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-goals"></use></svg><span class="nx-nav-label">Goals</span></a>
+      <a href="/health" class="nav-link" data-route="wellness" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
+      <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
+      <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
+      <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
+      <a href="/brain" class="nav-link" data-route="brain" data-tooltip="Brain"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-brain"></use></svg><span class="nx-nav-label">Brain</span></a>
     </nav>
+    <a class="legacy-home-link" href="/" aria-label="Back to Home">← Home</a>
     <button class="theme-btn" data-theme-button aria-label="Switch Theme">
       <span class="theme-icon">🌓</span>
     </button>
