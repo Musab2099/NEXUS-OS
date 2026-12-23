@@ -6,7 +6,7 @@
  *   node tests/scripts/capture-manifest-screenshots.mjs
  *
  * Output: public/screenshot-dashboard-wide.png and public/screenshot-gym-wide.png
- * Both are 1280x720 PNG (16:9, within Chrome's 2.3:1 limit), nexus-dark.
+ * Both are 1280x720 PNG (16:9, within Chrome's 2.3:1 limit), midnight.
  */
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -56,7 +56,7 @@ try {
     });
     const page = await context.newPage();
     await page.addInitScript(() => {
-      localStorage.setItem('nexus-theme', 'nexus-dark');
+      localStorage.setItem('nexus-theme', 'midnight');
       localStorage.setItem('nexus_lock_in_migration_v1', '1');
       localStorage.setItem('nexus_desktop_rail', 'expanded');
     });

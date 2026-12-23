@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="amethyst">
+<html lang="en" data-theme="midnight">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>NEXUS · Live Workout</title>
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#0B0D17">
   <!-- Canonical LOCK IN tokens; legacy themes keep their page-local tokens. -->
   <link rel="stylesheet" href="/styles/themes.css" id="live-canonical-theme" media="not all">
   <link rel="stylesheet" href="/styles/desktop.css">
@@ -45,28 +45,28 @@
       --pill-tc: var(--bg);
     }
 
-    [data-theme="amethyst"] {
-      --bg: #080A18;
-      --bg2: #1B203D;
-      --a1: #7775F6;
-      --a2: #A176F5;
-      --glass: #14182F;
-      --glass-hover: #1B203D;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hi: rgba(255, 255, 255, 0.15);
-      --text: #F3F2FF;
-      --muted: #B7BCD8;
-      --muted2: #929AB9;
-      --glow1: rgba(119, 117, 246, 0.08);
-      --glow2: rgba(161, 118, 245, 0.05);
-      --core-tint: rgba(217, 70, 239, 0.08);
-      --core-border: rgba(217, 70, 239, 0.22);
-      --skill-tint: rgba(178, 164, 255, 0.08);
-      --skill-border: rgba(178, 164, 255, 0.22);
+    [data-theme="midnight"] {
+      --bg: #0B0D17;
+      --bg2: #1B1F35;
+      --a1: #9B8CFF;
+      --a2: #B3A6FF;
+      --glass: #131627;
+      --glass-hover: #1B1F35;
+      --border: #2A2F4D;
+      --border-hi: #6E77A8;
+      --text: #F3F4FB;
+      --muted: #C2C7E0;
+      --muted2: #9AA2C0;
+      --glow1: rgba(155, 140, 255, 0.08);
+      --glow2: rgba(106, 88, 224, 0.05);
+      --core-tint: rgba(201, 191, 255, 0.08);
+      --core-border: rgba(201, 191, 255, 0.22);
+      --skill-tint: rgba(179, 166, 255, 0.08);
+      --skill-border: rgba(179, 166, 255, 0.22);
       --btn-fg: #ffffff;
-      --overlay-bg: rgba(7, 5, 26, 0.80);
-      --ring-c1: #7775F6;
-      --ring-c2: #B2A4FF;
+      --overlay-bg: rgba(11, 13, 23, 0.80);
+      --ring-c1: #9B8CFF;
+      --ring-c2: #B3A6FF;
     }
 
     [data-theme="arctic"] {
@@ -91,30 +91,6 @@
       --overlay-bg: rgba(220, 235, 255, 0.85);
       --ring-c1: #2563EB;
       --ring-c2: #38BDF8;
-    }
-
-    [data-theme="peri"] {
-      --bg: #0D1030;
-      --bg2: #141840;
-      --a1: #818CF8;
-      --a2: #C7D2FE;
-      --glass: #171E3B;
-      --glass-hover: rgba(129, 140, 248, 0.11);
-      --border: rgba(129, 140, 248, 0.12);
-      --border-hi: rgba(129, 140, 248, 0.25);
-      --text: #F3F2FF;
-      --muted: #A5B4FC;
-      --muted2: #9CAACC;
-      --glow1: rgba(91, 139, 245, 0.04);
-      --glow2: rgba(125, 211, 252, 0.02);
-      --core-tint: rgba(199, 210, 254, 0.07);
-      --core-border: rgba(199, 210, 254, 0.18);
-      --skill-tint: rgba(129, 140, 248, 0.08);
-      --skill-border: rgba(129, 140, 248, 0.20);
-      --btn-fg: #0D1030;
-      --overlay-bg: rgba(13, 16, 48, 0.85);
-      --ring-c1: #818CF8;
-      --ring-c2: #C7D2FE;
     }
 
     /* ============================================================
@@ -1233,16 +1209,12 @@
       transform: scale(1.08);
     }
 
-    .t-dot[data-t="amethyst"] {
-      background: linear-gradient(135deg, #7C3AED, #D946EF);
+    .t-dot[data-t="midnight"] {
+      background: linear-gradient(135deg, #6A58E0, #B3A6FF);
     }
 
     .t-dot[data-t="arctic"] {
       background: linear-gradient(135deg, #2563EB, #38BDF8);
-    }
-
-    .t-dot[data-t="peri"] {
-      background: linear-gradient(135deg, #818CF8, #C7D2FE);
     }
 
     /* ============================================================
@@ -1259,7 +1231,7 @@
     }
     .dc-label, .ds-eyebrow { color: var(--muted); letter-spacing: .14em; }
     .card { box-shadow: 0 4px 16px var(--glow1); }
-    .t-dot[data-t="amethyst"] { background: linear-gradient(135deg, #7775F6, #A176F5); }
+    .t-dot[data-t="midnight"] { background: linear-gradient(135deg, #9B8CFF, #B3A6FF); }
 
     /* Decorative and generated layers never capture touch or pointer input. */
     .day-card::before,
@@ -1564,9 +1536,8 @@
      ============================================================ -->
   <div id="theme-picker">
     <button type="button" class="t-dot" data-t="lock-in" title="LOCK IN" aria-label="LOCK IN" onclick="applyTheme('lock-in')"></button>
-    <button type="button" class="t-dot on" data-t="amethyst" title="NEXUS Dark" aria-label="NEXUS Dark" onclick="applyTheme('amethyst')"></button>
+    <button type="button" class="t-dot on" data-t="midnight" title="Midnight" aria-label="Midnight" onclick="applyTheme('midnight')"></button>
     <button type="button" class="t-dot" data-t="arctic" title="Arctic White" aria-label="Arctic White" onclick="applyTheme('arctic')"></button>
-    <button type="button" class="t-dot" data-t="peri" title="Focus" aria-label="Focus" onclick="applyTheme('peri')"></button>
   </div>
 
 
@@ -1653,7 +1624,16 @@
 
     /* ── STATE ─────────────────────────────────────────────────── */
     const S = {
-      theme: (function () { var t = document.documentElement.dataset.theme === 'lock-in' ? 'lock-in' : localStorage.getItem('nexus-theme') || localStorage.getItem('nx-theme') || 'lock-in'; return t === 'lock-in' ? 'lock-in' : t === 'periwinkle' || t === 'peri' ? 'peri' : t === 'arctic-white' || t === 'arctic' || t === 'ice' ? 'arctic' : 'amethyst'; }()),
+      theme: (function () {
+        var t = document.documentElement.dataset.theme;
+        if (t === 'lock-in') return 'lock-in';
+        if (t === 'arctic') return 'arctic';
+        if (['midnight', 'nexus-dark', 'amethyst', 'periwinkle', 'peri', 'focus'].includes(t)) return 'midnight';
+        var stored = localStorage.getItem('nexus-theme') || localStorage.getItem('nexus_theme') || localStorage.getItem('nx-theme') || 'midnight';
+        if (stored === 'lock-in') return 'lock-in';
+        if (stored === 'arctic-white' || stored === 'arctic' || stored === 'ice') return 'arctic';
+        return 'midnight';
+      }()),
       day: null,
       skillOn: false,
       pickedSkills: [],
@@ -1672,26 +1652,26 @@
 
     /* ── THEME ─────────────────────────────────────────────────── */
     function applyTheme(t) {
-      if (!['amethyst', 'arctic', 'peri', 'lock-in'].includes(t)) return;
+      if (!['midnight', 'arctic', 'lock-in'].includes(t)) return;
       S.theme = t;
       document.getElementById('live-canonical-theme').media = t === 'lock-in' ? 'all' : 'not all';
       document.documentElement.setAttribute('data-theme', t);
       localStorage.setItem('nx-theme', t);
-      localStorage.setItem('nexus-theme', t === 'lock-in' ? 'lock-in' : t === 'amethyst' ? 'nexus-dark' : t === 'peri' ? 'periwinkle' : 'arctic-white');
-      localStorage.setItem('nexus-theme-index', String(t === 'lock-in' ? 3 : t === 'amethyst' ? 0 : t === 'peri' ? 1 : 2));
+      localStorage.setItem('nexus-theme', t === 'lock-in' ? 'lock-in' : t === 'arctic' ? 'arctic-white' : 'midnight');
+      localStorage.setItem('nexus-theme-index', String(t === 'midnight' ? 0 : t === 'arctic' ? 1 : 2));
       document.querySelectorAll('.t-dot').forEach(d => d.classList.toggle('on', d.dataset.t === t));
       // Update SVG gradient stops (CSS vars don't work in SVG stop-color in all browsers)
       localStorage.setItem('nexus_lock_in_migration_v1', '1');
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = t === 'lock-in' ? '#080808' : t === 'arctic' ? '#EEF5FF' : t === 'peri' ? '#0D1030' : '#080A18';
-      const map = { 'lock-in': ['#F5F5F5', '#E5E5E5'], amethyst: ['#7C3AED', '#D946EF'], arctic: ['#2563EB', '#38BDF8'], peri: ['#818CF8', '#C7D2FE'] };
+      if (meta) meta.content = t === 'lock-in' ? '#080808' : t === 'arctic' ? '#EEF5FF' : '#0B0D17';
+      const map = { 'lock-in': ['#F5F5F5', '#E5E5E5'], midnight: ['#9B8CFF', '#B3A6FF'], arctic: ['#2563EB', '#38BDF8'] };
       document.getElementById('rg-s1').setAttribute('stop-color', map[t][0]);
       document.getElementById('rg-s2').setAttribute('stop-color', map[t][1]);
     }
     applyTheme(S.theme);
     window.addEventListener('storage', function (event) {
       if (event.key !== 'nexus-theme') return;
-      const runtime = { 'lock-in': 'lock-in', 'nexus-dark': 'amethyst', 'arctic-white': 'arctic', periwinkle: 'peri', amethyst: 'amethyst', arctic: 'arctic', ice: 'arctic', peri: 'peri' }[event.newValue];
+      const runtime = { 'lock-in': 'lock-in', midnight: 'midnight', 'nexus-dark': 'midnight', amethyst: 'midnight', periwinkle: 'midnight', peri: 'midnight', focus: 'midnight', 'arctic-white': 'arctic', arctic: 'arctic', ice: 'arctic' }[event.newValue];
       if (runtime && runtime !== S.theme) applyTheme(runtime);
     });
 

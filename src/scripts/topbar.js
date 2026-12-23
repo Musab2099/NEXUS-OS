@@ -88,7 +88,7 @@
       }
     });
 
-    markSelectedTheme(themeMenu, window.NexusTheme ? window.NexusTheme.get() : 'nexus-dark');
+    markSelectedTheme(themeMenu, window.NexusTheme ? window.NexusTheme.get() : 'midnight');
     window.addEventListener('nexus-theme-change', (event) => {
       markSelectedTheme(themeMenu, event.detail.theme);
     });

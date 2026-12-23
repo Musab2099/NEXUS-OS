@@ -7,22 +7,28 @@
   const THEME_STORAGE_KEY = 'nexus-theme';
   const THEME_INDEX_KEY = 'nexus-theme-index';
   const LEGACY_THEME_KEY = 'nexus_theme';
+  const DEFAULT_THEME = 'midnight';
   const THEMES = {
-    'nexus-dark': { label: 'NEXUS Dark', color: '#07051A' },
-    periwinkle: { label: 'Focus', color: '#0D1030' },
+    midnight: { label: 'Midnight', color: '#0B0D17' },
     'arctic-white': { label: 'Arctic White', color: '#EEF5FF' },
     'lock-in': { label: 'LOCK IN', color: '#080808' },
   };
   const THEME_ALIASES = {
-    amethyst: 'nexus-dark',
-    peri: 'periwinkle',
+    'nexus-dark': 'midnight',
+    amethyst: 'midnight',
+    periwinkle: 'midnight',
+    peri: 'midnight',
+    focus: 'midnight',
     arctic: 'arctic-white',
     ice: 'arctic-white',
   };
 
   // ─── NORMALIZATION ──────────────────────────────────────────────
   function normalizeTheme(theme) {
-    const normalizedTheme = THEME_ALIASES[theme] || theme;
+    if (typeof theme !== 'string') return null;
+    const normalizedTheme = Object.prototype.hasOwnProperty.call(THEME_ALIASES, theme)
+      ? THEME_ALIASES[theme]
+      : theme;
     return Object.prototype.hasOwnProperty.call(THEMES, normalizedTheme)
       ? normalizedTheme
       : null;
@@ -50,7 +56,7 @@
   }
 
   function getPreferredTheme() {
-    return readStoredTheme() || 'lock-in';
+    return readStoredTheme() || DEFAULT_THEME;
   }
 
   function saveTheme(theme) {
@@ -92,10 +98,10 @@
   };
 
   // ─── BOOT ────────────────────────────────────────────────────────
-  // One-time rollout: later user choices must never be overwritten on reload.
+  // Keep the legacy rollout marker for compatibility. Stored user choices are
+  // never overwritten; new users get Midnight, legacy dark values normalize to it.
   try {
     if (window.localStorage.getItem('nexus_lock_in_migration_v1') !== '1') {
-      saveTheme('lock-in');
       window.localStorage.setItem('nexus_lock_in_migration_v1', '1');
     }
   } catch (error) {

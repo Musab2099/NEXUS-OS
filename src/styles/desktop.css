@@ -13,7 +13,7 @@
    there.
 
    Colors come from themes.css tokens only — no hardcoded colors — so all
-   four themes (LOCK IN, NEXUS Dark, Arctic White, Focus) keep working.
+   three themes (Midnight, Arctic White, LOCK IN) keep working.
    ══════════════════════════════════════════════════════════════════════ */
 
 /* Shell-enhanced markup only exists after desktop-shell.js has run on a
@@ -181,7 +181,7 @@
     box-sizing: border-box;
     min-height: 38px;
     padding: 0 10px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong, var(--border));
     border-radius: 10px;
     background: var(--card-2);
     color: var(--t2);

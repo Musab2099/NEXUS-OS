@@ -5,8 +5,8 @@
    breakpoint the dashboard keeps its existing mobile/tablet bento layout.
 
    The cards keep their existing markup; only their grid placement changes.
-   Columns come from themes.css tokens (no hardcoded colors) so all four
-   themes (LOCK IN, NEXUS Dark, Arctic White, Focus) keep working.
+   Columns come from themes.css tokens (no hardcoded colors) so all three
+   themes (Midnight, Arctic White, LOCK IN) keep working.
 
    Rows:
      1) hero      day ring (c-ring) + OVR ring & rank (c-pulse)

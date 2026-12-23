@@ -27,21 +27,6 @@
       '<div class="nx-scanlines"></div>' +
       '<svg class="nx-noise" viewBox="0 0 120 120" preserveAspectRatio="none"><filter id="nxNoiseFilter"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nxNoiseFilter)"/></svg>';
     document.body.appendChild(ambient);
-    injectFocusVignette();
-  }
-
-  function injectFocusVignette() {
-    if (document.querySelector('.nx-focus-vignette')) return;
-    var vignette = document.createElement('div');
-    vignette.className = 'nx-focus-vignette';
-    vignette.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(vignette);
-    syncFocusMode();
-  }
-
-  function syncFocusMode() {
-    var focus = document.documentElement.getAttribute('data-theme') === 'periwinkle';
-    document.body.classList.toggle('nx-focus-mode', focus);
   }
 
   function initCursorGlow() {
@@ -703,8 +688,6 @@
     initRestTimer();
     initCommandPalette();
     initNavigation();
-    window.addEventListener('nexus-theme-change', syncFocusMode);
-    syncFocusMode();
   }
 
   if (document.readyState === 'loading') {

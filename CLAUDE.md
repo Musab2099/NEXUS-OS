@@ -101,12 +101,13 @@ Deep Cyber Amethyst glassmorphism: dark layered glass, violet/magenta accents, b
 
 | Theme | Key | Notes |
 | --- | --- | --- |
-| LOCK IN | `lock-in` | Current default; near-black shell, motion trimmed by `animations.css` |
-| NEXUS Dark | `nexus-dark` | Full ambient amethyst |
+| Midnight | `midnight` | Default; deep navy shell, violet accents, split border tokens |
 | Arctic White | `arctic-white` | Light theme |
-| Focus | `periwinkle` | Deep indigo, labelled "Focus" in the UI |
+| LOCK IN | `lock-in` | Near-black shell, motion trimmed by `animations.css` |
 
-Runtime (`src/scripts/theme.js` + `themes.css`) is the source of truth. A one-time migration (`nexus_lock_in_migration_v1`) moves existing devices onto LOCK IN; after that the user's choice is never overwritten. Legacy aliases map to these keys: `amethyst → nexus-dark`, `peri → periwinkle`, `arctic`/`ice → arctic-white`. Ice is an alias, not a theme.
+Runtime (`src/scripts/theme.js` + `themes.css`) is the source of truth. New users get Midnight. Stored `nexus-dark`, `amethyst`, `periwinkle`, `peri` and `focus` values migrate to `midnight`; `arctic`/`ice` map to `arctic-white`; stored `lock-in` and `arctic-white` stay as they are. Ice is an alias, not a theme. `nexus_lock_in_migration_v1` is kept for compatibility but no longer overwrites a stored choice.
+
+**Borders:** `--border` is the quiet card border. `--border-strong` is for inputs, focus rings and interactive control edges, and stays at or above 3:1 against the adjacent surface.
 
 **Tokens:** all colors come from custom properties in `themes.css`; never hardcode hex in a page or component. `--cyan` exists only as a legacy alias and must not be used for new work in the dark themes.
 
@@ -167,7 +168,7 @@ Merge rules: local writes win over older remote rows, inserts never clobber newe
 
 1. No frameworks, no bundlers, no new browser dependencies. Chart.js stays a CDN script on the two pages that chart.
 2. Local storage is the source of truth; cloud sync is an optional mirror the UI never waits on.
-3. All colors are theme tokens; all four themes (LOCK IN, NEXUS Dark, Arctic White, Focus) must keep working.
+3. All colors are theme tokens; all three themes (Midnight, Arctic White, LOCK IN) must keep working.
 4. Every page keeps its own static header markup.
 5. The gateway secret stays server-side; the shipped-secret guard must stay green.
 6. Tests must pass before a push — no skipped suites, no weakened assertions, no refreshed baselines to hide a regression.

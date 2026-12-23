@@ -106,7 +106,7 @@ test.describe('Gym tracker redesign', () => {
     const box = await page.locator('.set-toggle').first().boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
-    for (const theme of ['nexus-dark', 'arctic-white', 'periwinkle', 'lock-in']) {
+    for (const theme of ['midnight', 'arctic-white', 'lock-in']) {
       await page.evaluate((nextTheme) => window.NexusTheme.set(nextTheme), theme);
       await expect(page.locator('.sticky-workout-bar')).toBeVisible();
       expect(await page.locator('html').getAttribute('data-theme')).toBe(theme);

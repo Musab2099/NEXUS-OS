@@ -9,72 +9,7 @@
 ═══════════════════════════════════════════════════════════════════════ */
 
 /* ─── 1. CSS VARIABLE OVERRIDES ───────────────────────────────────── */
-[data-theme="nexus-dark"] {
-  /* Backgrounds */
-  --bg:             #07051A;
-  --bg-deep:        #07051A;
-  --space:          #07051A;
-  --space-2:        #0C0920;
-  --space-3:        #110E28;
-  --bg-card:        rgba(14, 10, 42, 0.48);
-  --card:           rgba(14, 10, 42, 0.48);
-  --card-2:         rgba(124, 58, 237, 0.06);
-  --bg-secondary:   rgba(124, 58, 237, 0.06);
-  --glass-bg:       rgba(124, 58, 237, 0.06);
-  --input-bg:       rgba(0, 0, 0, 0.30);
-  --input-focus:    rgba(0, 0, 0, 0.40);
-  --glass-shadow:   0 8px 32px rgba(0,0,0,0.50), inset 0 1px 0 rgba(167,139,250,0.08);
-
-  /* Core accents → shifted to Deep Cyber Amethyst */
-  --amethyst:       #7C3AED;
-  --indigo:         #A78BFA;
-  --indigo-d:       #7C3AED;
-  --violet:         #A78BFA;
-  --violet-muted:   #5B4E8C;
-  --light-accent:   #C4B5FD;
-  --accent:         #A78BFA;
-  --success:        #D946EF;
-  --warning:        #C4B5FD;
-  --danger:         #8B7EC8;
-  --xp-color:       #A78BFA;
-  --xp-glow:        rgba(167, 139, 250, 0.40);
-  --cyan:           #B026FF;
-
-  /* Gradient shorthand */
-  --grad-amethyst:   linear-gradient(135deg, #7C3AED 0%, #A855F7 45%, #D946EF 100%);
-  --grad-amethyst-h: linear-gradient(90deg,  #7C3AED 0%, #A855F7 45%, #D946EF 100%);
-
-  /* Text */
-  --text-1:         #EDE9FE;
-  --text-2:         rgba(212, 205, 255, 0.88);
-  --text-3:         rgba(139, 126, 200, 0.78);
-  --text-4:         rgba(90,  78,  142, 0.68);
-  --t1:             #EDE9FE;
-  --t2:             rgba(212, 205, 255, 0.88);
-  --t3:             rgba(139, 126, 200, 0.78);
-  --t4:             rgba(90,  78,  142, 0.68);
-  --text-primary:   #EDE9FE;
-  --text-secondary: rgba(212, 205, 255, 0.88);
-  --text-tertiary:  rgba(139, 126, 200, 0.78);
-  --text-quaternary:rgba(90,  78,  142, 0.68);
-
-  /* Borders */
-  --border:         rgba(167, 139, 250, 0.15);
-  --border-soft:    rgba(167, 139, 250, 0.09);
-  --border-strong:  rgba(167, 139, 250, 0.30);
-  --border-lit:     rgba(167, 139, 250, 0.45);
-  --glass-border:   rgba(167, 139, 250, 0.15);
-
-  /* Surfaces */
-  --surface:        rgba(124, 58, 237, 0.04);
-  --surface-2:      rgba(124, 58, 237, 0.08);
-
-  /* Push/Pull/Legs/Core day colours → shift hue */
-  --push:           #D946EF;
-  --pull:           #A78BFA;
-  --legs:           #7C3AED;
-  --core:           #5B4E8C;
-}
+/* Canonical theme tokens live in themes.css, which loads after this file. */
 
 /* ─── 2. BODY / BACKGROUND ────────────────────────────────────────── */
 html, body {
@@ -87,7 +22,7 @@ body::before {
     radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(124, 58, 237, 0.40) 0%, transparent 54%),
     radial-gradient(ellipse 50% 45% at -10% 102%, rgba(176, 38, 255, 0.22) 0%, transparent 50%),
     radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(217, 70, 239, 0.16) 0%, transparent 48%),
-    #07051A !important;
+    var(--bg) !important;
   filter:    blur(100px) !important;
   opacity:   .10;
   will-change: transform;

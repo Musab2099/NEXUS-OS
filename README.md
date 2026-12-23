@@ -10,25 +10,26 @@ Everything runs in the browser. Data lives in `localStorage` first (instant, off
 
 ---
 
-## Color Scheme — Deep Cyber Amethyst
+## Color Scheme — Midnight (default)
 
 All CSS custom properties are defined in `src/styles/themes.css` and are consistent across every app.
 
 | Token | Value | Used For |
 |---|---|---|
-| `--bg` | `#07051A` | Global background |
-| `--card` | `rgba(14,10,42,0.48)` | Card surfaces |
-| `--border` | `rgba(167,139,250,0.15)` | Card outlines, dividers |
-| `--bdr-hov` | `rgba(167,139,250,0.32)` | Active borders, focused inputs |
-| `--a1` (`--amethyst`) | `#7C3AED` | Gradient start, primary accent |
-| `--a2` (`--indigo`) | `#A78BFA` | Mid-spectrum accent |
-| `--a3` (`--magenta`) | `#D946EF` | Gradient end, highlights |
-| `--t1` | `#EDE9FE` | Primary text |
-| `--t2` | `rgba(212,205,255,0.88)` | Secondary text |
-| `--t3` | `rgba(139,126,200,0.78)` | Muted labels |
-| `--push` | `#D946EF` | Day A color (Push + Planche) |
-| `--pull` | `#A78BFA` | Day B color (Pull + Front Lever) |
-| `--legs` | `#7C3AED` | Day C color (Handstand + Core) |
+| `--bg` | `#0B0D17` | Global background |
+| `--card` | `#131627` | Card surfaces |
+| `--border` | `#2A2F4D` | Quiet card outlines, dividers |
+| `--border-strong` | `#6E77A8` | Inputs, focus rings, interactive control edges |
+| `--bdr-hov` | `#9B8CFF` | Hover borders |
+| `--a1` (`--amethyst`) | `#9B8CFF` | Primary accent |
+| `--a2` (`--indigo`) | `#B3A6FF` | Secondary accent |
+| `--a3` (`--magenta`) | `#C9BFFF` | Highlights |
+| `--t1` | `#F3F4FB` | Primary text |
+| `--t2` | `#C2C7E0` | Secondary text |
+| `--t3` | `#9AA2C0` | Muted labels |
+| `--push` | `#FF8096` | Day A color (Push + Planche) |
+| `--pull` | `#B3A6FF` | Day B color (Pull + Front Lever) |
+| `--legs` | `#9B8CFF` | Day C color (Handstand + Core) |
 | `--core` | `#5B4E8C` | Day D color (Legs + Conditioning) |
 
 Primary gradient: `linear-gradient(135deg, #7C3AED 0%, #A855F7 45%, #D946EF 100%)`
@@ -107,7 +108,7 @@ Set-by-set session logger with a rest timer. Each session is written through `Ne
 ### ⌘K Command Palette
 Accessible on any page via `⌘K` (Mac) / `Ctrl+K` (Windows/Linux) or the `COMMAND` button in the topbar.
 - Instant jump to every surface.
-- Instant theme switcher (LOCK IN, NEXUS Dark, Arctic White, Focus).
+- Instant theme switcher (Midnight, Arctic White, LOCK IN).
 - Quick actions: Log +30 XP Deep Work, Audio Chime test, 1-Click Backup / Restore.
 
 ### 💾 1-Click JSON Backup & Restore
@@ -148,7 +149,7 @@ nexus/
 │   │   ├── workout-persistence.js — Per-day workout documents
 │   │   └── github-health.js     — Optional GitHub contribution panel
 │   ├── styles/
-│   │   ├── themes.css           — Theme tokens (LOCK IN, NEXUS Dark, Arctic White, Focus)
+│   │   ├── themes.css           — Theme tokens (Midnight, Arctic White, LOCK IN)
 │   │   ├── style.css            — Global base + glassmorphism components
 │   │   ├── liquid-amethyst.css  — Ambient lighting & glow orbs
 │   │   └── animations.css       — Motion system, overlays, toasts
@@ -222,7 +223,7 @@ npm --prefix tests install
 cd tests && npx playwright install chromium webkit && cd ..
 npm test
 ```
-Root `npm test` runs the existing Node unit tests and the complete Playwright suite against a fresh build. Every human or agent push must follow a green run; do not skip tests. Browser tests isolate Supabase calls and external Chart.js/font requests from live services. No production state is used. The four themes are LOCK IN (`lock-in`), NEXUS Dark, Arctic White, and Focus (`periwinkle`). LOCK IN is a neutral black/white minimal theme. Existing devices switch to it once via `nexus_lock_in_migration_v1`; subsequent user choices persist normally. Live Workout retains its legacy IDs for the original three themes.
+Root `npm test` runs the existing Node unit tests and the complete Playwright suite against a fresh build. Every human or agent push must follow a green run; do not skip tests. Browser tests isolate Supabase calls and external Chart.js/font requests from live services. No production state is used. The three themes are Midnight (`midnight`), Arctic White (`arctic-white`), and LOCK IN (`lock-in`). Midnight is the default for new users; stored legacy dark values (`nexus-dark`, `amethyst`, `periwinkle`, `peri`, `focus`) migrate to Midnight. Live Workout keeps its legacy runtime IDs (`midnight`, `arctic`, `lock-in`).
 
 The suite includes all eight regression layers: page health, visual baselines, animation behavior, feature logic, RPC sync, real service-worker/offline behavior, measured performance budgets, and axe WCAG A/AA checks plus keyboard focus. Accessibility audits cover each page in the default theme on desktop Chromium, mobile Chromium, and mobile WebKit; they are not a certification of every tab, modal, or theme. Performance budgets are local mocked-network guardrails, not real-device or live-network benchmarks. Run an individual layer with `npm --prefix tests run test:pwa`, `test:performance`, or `test:a11y`.
 

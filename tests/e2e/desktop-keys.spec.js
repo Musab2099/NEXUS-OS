@@ -53,7 +53,7 @@ test.describe('desktop keys — command palette', () => {
 
     await input.fill('theme');
     const items = page.locator('.nx-command-item');
-    await expect(items).toHaveCount(4);
+    await expect(items).toHaveCount(3);
     const first = await input.getAttribute('aria-activedescendant');
     expect(first).toMatch(/^nx-command-opt-\d+$/);
     await expect(page.locator('#' + first)).toHaveAttribute('aria-selected', 'true');
@@ -65,7 +65,7 @@ test.describe('desktop keys — command palette', () => {
 
     await page.keyboard.press('Enter');
     await expect(panel).toBeHidden();
-    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('nexus-dark');
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('midnight');
   });
 
   test('Enter navigates to the selected module and Esc restores focus', async ({ deterministic }) => {
@@ -223,9 +223,9 @@ test.describe('desktop keys — shortcuts', () => {
 });
 
 test.describe('desktop keys — snapshots', () => {
-  test.use({ det: { storage: { 'nexus-theme': 'nexus-dark' } } });
+  test.use({ det: { storage: { 'nexus-theme': 'midnight' } } });
 
-  test('command palette open — 1440x900 nexus-dark', async ({ deterministic }) => {
+  test('command palette open — 1440x900 midnight', async ({ deterministic }) => {
     const { page } = deterministic;
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage({ page }, '/');
@@ -238,7 +238,7 @@ test.describe('desktop keys — snapshots', () => {
     });
   });
 
-  test('shortcut cheat sheet open — 1440x900 nexus-dark', async ({ deterministic }) => {
+  test('shortcut cheat sheet open — 1440x900 midnight', async ({ deterministic }) => {
     const { page } = deterministic;
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage({ page }, '/');

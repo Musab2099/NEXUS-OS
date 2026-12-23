@@ -139,7 +139,7 @@ async function openSecondDevice(browser, gateway, storage) {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.addInitScript((entries) => {
     try {
-      localStorage.setItem('nexus-theme', JSON.stringify('nexus-dark'));
+      localStorage.setItem('nexus-theme', JSON.stringify('midnight'));
       for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value));
     } catch (_) { /* about:blank has no storage; the real origin seeds on navigation */ }
   }, { nexus_passphrase_v1: 'correct-test-key', ...storage });

@@ -66,7 +66,7 @@ export const test = base.extend({
     });
 
     // 3. Seeded storage.
-    const seed = makeStorageSeed({ 'nexus-theme': 'nexus-dark', nexus_lock_in_migration_v1: '1', nexus_passphrase_v1: JSON.stringify('correct-test-key'), ...(det.storage || {}) });
+    const seed = makeStorageSeed({ 'nexus-theme': 'midnight', nexus_lock_in_migration_v1: '1', nexus_passphrase_v1: JSON.stringify('correct-test-key'), ...(det.storage || {}) });
     await page.addInitScript(seed.initScript);
 
     // 4. Network mocks.

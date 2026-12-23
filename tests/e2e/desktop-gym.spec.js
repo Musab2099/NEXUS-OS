@@ -6,7 +6,7 @@
  *     no horizontal overflow, no overlapping blocks, expected regions visible
  *   - active workout panel: bounded height, internal scroll, sticky
  *     Finish/rest-timer bar stays inside the viewport, focus moves in and returns
- *   - full-page snapshots in nexus-dark at 1440x900 and 1920x1080 (new baselines)
+ *   - full-page snapshots in midnight at 1440x900 and 1920x1080 (new baselines)
  */
 import { test, expect, openPage } from '../helpers/deterministic.js';
 import { FREEZE_CSS } from '../helpers/index.js';
@@ -36,19 +36,19 @@ async function makeTodayTraining(page) {
 }
 
 test.describe('desktop gym — full page', () => {
-  test.use({ det: { storage: { 'nexus-theme': 'nexus-dark' } } });
+  test.use({ det: { storage: { 'nexus-theme': 'midnight' } } });
 
   for (const size of [
     { width: 1440, height: 900 },
     { width: 1920, height: 1080 },
   ]) {
-    test(`gym full page — ${size.width}x${size.height} nexus-dark`, async ({ deterministic }) => {
+    test(`gym full page — ${size.width}x${size.height} midnight`, async ({ deterministic }) => {
       const { page } = deterministic;
       await page.setViewportSize(size);
       await openPage({ page }, '/gym');
       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
       await freezeForShot(page);
-      await expect(page).toHaveScreenshot(`gym-desktop-full-${size.width}x${size.height}-nexus-dark.png`, {
+      await expect(page).toHaveScreenshot(`gym-desktop-full-${size.width}x${size.height}-midnight.png`, {
         fullPage: true,
         maxDiffPixelRatio: 0.01,
       });

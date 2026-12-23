@@ -1,7 +1,7 @@
 /**
  * Desktop layout matrix — chromium-desktop (1440x900) + chromium-desktop-1920 (1920x1080).
  *
- * Covers every page that has the desktop shell × all 4 themes at 1440 and 1920:
+ * Covers every page that has the desktop shell × all 3 themes at 1440 and 1920:
  *   - sidebar rail visible, bottom nav absent, no horizontal overflow, clean console
  *   - PWA manifest has valid wide screenshots whose sizes match the real PNGs
  *   - rail collapse state persists across reload and across pages

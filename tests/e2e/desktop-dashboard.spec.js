@@ -20,13 +20,13 @@ test.beforeEach(async ({}, testInfo) => {
 });
 
 test.describe('desktop dashboard — full page', () => {
-  test.use({ det: { storage: { 'nexus-theme': 'nexus-dark' } } });
+  test.use({ det: { storage: { 'nexus-theme': 'midnight' } } });
 
   for (const size of [
     { width: 1440, height: 900 },
     { width: 1920, height: 1080 },
   ]) {
-    test(`dashboard full page — ${size.width}x${size.height} nexus-dark`, async ({ deterministic }) => {
+    test(`dashboard full page — ${size.width}x${size.height} midnight`, async ({ deterministic }) => {
       const { page } = deterministic;
       await page.setViewportSize(size);
       await openPage({ page }, '/');
@@ -37,7 +37,7 @@ test.describe('desktop dashboard — full page', () => {
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
       });
-      await expect(page).toHaveScreenshot(`dashboard-desktop-full-${size.width}x${size.height}-nexus-dark.png`, {
+      await expect(page).toHaveScreenshot(`dashboard-desktop-full-${size.width}x${size.height}-midnight.png`, {
         fullPage: true,
         maxDiffPixelRatio: 0.01,
       });

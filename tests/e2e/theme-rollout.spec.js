@@ -1,5 +1,5 @@
 import { test, expect, openPage } from '../helpers/deterministic.js';
-import { APP_PAGES, THEMES, switchTheme, waitForAnimations } from '../helpers/index.js';
+import { APP_PAGES, THEMES, waitForAnimations } from '../helpers/index.js';
 
 // WebKit's frozen wall clock can leave entrance transforms perpetually unstable.
 // Exercise real accessible controls with reduced motion, not forced clicks.
@@ -15,16 +15,15 @@ async function choose(page, key) {
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-theme', key);
 }
-async function touch(page, selector) {
-  const target = page.locator(selector).first();
-  await expect(target).toBeVisible();
-  const box = await target.boundingBox();
-  expect(box).not.toBeNull();
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-}
+
+const RUNTIME_THEME = {
+  'lock-in': 'lock-in',
+  midnight: 'midnight',
+  'arctic-white': 'arctic',
+};
 
 for (const info of APP_PAGES) {
-  test(`LOCK IN rollout and reversible choice — ${info.name}`, async ({ deterministic }) => {
+  test(`theme choice persists and switches — ${info.name}`, async ({ deterministic }) => {
     const { page, problems } = deterministic;
     await page.addInitScript(() => {
       if (sessionStorage.getItem('theme-rollout-prepared')) return;
@@ -35,11 +34,11 @@ for (const info of APP_PAGES) {
     });
     await openPage({ page }, info.url);
     await waitForAnimations(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'lock-in');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', info.name === 'live-workout' ? RUNTIME_THEME['arctic-white'] : 'arctic-white');
     expect(await page.evaluate(() => localStorage.getItem('nexus_lock_in_migration_v1'))).toBe('1');
-    for (const theme of THEMES.filter(t => t.key !== 'lock-in')) {
+    for (const theme of THEMES.filter(t => t.key !== 'arctic-white')) {
       if (info.name === 'live-workout') {
-        const runtime = { 'nexus-dark': 'amethyst', 'arctic-white': 'arctic', periwinkle: 'peri' }[theme.key];
+        const runtime = RUNTIME_THEME[theme.key];
         const option = page.locator(`[data-t="${runtime}"]`);
         await expect(option).toBeVisible();
         await option.focus();
@@ -61,6 +60,75 @@ for (const info of APP_PAGES) {
   });
 }
 
+test.describe('legacy theme migration', () => {
+  for (const stored of ['nexus-dark', 'amethyst', 'periwinkle', 'peri', 'focus']) {
+    test(`stored "${stored}" normalizes to Midnight`, async ({ deterministic }) => {
+      const { page, problems } = deterministic;
+      await page.addInitScript((value) => {
+        if (sessionStorage.getItem('theme-migration-prepared')) return;
+        localStorage.setItem('nexus-theme', value);
+        localStorage.setItem('nexus_lock_in_migration_v1', '1');
+        sessionStorage.setItem('theme-migration-prepared', '1');
+      }, stored);
+      await openPage({ page }, '/');
+      await waitForAnimations(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
+      expect(await page.evaluate(() => localStorage.getItem('nexus-theme'))).toBe('midnight');
+      expect(problems()).toEqual([]);
+    });
+  }
+
+  for (const kept of ['lock-in', 'arctic-white']) {
+    test(`stored "${kept}" is kept`, async ({ deterministic }) => {
+      const { page, problems } = deterministic;
+      await page.addInitScript((value) => {
+        if (sessionStorage.getItem('theme-migration-prepared')) return;
+        localStorage.setItem('nexus-theme', value);
+        localStorage.setItem('nexus_lock_in_migration_v1', '1');
+        sessionStorage.setItem('theme-migration-prepared', '1');
+      }, kept);
+      await openPage({ page }, '/');
+      await waitForAnimations(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', kept);
+      expect(await page.evaluate(() => localStorage.getItem('nexus-theme'))).toBe(kept);
+      expect(problems()).toEqual([]);
+    });
+  }
+});
+
+test('new user defaults to Midnight', async ({ deterministic }) => {
+  const { page, problems } = deterministic;
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('theme-new-user-prepared')) return;
+    localStorage.removeItem('nexus-theme');
+    localStorage.removeItem('nexus_theme');
+    localStorage.removeItem('nexus-theme-index');
+    localStorage.removeItem('nexus_lock_in_migration_v1');
+    sessionStorage.setItem('theme-new-user-prepared', '1');
+  });
+  await openPage({ page }, '/');
+  await waitForAnimations(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
+  expect(await page.evaluate(() => localStorage.getItem('nexus-theme'))).toBe('midnight');
+  expect(problems()).toEqual([]);
+});
+
+for (const stored of ['not-a-theme', '__proto__', 'constructor', '"quoted"']) {
+  test(`garbage stored value "${stored}" falls back to Midnight without console errors`, async ({ deterministic }) => {
+    const { page, problems } = deterministic;
+    await page.addInitScript((value) => {
+      if (sessionStorage.getItem('theme-garbage-prepared')) return;
+      localStorage.setItem('nexus-theme', value);
+      localStorage.setItem('nexus_lock_in_migration_v1', '1');
+      sessionStorage.setItem('theme-garbage-prepared', '1');
+    }, stored);
+    await openPage({ page }, '/');
+    await waitForAnimations(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
+    expect(problems()).toEqual([]);
+  });
+}
+
 test('theme changes synchronize between a shared page and Live Workout', async ({ deterministic, context }) => {
   const { page } = deterministic;
   await openPage({ page }, '/');
@@ -69,7 +137,7 @@ test('theme changes synchronize between a shared page and Live Workout', async (
   await other.goto('/live-workout.html');
   await choose(page, 'lock-in');
   await expect(other.locator('html')).toHaveAttribute('data-theme', 'lock-in');
-  await other.evaluate(() => applyTheme('peri'));
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'periwinkle');
+  await other.evaluate(() => applyTheme('midnight'));
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
   await other.close();
 });

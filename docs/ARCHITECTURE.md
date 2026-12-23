@@ -102,7 +102,7 @@ Order matters: `sync.js` must load before `events.js` and `progression.js`
 | `nexus_sync_written_v1` | sync | Device-local last write per key |
 | `nexus_backfill_v1` | sync | One-time legacy upload marker |
 | `nexus_passphrase_v1` | sync | Device sync key (the `X-Nexus-Key` value) |
-| `nexus-theme` | theme | `nexus-dark`, `arctic-white`, `periwinkle` (legacy `nexus_theme` readable) |
+| `nexus-theme` | theme | `midnight`, `arctic-white`, `lock-in` (legacy `nexus_theme` readable; legacy dark values normalize to `midnight`) |
 
 ## Cloud sync
 

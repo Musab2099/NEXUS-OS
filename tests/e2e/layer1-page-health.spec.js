@@ -117,7 +117,7 @@ const CLIPPED_ALLOWLIST = {
 /** live-workout.html runs its own legacy theme runtime (documented exception). */
 const RUNTIME_THEME_KEY = {
   default: (key) => key,
-  'live-workout': (key) => ({ 'lock-in': 'lock-in', 'nexus-dark': 'amethyst', 'arctic-white': 'arctic', periwinkle: 'peri' }[key]),
+  'live-workout': (key) => ({ 'lock-in': 'lock-in', midnight: 'midnight', 'arctic-white': 'arctic' }[key]),
 };
 
 /** live-workout ships its own legacy token set (documented exception). */
@@ -313,7 +313,7 @@ test.describe('page health — desktop matrix', () => {
       await waitForAnimations(page);
       let anchors = await measureAnchors();
 
-      for (const theme of THEMES.filter((t) => t.key !== 'nexus-dark')) {
+      for (const theme of THEMES.filter((t) => t.key !== 'midnight')) {
         const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
         await switchTheme(page, theme.key);
         expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(theme.key);

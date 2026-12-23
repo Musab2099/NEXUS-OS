@@ -141,7 +141,7 @@ test('restore replaces an in-flight write and survives its acknowledgement', asy
 });
 
 test('restore rolls back local data and preserves the previous queue on storage failure', async () => {
-  const r = runtime(new Map(), [['long_goals_v1', '[{"title":"old"}]'], ['nexus-theme', 'nexus-dark']]);
+  const r = runtime(new Map(), [['long_goals_v1', '[{"title":"old"}]'], ['nexus-theme', 'midnight']]);
   r.context.navigator.onLine = false;
   const original = r.context.localStorage.setItem;
   r.context.localStorage.setItem = (key, value) => {
@@ -150,7 +150,7 @@ test('restore rolls back local data and preserves the previous queue on storage 
   };
   assert.throws(() => r.nx.restore({ long_goals_v1: [{ title: 'new' }] }, { 'nexus-theme': 'arctic-white' }), /Restore failed/);
   assert.equal(r.values.get('long_goals_v1'), '[{"title":"old"}]');
-  assert.equal(r.values.get('nexus-theme'), 'nexus-dark');
+  assert.equal(r.values.get('nexus-theme'), 'midnight');
   assert.equal(r.values.has('nexus_sync_queue_v1'), false);
 });
 

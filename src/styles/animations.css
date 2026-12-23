@@ -180,33 +180,6 @@ body > main {
   background: radial-gradient(ellipse at center, transparent 35%, color-mix(in srgb, var(--nx-anim-bg) 42%, transparent) 100%);
 }
 
-.nx-focus-mode .nx-focus-vignette {
-  display: block;
-}
-
-.nx-focus-mode .nx-ambient-orb,
-.nx-focus-mode .nx-scanlines,
-.nx-focus-mode .nx-noise {
-  display: none;
-}
-
-.nx-focus-mode .nx-ambient-base {
-  opacity: .16;
-}
-
-/* Page-local aurora layers use body pseudo-elements and the dashboard keeps
-   its original .orbs layer; Focus mode intentionally quiets both. */
-[data-theme="periwinkle"] body::before {
-  display: none !important;
-}
-[data-theme="periwinkle"] .orbs {
-  opacity: .35;
-}
-[data-theme="periwinkle"] .orbs .orb {
-  animation: none !important;
-  opacity: .04 !important;
-}
-
 .nx-cursor-glow {
   position: fixed;
   z-index: 1000;
@@ -906,7 +879,7 @@ body > main {
 .nx-sync-input {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border: 1px solid var(--border-strong, var(--border, rgba(255,255,255,.14)));
   border-radius: 11px;
   background: var(--input-bg, rgba(0,0,0,.28));
   color: var(--t1, #fff);
@@ -917,7 +890,7 @@ body > main {
 .nx-sync-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .nx-sync-btn {
   padding: 9px 14px;
-  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border: 1px solid var(--border-strong, var(--border, rgba(255,255,255,.14)));
   border-radius: var(--r-pill, 999px);
   background: transparent;
   color: var(--t1, #fff);
@@ -930,7 +903,7 @@ body > main {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border: 1px solid var(--border-strong, var(--border, rgba(255,255,255,.14)));
   border-radius: var(--r-pill, 999px);
   background: color-mix(in srgb, var(--card, #14101f) 80%, transparent);
   color: var(--t2, #b9b3cc);

@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    NEXUS — Theme System
    ─────────────────────────────────────────────────────────────────────
-   4 themes: LOCK IN (default), nexus-dark, arctic-white, Focus (periwinkle id)
+   3 themes: Midnight (default), Arctic White, LOCK IN
    Uses data-theme attribute on <html> to switch.
 
    Load AFTER liquid-amethyst.css so these canonical tokens win the cascade.
@@ -71,7 +71,6 @@
   /* Border aliases */
   --glass-border:    var(--border);
   --border-soft:     color-mix(in srgb, var(--border) 60%, transparent);
-  --border-strong:   var(--bdr-hov);
   --border-lit:      color-mix(in srgb, var(--bdr-hov) 100%, transparent);
 
   /* Font */
@@ -92,58 +91,61 @@
   --red: #F47194;
 }
 
-/* ─── 2. DEEP CYBER AMETHYST (default) ──────────────────────────────── */
+/* ─── 2. MIDNIGHT (default) ─────────────────────────────────────────── */
 :root,
-[data-theme="nexus-dark"] {
-  --bg:      #080A18;
-  --card:    #14182F;
-  --card-2:  #1B203D;
-  --border:  rgba(158, 168, 230, 0.14);
-  --bdr-hov: rgba(163, 153, 255, 0.38);
+[data-theme="midnight"] {
+  --bg:      #0B0D17;
+  --card:    #131627;
+  --card-2:  #1B1F35;
+  --border:  #2A2F4D;
+  --border-strong: #6E77A8;
+  --bdr-hov: #9B8CFF;
   --shadow:  0 4px 16px rgba(2, 4, 15, 0.16);
 
-  --t1:  #F3F2FF;
-  --t2:  #B7BCD8;
-  --t3:  #929AB9;
+  --t1:  #F3F4FB;
+  --t2:  #C2C7E0;
+  --t3:  #9AA2C0;
 
-  --a1:  #7775F6;
-  --a2:  #B2A4FF;
-  --a3:  #A176F5;
-  --ag:  linear-gradient(135deg, #6866DF 0%, #8670E8 55%, #9D6BE2 100%);
+  --a1:  #9B8CFF;
+  --a2:  #B3A6FF;
+  --a3:  #C9BFFF;
+  --ag:  linear-gradient(135deg, #6A58E0 0%, #8B7BF5 55%, #B3A6FF 100%);
 
-  --bar:  linear-gradient(90deg, #7775F6, #A176F5, #B2A4FF);
-  --bar2: #B2A4FF;
-  --bar3: #8A2BE2;
-  --bar4: #5D668D;
+  --bar:  linear-gradient(90deg, #9B8CFF, #C9BFFF, #B3A6FF);
+  --bar2: #B3A6FF;
+  --bar3: #C9BFFF;
+  --bar4: #6C7399;
 
-  --sbg:  rgba(155, 164, 232, 0.07);
-  --sbdr: rgba(155, 164, 232, 0.16);
-  --pill-on: #5E5CCF;
+  --sbg:  #252A45;
+  --sbdr: #3A4066;
+  --pill-on: #6A58E0;
   --pill-tc: #ffffff;
-  --logo-c:  #B2A4FF;
-  --logo-g:  linear-gradient(90deg, #7775F6, #B2A4FF);
-  --green:   #58D6AA;
-  --ring-s:  #B2A4FF;
+  --logo-c:  #B3A6FF;
+  --logo-g:  linear-gradient(90deg, #9B8CFF, #C9BFFF);
+  --green:   #4FD1A1;
+  --amber:   #F2B84B;
+  --red:     #FF8096;
+  --ring-s:  #9B8CFF;
 
-  --dot-on:  #7775F6;
-  --hm0: rgba(155, 164, 232, 0.07);
-  --hm1: rgba(119, 117, 246, 0.20);
-  --hm2: rgba(119, 117, 246, 0.42);
-  --hm3: rgba(119, 117, 246, 0.70);
-  --hm4: #B2A4FF;
+  --dot-on:  #9B8CFF;
+  --hm0: #252A45;
+  --hm1: rgba(155, 140, 255, 0.22);
+  --hm2: rgba(155, 140, 255, 0.45);
+  --hm3: rgba(155, 140, 255, 0.72);
+  --hm4: #B3A6FF;
 
-  --o1c: #7775F6; --o1o: .08;
-  --o2c: #8A2BE2; --o2o: .05;
-  --o3c: #A176F5; --o3o: .04;
+  --o1c: #9B8CFF; --o1o: .08;
+  --o2c: #6A58E0; --o2o: .05;
+  --o3c: #B3A6FF; --o3o: .04;
 
-  --push: #A176F5;
-  --pull: #B2A4FF;
-  --legs: #7775F6;
-  --core: #929AB9;
+  --push: #FF8096;
+  --pull: #B3A6FF;
+  --legs: #9B8CFF;
+  --core: #9AA2C0;
 
-  --nav-bg: rgba(8, 10, 24, 0.94);
-  --topbar-bg: rgba(13, 16, 35, 0.94);
-  --topbar-border: rgba(158, 168, 230, 0.12);
+  --nav-bg: #0B0D17;
+  --topbar-bg: #0B0D17;
+  --topbar-border: #2A2F4D;
 
   color-scheme: dark;
 }
@@ -154,6 +156,7 @@
   --card:    #FFFFFF;
   --card-2:  #E5EDFC;
   --border:  rgba(37, 99, 235, 0.11);
+  --border-strong: #5B7CC7;
   --bdr-hov: rgba(37, 99, 235, 0.28);
   --shadow:  0 4px 16px rgba(30, 58, 138, 0.05);
 
@@ -204,61 +207,6 @@
   color-scheme: light;
 }
 
-/* ─── 4. PERIWINKLE ─────────────────────────────────────────────────── */
-[data-theme="periwinkle"] {
-  --bg:      #0D1030;
-  --card:    rgba(20, 25, 68, 0.55);
-  --card-2:  rgba(129, 140, 248, 0.06);
-  --border:  rgba(129, 140, 248, 0.15);
-  --bdr-hov: rgba(165, 180, 252, 0.32);
-  --shadow:  0 8px 32px rgba(0,0,0,0.52), inset 0 1px 0 rgba(129,140,248,0.07);
-
-  --t1:  #EEF2FF;
-  --t2:  rgba(199, 210, 254, 0.84);
-  --t3:  #9CAACC;
-
-  --a1:  #818CF8;
-  --a2:  #A5B4FC;
-  --a3:  #C7D2FE;
-  --ag:  linear-gradient(135deg, #4F46E5 0%, #818CF8 50%, #C7D2FE 100%);
-
-  --bar:  linear-gradient(90deg, #4F46E5, #818CF8, #A5B4FC);
-  --bar2: #A5B4FC;
-  --bar3: #C7D2FE;
-  --bar4: #7DD3FC;
-
-  --sbg:  rgba(129, 140, 248, 0.07);
-  --sbdr: rgba(129, 140, 248, 0.18);
-  --pill-on: #4F46E5;
-  --pill-tc: #ffffff;
-  --logo-c:  #A5B4FC;
-  --logo-g:  linear-gradient(90deg, #818CF8, #C7D2FE);
-  --green:   #34D399;
-  --ring-s:  #818CF8;
-
-  --dot-on:  #818CF8;
-  --hm0: rgba(129, 140, 248, 0.06);
-  --hm1: rgba(129, 140, 248, 0.20);
-  --hm2: rgba(129, 140, 248, 0.42);
-  --hm3: rgba(79, 70, 229, 0.65);
-  --hm4: #4F46E5;
-
-  --o1c: #4F46E5; --o1o: .42;
-  --o2c: #7C3AED; --o2o: .28;
-  --o3c: #2563EB; --o3o: .20;
-
-  --push: #F43F5E;
-  --pull: #818CF8;
-  --legs: #6366F1;
-  --core: #4F46E5;
-
-  --nav-bg: rgba(13, 16, 48, 0.82);
-  --topbar-bg: rgba(13, 16, 48, 0.82);
-  --topbar-border: rgba(129, 140, 248, 0.15);
-
-  color-scheme: dark;
-}
-
 /* LOCK IN — opaque neutral surfaces, clear contrast, no decorative glow.
    Legacy gradient consumers retain a solid-color gradient for compatibility. */
 [data-theme="lock-in"] {
@@ -266,6 +214,7 @@
   --card: #141414;
   --card-2: #202020;
   --border: #383838;
+  --border-strong: #888888;
   --bdr-hov: #888888;
   --shadow: none;
   --t1: #F5F5F5;
@@ -357,15 +306,6 @@
     radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(14, 165, 233, 0.06) 0%, transparent 48%),
     #F0F9FF !important;
   filter: blur(80px) !important;
-}
-
-/* Periwinkle aurora */
-[data-theme="periwinkle"] body::before {
-  background:
-    radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(79, 70, 229, 0.35) 0%, transparent 54%),
-    radial-gradient(ellipse 50% 45% at -10% 102%, rgba(129, 140, 248, 0.20) 0%, transparent 50%),
-    radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(165, 180, 252, 0.14) 0%, transparent 48%),
-    #0D1030 !important;
 }
 
 /* Light theme card overrides */
@@ -612,53 +552,11 @@
   color: var(--text-primary) !important;
 }
 
-/* ─── 7. FOCUS MODE OVERRIDES ───────────────────────────────────────── */
-/* The legacy periwinkle id remains stable for stored preferences, but the
-   user-facing theme is Focus: cooler accents, quieter surfaces, and less glow. */
-[data-theme="periwinkle"] {
-  --bg: #0D1030;
-  --card: #171E3B;
-  --card-2: #202A4B;
-  --border: rgba(129, 140, 248, 0.10);
-  --bdr-hov: rgba(165, 180, 252, 0.18);
-  --a1: #5B8BF5;
-  --a2: #7DD3FC;
-  --a3: #A5B4FC;
-  --shadow: 0 4px 16px rgba(2, 4, 15, 0.12);
-  --ag: linear-gradient(135deg, #5B8BF5 0%, #7C8CF8 50%, #7DD3FC 100%);
-  --bar: linear-gradient(90deg, #5B8BF5, #7C8CF8, #7DD3FC);
-  --bar2: #7DD3FC;
-  --bar3: #7DD3FC;
-  --bar4: #64748B;
-  --sbg: rgba(91, 139, 245, 0.04);
-  --sbdr: rgba(125, 211, 252, 0.10);
-  --pill-on: #365DB7;
-  --logo-c: #7DD3FC;
-  --logo-g: linear-gradient(90deg, #5B8BF5, #7DD3FC);
-  --ring-s: #5B8BF5;
-  --o1o: .12;
-  --o2o: .08;
-  --o3o: .06;
-}
-
-[data-theme="periwinkle"] .card,
-[data-theme="periwinkle"] .ltg-card,
-[data-theme="periwinkle"] .level-card,
-[data-theme="periwinkle"] .xp-hero {
-  box-shadow: 0 8px 28px rgba(0,0,0,.22) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  backdrop-filter: blur(16px) !important;
-}
-
-[data-theme="periwinkle"] .nx-ambient-orb,
-[data-theme="periwinkle"] body::before { display: none !important; }
-
 /* Shared semantic layer wins over legacy liquid-amethyst aliases without
    removing any public token names. Components consume this in every theme. */
 :root,
-[data-theme="nexus-dark"],
+[data-theme="midnight"],
 [data-theme="arctic-white"],
-[data-theme="periwinkle"],
 [data-theme="lock-in"] {
   --bg-card: var(--card);
   --bg-secondary: var(--sbg);
@@ -691,7 +589,6 @@
   --light-accent: var(--a2);
   --cyan: var(--bar3);
   --border-soft: color-mix(in srgb, var(--border) 60%, transparent);
-  --border-strong: var(--bdr-hov);
   --border-lit: var(--bdr-hov);
   --glass-border: var(--border);
   --surface: var(--sbg);
@@ -730,22 +627,3 @@
   --accent-glow: none;
 }
 
-/* Legacy class name retained for persisted preferences and old selectors. */
-/* Periwinkle uses softer indigo tones for component highlights */
-[data-theme="periwinkle"] .ex-row.done {
-  background: rgba(129, 140, 248, 0.12) !important;
-  border-color: rgba(165, 180, 252, 0.38) !important;
-}
-[data-theme="periwinkle"] .habit-check.on {
-  background: linear-gradient(135deg, #4F46E5 0%, #818CF8 100%) !important;
-}
-[data-theme="periwinkle"] .mood-btn.on {
-  background: linear-gradient(135deg, rgba(79,70,229,0.25), rgba(129,140,248,0.25)) !important;
-}
-[data-theme="periwinkle"] .os-logo {
-  background: linear-gradient(90deg, #4F46E5 0%, #818CF8 50%, #4F46E5 100%) !important;
-  background-size: 200% !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-}

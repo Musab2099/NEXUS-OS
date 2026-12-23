@@ -29,9 +29,8 @@
 
   var THEME_ACTIONS = [
     { theme: 'lock-in', label: 'LOCK IN', keys: 'lock in dark black' },
-    { theme: 'nexus-dark', label: 'NEXUS Dark', keys: 'nexus dark amethyst' },
-    { theme: 'arctic-white', label: 'Arctic White', keys: 'arctic white light ice' },
-    { theme: 'periwinkle', label: 'Focus', keys: 'focus periwinkle indigo' }
+    { theme: 'midnight', label: 'Midnight', keys: 'midnight dark default' },
+    { theme: 'arctic-white', label: 'Arctic White', keys: 'arctic white light ice' }
   ];
 
   var html = document.documentElement;
