@@ -112,12 +112,20 @@ body{
   padding:0 24px 60px;
 }
 
+/* ─── DASHBOARD LAYOUT ──────────────────────────────── */
+.dash-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--gap);
+}
+.dash-layout > *{min-width:0}
+
 /* ─── GREETING ───────────────────────────────────────── */
-.greeting{margin:30px 0 22px}
+.greeting{margin:2px 0 0}
 .greeting-time{
-  font-size:10px;letter-spacing:.22em;
+  font-size:11px;letter-spacing:.18em;
   color:var(--text-secondary);text-transform:uppercase;
-  font-weight:600;margin-bottom:7px;
+  font-weight:700;margin-bottom:7px;
 }
 .greeting-h1{
   font-size:34px;font-weight:900;
@@ -148,29 +156,17 @@ body{
   transform:translateY(-2px);
 }
 
-/* ─── BENTO GRID ─────────────────────────────────────── */
-.bento{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:var(--gap);
-}
-.c-ring        {grid-column:span 1}
-.c-goals       {grid-column:span 2}
-.c-grind       {grid-column:span 1}
-.c-wellness    {grid-column:span 1}
-.c-gym         {grid-column:span 2}  .c-calisthenics{grid-column:span 1}
-  .c-skills      {grid-column:span 1}  .c-stat      {grid-column:span 1}
-  .c-pulse {grid-column:span 2}
-  .c-streak,.c-facescan,.c-brain {grid-column:span 1}
+/* ─── CARD GRID ITEMS ───────────────────────────────── */
+.c-ring,.c-goals,.c-grind,.c-wellness,.c-gym,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain,.more-stats{grid-column:1/-1}
 
   .brain-card-bars { display:grid; gap:7px; margin:12px 0 16px; }
-  .brain-mini-row { display:grid; grid-template-columns:54px 1fr 32px; align-items:center; gap:8px; font-size:11px; color:var(--text-secondary); }
+  .brain-mini-row { display:grid; grid-template-columns:58px 1fr 36px; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); }
   .brain-mini-row strong { color:var(--text-primary); text-align:right; font-variant-numeric:tabular-nums; }
   .brain-mini-track { height:5px; border-radius:999px; background:color-mix(in srgb,var(--text-primary) 9%,transparent); overflow:hidden; }
   .brain-mini-fill { height:100%; border-radius:999px; background:var(--bar); }
   .brain-card-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-  .brain-card-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:var(--r-pill); border:1px solid var(--border); background:var(--sbg); color:var(--text-primary); font-size:10px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
-  .brain-card-action { position:relative; z-index:1; display:inline-flex; align-items:center; gap:7px; min-height:42px; border:1px solid var(--border); border-radius:10px; padding:9px 13px; background:var(--sbg); color:var(--text-primary); font-size:11.5px; font-weight:700; }
+  .brain-card-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:var(--r-pill); border:1px solid var(--border); background:var(--sbg); color:var(--text-primary); font-size:12px; font-weight:600; letter-spacing:.02em; white-space:nowrap; }
+  .brain-card-action { position:relative; z-index:1; display:inline-flex; align-items:center; gap:7px; min-height:42px; border:1px solid var(--border); border-radius:10px; padding:9px 13px; background:var(--sbg); color:var(--text-primary); font-size:12px; font-weight:700; }
 
   .pulse-card, .facescan-card { min-height: 220px; }
   .pulse-layout { display:flex; align-items:center; gap:26px; }
@@ -179,32 +175,33 @@ body{
   .pulse-ring circle { fill:none; stroke-linecap:round; }
   .pulse-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .pulse-score { color:var(--text-primary); font-size:40px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
-  .pulse-unit { margin-top:5px; color:var(--text-secondary); font-size:9px; letter-spacing:.13em; text-transform:uppercase; }
+  .pulse-unit { margin-top:5px; color:var(--text-secondary); font-size:11px; letter-spacing:.13em; text-transform:uppercase; }
   .pulse-copy { min-width:0; flex:1; }
   .pulse-copy h2 { margin-bottom:5px; }
-  .pulse-copy p { color:var(--text-secondary); font-size:11px; line-height:1.55; }
+  .pulse-copy p { color:var(--text-secondary); font-size:12px; line-height:1.55; }
   .pulse-breakdown { display:grid; gap:8px; margin-top:14px; }
-  .pulse-line { display:flex; justify-content:space-between; gap:12px; color:var(--text-secondary); font-size:10px; }
+  .pulse-line { display:flex; justify-content:space-between; gap:12px; color:var(--text-secondary); font-size:12px; }
   .pulse-line strong { color:var(--text-primary); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .ovr-progression { margin-top:17px; padding-top:14px; border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent); }
   .ovr-rank-row,.ovr-xp-label,.ovr-xp-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .ovr-rank-row { margin-bottom:9px; }
-  .ovr-level { color:var(--a2); font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-  .ovr-rank { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border:1px solid color-mix(in srgb,var(--a2) 35%,var(--border)); border-radius:999px; background:color-mix(in srgb,var(--a1) 12%,transparent); color:var(--text-primary); font-size:9px; font-weight:800; letter-spacing:.09em; }
-  .ovr-xp-label,.ovr-xp-foot { color:var(--text-secondary); font-size:9px; }
-  .ovr-xp-label strong { color:var(--text-primary); font-size:10px; font-variant-numeric:tabular-nums; }
+  .ovr-level { color:var(--a1); font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  .ovr-rank { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border:1px solid color-mix(in srgb,var(--a2) 35%,var(--border)); border-radius:999px; background:color-mix(in srgb,var(--a1) 12%,transparent); color:var(--text-primary); font-size:11px; font-weight:800; letter-spacing:.05em; }
+  .ovr-xp-label,.ovr-xp-foot { color:var(--text-secondary); font-size:12px; }
+  .ovr-xp-label strong { color:var(--text-primary); font-size:12px; font-variant-numeric:tabular-nums; }
   .ovr-xp-track { height:7px; margin:7px 0; overflow:hidden; border-radius:999px; background:color-mix(in srgb,var(--text-primary) 8%,transparent); }
   .ovr-xp-fill { width:100%; height:100%; border-radius:inherit; transform:scaleX(0); transform-origin:left; background:var(--ag); transition:transform .7s cubic-bezier(.2,.8,.2,1); }
   .ovr-xp-foot span:last-child { text-align:right; }
-  .week-strip { margin:18px 0 16px; padding:17px 20px; border-radius:18px; }
+  .week-strip { margin:0; padding:17px 20px; border-radius:18px; }
   .week-strip-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
   .week-strip-title { margin-top:4px; font-size:16px; font-weight:750; letter-spacing:-.02em; }
-  .week-strip-summary { color:var(--text-secondary); font-size:11px; text-align:right; }
+  .week-strip-summary { color:var(--text-secondary); font-size:12px; text-align:right; }
   .week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
   .week-day { display:grid; justify-items:center; gap:7px; padding:9px 4px; border:1px solid var(--border); border-radius:13px; background:var(--sbg); color:var(--text-secondary); }
-  .week-day.is-today { border-color:color-mix(in srgb,var(--a2) 55%,var(--border)); background:color-mix(in srgb,var(--a1) 16%,var(--sbg)); color:var(--text-primary); }
-  .week-day.is-future { opacity:.56; }
-  .week-day-label { font-size:9px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+  .week-day.is-today { border-color:var(--a2); background:var(--card-2); color:var(--text-primary); }
+  .week-day.is-future { color:var(--text-tertiary); background:transparent; }
+  .week-day.is-future .week-day-mark { opacity:.35; }
+  .week-day-label { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
   .week-day-date { font-size:14px; font-weight:750; font-variant-numeric:tabular-nums; }
   .week-day-mark { width:7px; height:7px; border-radius:50%; background:color-mix(in srgb,var(--text-secondary) 24%,transparent); }
   .week-day.has-activity .week-day-mark { background:var(--a2); box-shadow:0 0 10px color-mix(in srgb,var(--a2) 70%,transparent); }
@@ -212,19 +209,18 @@ body{
   .streak-list { display:grid; gap:8px; }
   .streak-row { display:flex; align-items:center; gap:9px; min-width:0; padding:8px 9px; border:1px solid color-mix(in srgb,var(--border) 72%,transparent); border-radius:11px; background:color-mix(in srgb,var(--sbg) 72%,transparent); }
   .streak-row-icon { width:24px; text-align:center; font-size:14px; flex:0 0 auto; }
-  .streak-row-name { min-width:0; flex:1; overflow:hidden; color:var(--text-secondary); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
-  .streak-row-value { color:var(--text-primary); font-size:11px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .streak-empty { color:var(--text-secondary); font-size:11px; line-height:1.5; padding:6px 2px; }
+  .streak-row-name { min-width:0; flex:1; overflow:hidden; color:var(--text-secondary); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+  .streak-row-value { color:var(--text-primary); font-size:12px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .streak-empty { color:var(--text-secondary); font-size:12px; line-height:1.5; padding:6px 2px; }
   .c-streak { cursor:default; }
   .c-streak:hover { transform:translateY(-2px); }
   .c-streak .streak-row { transition:background .18s ease; }
   .c-streak .streak-row:hover { background:var(--sbg); }
   .facescan-card { position:relative; overflow:hidden; }
-  .facescan-card::after { content:''; position:absolute; right:-32px; bottom:-42px; width:150px; height:150px; border:1px solid color-mix(in srgb,var(--cyan) 28%,transparent); border-radius:50%; box-shadow:0 0 0 18px color-mix(in srgb,var(--cyan) 5%,transparent),0 0 40px color-mix(in srgb,var(--cyan) 16%,transparent); pointer-events:none; }
-  .facescan-status { display:flex; align-items:center; gap:7px; color:var(--text-secondary); font-size:11px; margin:12px 0 18px; }
+  .facescan-status { display:flex; align-items:center; gap:7px; color:var(--text-secondary); font-size:12px; margin:12px 0 18px; }
   .facescan-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 10px currentColor; }
-  .facescan-dot.is-overdue { background:var(--cyan); }
-  .facescan-action { position:relative; z-index:1; display:inline-flex; align-items:center; gap:7px; border:1px solid color-mix(in srgb,var(--cyan) 38%,var(--glass-border)); border-radius:10px; padding:9px 12px; background:color-mix(in srgb,var(--cyan) 9%,transparent); color:var(--text-primary); font-size:11px; font-weight:700; }
+  .facescan-dot.is-overdue { background:var(--amber); }
+  .facescan-action { position:relative; z-index:1; display:inline-flex; align-items:center; gap:7px; border:1px solid color-mix(in srgb,var(--a2) 38%,var(--border)); border-radius:10px; padding:9px 12px; background:color-mix(in srgb,var(--a2) 9%,var(--card)); color:var(--text-primary); font-size:12px; font-weight:700; }
   .facescan-trend { position:relative; z-index:1; display:flex; align-items:flex-end; gap:4px; height:30px; margin:0 0 16px; }
   .facescan-trend[hidden] { display:none; }
   .facescan-bar { display:flex; align-items:flex-end; flex:1; height:100%; border-radius:5px; background:color-mix(in srgb,var(--text-secondary) 8%,transparent); }
@@ -242,15 +238,16 @@ body{
   margin-bottom:14px;
 }
 .card-eyebrow{
-  font-size:9px;letter-spacing:.24em;
-  color:var(--text-secondary);text-transform:uppercase;font-weight:600;
+  font-size:11px;letter-spacing:.16em;
+  color:var(--text-secondary);text-transform:uppercase;font-weight:700;
 }
-.card-icon{
-  width:30px;height:30px;border-radius:9px;
-  background:rgba(124,58,237,.14);
-  border:1px solid rgba(124,58,237,.22);
-  display:flex;align-items:center;justify-content:center;
-  font-size:15px;flex-shrink:0;
+.card-ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;flex-shrink:0;color:var(--text-secondary);
+}
+.card-ico svg,.qa-icon svg{
+  width:100%;height:100%;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
 }
 .card-h{
   font-size:20px;font-weight:700;
@@ -272,7 +269,7 @@ body{
 .prog-name{font-size:12px;font-weight:500;color:var(--text-primary)}
 .prog-pct{font-size:11px;color:var(--text-secondary)}
 .prog-track{
-  height:5px;background:rgba(255,255,255,.07);
+  height:5px;background:color-mix(in srgb,var(--t1) 8%,transparent);
   border-radius:3px;overflow:hidden;
 }
 .prog-fill{
@@ -297,12 +294,12 @@ body{
 .stat-n.c{color:var(--indigo, #B026FF)}
 .stat-n.g{color:var(--green)}
 .stat-k{
-  font-size:9.5px;color:var(--text-secondary);
-  letter-spacing:.11em;text-transform:uppercase;
+  font-size:11px;color:var(--text-secondary);
+  letter-spacing:.08em;text-transform:uppercase;
 }
 
 /* ─── DIVIDER ────────────────────────────────────────── */
-.div{height:1px;background:rgba(167,139,250,.08);margin:14px 0}
+.div{height:1px;background:color-mix(in srgb,var(--border) 70%,transparent);margin:14px 0}
 
 /* ─── BADGE ──────────────────────────────────────────── */
 .badge{
@@ -311,10 +308,10 @@ body{
   font-size:10px;font-weight:600;letter-spacing:.05em;
   white-space:nowrap;
 }
-.badge-g{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.24);color:#34D399}
-.badge-a{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.24);color:#FCD34D}
-.badge-v{background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.26);color:var(--violet)}
-.badge-c{background:rgba(176,38,255,.1);border:1px solid rgba(176,38,255,.24);color:var(--magenta)}
+.badge-g{background:var(--sbg);border:1px solid color-mix(in srgb,var(--green) 24%,var(--border));color:var(--green)}
+.badge-a{background:color-mix(in srgb,var(--amber) 10%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 24%,var(--border));color:var(--amber)}
+.badge-v{background:color-mix(in srgb,var(--a1) 12%,var(--card));border:1px solid color-mix(in srgb,var(--a1) 26%,var(--border));color:var(--a2)}
+.badge-c{background:color-mix(in srgb,var(--a3) 10%,var(--card));border:1px solid color-mix(in srgb,var(--a3) 24%,var(--border));color:var(--a3)}
 
 /* ─── RING ───────────────────────────────────────────── */
 .ring-wrap{display:flex;align-items:center;gap:16px;margin-bottom:16px}
@@ -325,7 +322,7 @@ body{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
 .ring-val{font-size:16px;font-weight:700;color:var(--text-primary)}
-.ring-unit{font-size:9px;color:var(--text-secondary)}
+.ring-unit{font-size:12px;color:var(--text-secondary)}
 
 /* ─── DAY RING HERO (merged) ─────────────────────────── */
 .ring-hero-card{
@@ -339,25 +336,25 @@ body{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
 .ring-pct{font-size:20px;font-weight:800;color:var(--text-primary)}
-.ring-phase{font-size:8px;letter-spacing:.16em;color:var(--text-secondary);text-transform:uppercase;margin-top:2px}
-.ring-clock{font-size:9px;color:var(--text-secondary);margin-top:2px}
-.ring-info{flex:1}
+.ring-phase{font-size:11px;letter-spacing:.12em;color:var(--text-secondary);text-transform:uppercase;margin-top:2px}
+.ring-clock{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.ring-info{flex:1;min-width:0}
 .ring-status{font-size:13px;font-weight:600;color:var(--text-primary)}
-.ring-remaining{font-size:11px;color:var(--text-secondary);margin-top:4px}
-.ring-hours{font-size:10px;color:var(--text-secondary);margin-top:3px}
+.ring-remaining{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.ring-hours{font-size:12px;color:var(--text-secondary);margin-top:3px}
 .ring-settings-btn{
-  background:rgba(124,58,237,.12);
-  border:1px solid rgba(124,58,237,.22);
+  background:var(--sbg);
+  border:1px solid var(--border);
   border-radius:8px;
   color:var(--text-secondary);
   font-size:13px;
   padding:4px 8px;
   margin-left:8px;
-  transition:all .18s;
+  transition:border-color .18s,background .18s,color .18s;
 }
 .ring-settings-btn:hover{
-  background:rgba(124,58,237,.25);
-  border-color:rgba(167,139,250,.45);
+  background:var(--card-2);
+  border-color:var(--bdr-hov);
   color:var(--text-primary);
 }
 .ring-status-row{display:flex;align-items:center}
@@ -371,7 +368,7 @@ body{
 .xp-today b{color:var(--violet);font-weight:600}
 .xp-lim{font-size:10px;color:var(--text-secondary)}
 .xp-track{
-  height:8px;background:rgba(255,255,255,.06);
+  height:8px;background:color-mix(in srgb,var(--t1) 8%,transparent);
   border-radius:4px;overflow:hidden;
 }
 .xp-fill{
@@ -400,8 +397,8 @@ body{
 .skill-dots{display:flex;gap:4px}
 .dot{
   width:9px;height:9px;border-radius:50%;
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.1);
+  background:color-mix(in srgb,var(--t1) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--t1) 10%,transparent);
   transition:background .3s;
 }
 .dot.on-v{background:var(--amethyst);border-color:var(--amethyst);box-shadow:0 0 6px rgba(124,58,237,.5)}
@@ -410,7 +407,7 @@ body{
 /* ─── HEATMAP ────────────────────────────────────────── */
 .heatmap{display:flex;gap:3px}
 .hm-col{display:flex;flex-direction:column;gap:3px}
-.hm-c{width:11px;height:11px;border-radius:2px;background:rgba(255,255,255,.05)}
+.hm-c{width:11px;height:11px;border-radius:2px;background:var(--hm0)}
 .hm-c.l1{background:rgba(124,58,237,.18)}
 .hm-c.l2{background:rgba(124,58,237,.4)}
 .hm-c.l3{background:rgba(124,58,237,.65)}
@@ -425,7 +422,7 @@ body{
 .meta-k{font-size:12px;color:var(--text-secondary)}
 .meta-v{font-size:12px;font-weight:600}
 .v-v{color:var(--violet)}
-.v-g{color:#34D399}
+.v-g{color:var(--green)}
 .v-c{color:var(--indigo, #B026FF)}
 .v-m{color:var(--text-secondary)}
 
@@ -455,8 +452,8 @@ body{
   margin-bottom:14px;
 }
 .ltg-eyebrow{
-  font-size:9px;letter-spacing:.24em;
-  color:var(--text-secondary);text-transform:uppercase;font-weight:600;
+  font-size:11px;letter-spacing:.16em;
+  color:var(--text-secondary);text-transform:uppercase;font-weight:700;
 }
 .ltg-add-btn{
   width:32px;height:32px;border-radius:10px;
@@ -493,7 +490,7 @@ body{
   margin-bottom:8px;
 }
 .ltg-row-title{font-size:13px;font-weight:600;color:var(--text-primary)}
-.ltg-row-nums{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.ltg-row-nums{font-size:12px;color:var(--text-secondary);margin-top:2px}
 .ltg-pct-badge{
   background:rgba(124,58,237,.16);color:#C4B5FD;
   font-size:11px;font-weight:700;
@@ -674,8 +671,9 @@ body{
 }
 .quick-actions {
   display: grid;
-  gap: 14px;
-  margin: 0 0 24px;
+  gap: 10px;
+  margin: 0;
+  min-width: 0;
 }
 .quick-actions-heading {
   display: flex;
@@ -685,25 +683,25 @@ body{
 }
 .quick-actions-eyebrow {
   color: var(--a2);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: .2em;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
 .quick-actions-title {
   margin-top: 3px;
   color: var(--t1);
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: -.05em;
+  letter-spacing: -.04em;
   line-height: 1.05;
 }
 .quick-actions-note {
   max-width: 240px;
   color: var(--t2);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.45;
   text-align: right;
 }
 .quick-actions-grid {
@@ -741,41 +739,108 @@ body{
 }
 .qa-icon {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   place-items: center;
+  padding: 8px;
   border: 1px solid color-mix(in srgb, var(--a2) 22%, var(--border));
-  border-radius: 13px;
+  border-radius: 11px;
   background: color-mix(in srgb, var(--a1) 16%, var(--sbg));
-  font-size: 19px;
+  color: var(--a2);
 }
 .qa-copy {
   display: grid;
   min-width: 0;
-  gap: 3px;
+  gap: 2px;
 }
 .qa-copy strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -.01em;
 }
 .qa-copy small {
   color: var(--t2);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.35;
 }
 .qa-arrow {
   margin-left: auto;
-  color: var(--a2);
+  color: var(--a1);
   font-size: 14px;
 }
 
 .manage-goals-btn {
   width: 100%;
+  min-height: 44px;
   margin-top: 16px;
-  padding: 8px;
-  font-size: 11px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+/* ─── MORE STATS (native details, closed by default) ─── */
+.more-stats {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--card-hi), var(--shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  overflow: hidden;
+}
+.more-stats-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 16px 20px;
+  border-radius: var(--r-card);
+  cursor: pointer;
+  list-style: none;
+}
+.more-stats-summary::-webkit-details-marker { display: none; }
+.more-stats-copy { display: grid; gap: 4px; min-width: 0; }
+.more-stats-title { color: var(--t2); font-size: 12px; line-height: 1.4; }
+.more-stats-cue {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--sbg);
+  color: var(--t2);
+}
+.more-stats-cue::before,
+.more-stats-cue::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.more-stats-cue::after { transform: translate(-50%, -50%) rotate(90deg); }
+.more-stats[open] .more-stats-cue::after { transform: translate(-50%, -50%) rotate(0deg); }
+.more-stats-summary:focus-visible { outline: 2px solid var(--a2); outline-offset: -2px; }
+.more-stats:not([open]) > .more-stats-grid { display: none; }
+.more-stats-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  padding: 0 12px 12px;
+}
+.more-stats-grid > * { min-width: 0; grid-column: auto; }
+.ltg-block { grid-column: 1 / -1; }
+.ltg-block .section-eye { margin: 6px 0 12px; }
+.ltg-block .ltg-card { padding: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  .more-stats-cue::after { transition: none; }
 }
 .grind-badge {
   margin-bottom: 18px;
@@ -792,7 +857,7 @@ body{
   border-radius: 999px;
   background: var(--sbg);
   color: var(--text-secondary);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .025em;
   white-space: nowrap;
@@ -832,8 +897,8 @@ body{
 .card-caption {
   margin: 4px 0 18px;
   color: var(--text-secondary);
-  font-size: 10px;
-  letter-spacing: .14em;
+  font-size: 11px;
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 
@@ -878,8 +943,8 @@ body{
 .heatmap-label {
   margin-bottom: 7px;
   color: var(--text-secondary);
-  font-size: 9px;
-  letter-spacing: .16em;
+  font-size: 11px;
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 
@@ -928,24 +993,34 @@ body{
 .d7{animation-delay:.47s}
 
 /* ─── RESPONSIVE ─────────────────────────────────────── */
-@media(max-width:780px){
-  .bento{grid-template-columns:1fr 1fr}
-  .c-goals,.c-gym,.c-pulse{grid-column:span 2}
-  .c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-streak,.c-facescan,.c-brain{grid-column:span 1}
+@media(min-width:521px) and (max-width:1023px){
+  .dash-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-layout > *{grid-column:span 1}
+  .dash-layout > .greeting{order:1;grid-column:1/-1;margin:0}
+  .dash-layout > .quick-actions{order:2;grid-column:1/-1}
+  .dash-layout > .c-pulse{order:3;grid-column:1/-1}
+  .dash-layout > .c-ring{order:4}
+  .dash-layout > .week-strip{order:5}
+  .dash-layout > .c-goals{order:6;grid-column:1/-1}
+  .dash-layout > .c-grind{order:7}
+  .dash-layout > .c-wellness{order:8}
+  .dash-layout > .c-gym{order:9;grid-column:1/-1}
+  .dash-layout > .c-calisthenics{order:10}
+  .dash-layout > .c-brain{order:11}
+  .dash-layout > .more-stats{order:12;grid-column:1/-1}
+  .more-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 var(--sp-4) var(--sp-4)}
 }
 @media(max-width:520px){
-  .quick-actions { gap: 11px; }
-  .quick-actions-title { font-size: 23px; }
-  .quick-actions-note { max-width: 145px; font-size: 10px; }
+  .quick-actions { gap: 9px; }
+  .quick-actions-heading { align-items: flex-start; }
+  .quick-actions-title { font-size: 18px; }
+  .quick-actions-note { display: none; }
   .quick-actions-grid { gap: 8px; }
-  .quick-actions-grid .qa-btn { min-height: 112px; align-items: flex-start; flex-direction: column; gap: 9px; padding: 11px; border-radius: 15px; }
-  .qa-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
-  .qa-copy { gap: 2px; }
-  .qa-copy strong { font-size: 11px; }
-  .qa-copy small { font-size: 8px; }
-  .qa-arrow { position: absolute; right: 10px; bottom: 10px; font-size: 12px; }
-  .bento{grid-template-columns:1fr}
-  .c-goals,.c-gym,.c-ring,.c-grind,.c-wellness,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain{grid-column:span 1}
+  .quick-actions-grid .qa-btn { min-height: 64px; align-items: center; flex-direction: row; gap: 8px; padding: 9px; border-radius: 14px; }
+  .qa-icon { width: 32px; height: 32px; border-radius: 9px; padding: 7px; }
+  .qa-copy strong { font-size: 12px; }
+  .qa-copy small { display: none; }
+  .qa-arrow { margin-left: auto; font-size: 14px; }
   .greeting-h1{font-size:26px}
   .big-n{font-size:34px}
   .ring-hero-card{flex-direction:row;align-items:center;gap:14px;padding:16px}
@@ -955,19 +1030,17 @@ body{
   .week-strip{padding:14px 12px}
   .week-days{gap:5px}
   .week-day{padding:8px 2px;border-radius:10px}
-  .week-day-label{font-size:8px}
   .week-day-date{font-size:12px}
-  .week-strip-summary{max-width:45%;font-size:10px}
+  .week-strip-summary{max-width:45%;font-size:12px}
   .pulse-layout{align-items:center;gap:18px}
   .pulse-ring{width:116px;height:116px}
   .pulse-score{font-size:32px}
+  .more-stats-summary{padding:14px 16px}
+  .more-stats-grid{padding:0 12px 12px}
 }
 @media(max-width:360px){
-  .quick-actions-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
-  .quick-actions-note { max-width: none; text-align: left; }
-  .quick-actions-grid .qa-btn { min-height: 92px; padding: 9px; }
-  .qa-copy small { display: none; }
-  .qa-icon { width: 32px; height: 32px; }
+  .quick-actions-grid .qa-btn { min-height: 60px; padding: 8px; }
+  .qa-icon { width: 28px; height: 28px; }
   .ring-hero-card { gap: 10px; padding: 13px; }
   .ring-hero-svg { width: 76px; height: 76px; }
   .pulse-layout{align-items:flex-start;flex-direction:column}
@@ -1046,6 +1119,7 @@ body{
   <div class="orb orb-3"></div>
 </div>
 
+  <main class="dash-layout" aria-label="NEXUS dashboard">
   <!-- ── GREETING ── -->
   <header class="greeting reveal d0">
     <p class="greeting-time" id="greeting-time">Good morning</p>
@@ -1064,31 +1138,28 @@ body{
       <p class="quick-actions-note">Small actions. Real momentum. Log one and keep your day moving.</p>
     </div>
     <div class="quick-actions-grid">
-      <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true">💪</span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-      <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true">😴</span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-      <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true">😊</span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+      <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-workout"></use></svg></span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+      <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+      <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-facescan"></use></svg></span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
     </div>
   </section>
 
-  <!-- ── BENTO GRID ── -->
-  <main class="bento" aria-label="NEXUS dashboard">
-    <!-- ── DAY RING ── -->
-      <!-- DAY RING — 1 col -->
+  <!-- ── DAY RING ── -->
     <article class="glass card ring-hero-card c-ring reveal d1" aria-label="Day ring module">
       <div class="ring-hero-svg">
         <svg viewBox="0 0 120 120">
           <defs>
             <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#7C3AED"/>
-              <stop offset="50%" stop-color="#B026FF"/>
-              <stop offset="100%" stop-color="#FF1493"/>
+              <stop offset="0%" stop-color="var(--a1)"/>
+              <stop offset="50%" stop-color="var(--a2)"/>
+              <stop offset="100%" stop-color="var(--a3)"/>
             </linearGradient>
             <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3" result="blur"/>
               <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="6"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
           <circle cx="60" cy="60" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="6"
                   id="dayRingFill" filter="url(#ringGlow)" stroke-linecap="round"/>
         </svg>
@@ -1112,7 +1183,6 @@ body{
     <article class="glass card pulse-card c-pulse reveal d1" aria-label="NEXUS composite progress score">
       <div class="card-top">
         <span class="card-eyebrow">NEXUS Rating</span>
-        <div class="card-icon" aria-hidden="true">◌</div>
       </div>
       <div class="pulse-layout">
         <div class="pulse-ring">
@@ -1139,7 +1209,7 @@ body{
     <article class="glass card c-goals reveal d2" id="goals-section" aria-label="Goals module">
       <div class="card-top">
         <span class="card-eyebrow">Goals</span>
-        <div class="card-icon" aria-hidden="true">🎯</div>
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-goals"></use></svg></span>
       </div>
       <h2 class="card-h" id="goalsCardTitle">Active Goals</h2>
       <p class="card-sub" id="goalsCardSub">Loading…</p>
@@ -1154,7 +1224,7 @@ body{
     <article class="glass card c-grind reveal d3" aria-label="Grind log module" onclick="window.location='/grind'">
       <div class="card-top">
         <span class="card-eyebrow">Grind Log</span>
-        <div class="card-icon" aria-hidden="true">⚡</div>
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-grind"></use></svg></span>
       </div>
       <h2 class="card-h" id="grindDay">Day —</h2>
       <p class="card-sub">Current streak</p>
@@ -1179,7 +1249,7 @@ body{
     <article class="glass card c-wellness reveal d4" aria-label="Wellness hub module" onclick="window.location='/health'">
       <div class="card-top">
         <span class="card-eyebrow">Wellness Hub</span>
-        <div class="card-icon" aria-hidden="true">💙</div>
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span>
       </div>
       <h2 class="card-h" id="wellnessTitle">Recovery</h2>
       <p class="card-sub" id="wellnessSub">—</p>
@@ -1187,8 +1257,8 @@ body{
       <div class="ring-wrap">
         <div class="ring" aria-label="Sleep quality">
           <svg width="72" height="72" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
-            <circle cx="36" cy="36" r="29" fill="none" stroke="var(--amethyst, #7C3AED)" stroke-width="6"
+            <circle cx="36" cy="36" r="29" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
+            <circle cx="36" cy="36" r="29" fill="none" stroke="var(--a1)" stroke-width="6"
                     id="wellnessRingFill" stroke-dasharray="182.2" stroke-dashoffset="182.2"
                     stroke-linecap="round"/>
           </svg>
@@ -1212,7 +1282,7 @@ body{
     <article class="glass card c-gym reveal d5" aria-label="Gym tracker module" onclick="window.location='/gym'">
       <div class="card-top">
         <span class="card-eyebrow">Gym Tracker</span>
-        <div class="card-icon" aria-hidden="true">💪</div>
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-gym"></use></svg></span>
       </div>
       <div class="gym-card-layout">
         <div>
@@ -1232,63 +1302,18 @@ body{
     <article class="glass card c-calisthenics reveal d6" aria-label="Calisthenics module" onclick="window.location='/skills'">
       <div class="card-top">
         <span class="card-eyebrow">Calisthenics</span>
-        <div class="card-icon" aria-hidden="true">🤸</div>
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-calisthenics"></use></svg></span>
       </div>
       <h2 class="card-h">Skills</h2>
       <p class="card-sub" id="caliSub">—</p>
       <div class="skill-list" id="caliSkills"></div>
     </article>
 
-    <!-- ── HIGHLIGHTS ── -->
-    <!-- HIGHLIGHTS — 1 col -->
-    <article class="glass card c-skills reveal d7" aria-label="Weekly highlights">
-      <div class="card-top">
-        <span class="card-eyebrow">This week</span>
-        <div class="card-icon" aria-hidden="true">📈</div>
-      </div>
-      <h2 class="card-h">Highlights</h2>
-      <p class="card-sub">7-day snapshot</p>
-      <div class="meta-list" id="weeklyHighlights"></div>
-    </article>
-
-    <!-- ── HABIT & ACTIVITY STREAKS ── -->
-    <article class="glass card c-streak reveal d7" aria-label="Habit and activity streaks">
-      <div class="card-top"><span class="card-eyebrow">Consistency</span><div class="card-icon" aria-hidden="true">🔥</div></div>
-      <h2 class="card-h">Current streaks</h2>
-      <p class="card-sub" id="streakCardSub">From your logged days</p>
-      <div class="streak-list" id="streakList" aria-live="polite"></div>
-    </article>
-
-    <!-- ── FACESCAN ── -->
-    <!-- FACESCAN WEEKLY CHECK-IN — 1 col -->
-    <article class="glass card facescan-card c-facescan reveal d7" aria-label="FaceScan weekly check-in" onclick="window.location='/facescan'">
-      <div class="card-top"><span class="card-eyebrow">Weekly Check-in</span><div class="card-icon" aria-hidden="true">◉</div></div>
-      <h2 class="card-h">FaceScan AI</h2>
-      <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
-      <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
-      <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
-      <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
-    </article>
-
-    <!-- ── NEXUS STATS ── -->
-    <!-- NEXUS STATS — 1 col -->
-    <article class="glass card c-stat reveal d7" aria-label="NEXUS system stats">
-      <div class="card-top">
-        <span class="card-eyebrow">NEXUS</span>
-        <div class="card-icon" aria-hidden="true">◈</div>
-      </div>
-      <div class="big-n" id="nexusStreak">—</div>
-      <p class="card-caption streak-caption">Day streak</p>
-      <div class="div"></div>
-      <div class="meta-list" id="nexusStats"></div>
-    </article>
-
     <!-- ── BRAIN ── -->
-    <!-- BRAIN — 1 col -->
     <article class="glass card c-brain reveal d7" aria-label="Brain neural tracker module" onclick="window.location='/brain'">
       <div class="card-top">
         <span class="card-eyebrow">Neural System</span>
-        <div class="card-icon" aria-hidden="true">🧠</div>
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-brain"></use></svg></span>
       </div>
       <h2 class="card-h">Brain</h2>
       <p class="card-sub" id="brainCardSub">Daily reflection · 0-day streak</p>
@@ -1299,18 +1324,68 @@ body{
       </div>
     </article>
 
-  </main>
+    <!-- ── MORE STATS (tertiary, collapsed by default) ── -->
+    <details class="more-stats reveal d7" id="moreStats">
+      <summary class="more-stats-summary">
+        <span class="more-stats-copy"><span class="card-eyebrow">More stats</span><span class="more-stats-title">Streaks, FaceScan, highlights, NEXUS stats and long-term goals</span></span>
+        <span class="more-stats-cue" aria-hidden="true"></span>
+      </summary>
+      <div class="more-stats-grid">
+        <!-- ── HABIT & ACTIVITY STREAKS ── -->
+        <article class="glass card c-streak reveal d7" aria-label="Habit and activity streaks">
+          <div class="card-top"><span class="card-eyebrow">Consistency</span></div>
+          <h2 class="card-h">Current streaks</h2>
+          <p class="card-sub" id="streakCardSub">From your logged days</p>
+          <div class="streak-list" id="streakList" aria-live="polite"></div>
+        </article>
 
-  <!-- ── LONG TERM GOALS SECTION ── -->
-  <div class="section-eye" id="ltgSectionEye">Long-term goals</div>
-  <div class="ltg-card" id="ltgCard">
-    <div class="ltg-header">
-      <div class="ltg-eyebrow" id="ltgEyebrow">Goals</div>
-      <button type="button" class="ltg-add-btn" id="ltgAddBtn" aria-label="Add a goal">+</button>
-    </div>
-    <ul id="ltgList" class="ltg-list"></ul>
-    <div id="ltgEmpty" class="ltg-empty">No long-term goals yet — tap + to add one.</div>
-  </div>
+        <!-- ── FACESCAN ── -->
+        <article class="glass card facescan-card c-facescan reveal d7" aria-label="FaceScan weekly check-in" onclick="window.location='/facescan'">
+          <div class="card-top"><span class="card-eyebrow">Weekly Check-in</span></div>
+          <h2 class="card-h">FaceScan AI</h2>
+          <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
+          <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
+          <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
+          <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
+        </article>
+
+        <!-- ── HIGHLIGHTS ── -->
+        <article class="glass card c-skills reveal d7" aria-label="Weekly highlights">
+          <div class="card-top">
+            <span class="card-eyebrow">This week</span>
+          </div>
+          <h2 class="card-h">Highlights</h2>
+          <p class="card-sub">7-day snapshot</p>
+          <div class="meta-list" id="weeklyHighlights"></div>
+        </article>
+
+        <!-- ── NEXUS STATS ── -->
+        <article class="glass card c-stat reveal d7" aria-label="NEXUS system stats">
+          <div class="card-top">
+            <span class="card-eyebrow">NEXUS</span>
+          </div>
+          <div class="big-n" id="nexusStreak">—</div>
+          <p class="card-caption streak-caption">Day streak</p>
+          <div class="div"></div>
+          <div class="meta-list" id="nexusStats"></div>
+        </article>
+
+        <!-- ── LONG TERM GOALS SECTION ── -->
+        <div class="ltg-block" id="ltgSectionEye">
+          <div class="section-eye">Long-term goals</div>
+          <div class="ltg-card" id="ltgCard">
+            <div class="ltg-header">
+              <div class="ltg-eyebrow" id="ltgEyebrow">Goals</div>
+              <button type="button" class="ltg-add-btn" id="ltgAddBtn" aria-label="Add a goal">+</button>
+            </div>
+            <ul id="ltgList" class="ltg-list"></ul>
+            <div id="ltgEmpty" class="ltg-empty">No long-term goals yet — tap + to add one.</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+  </main>
 
   <!-- WAKE/SLEEP MODAL -->
   <div class="modal-bg" id="timeModalBg">
@@ -1478,7 +1553,7 @@ body{
     const goals = getLongGoals();
     const done = goals.filter(g => goalProgress(g).pct >= 100).length;
     document.getElementById('goalsCardTitle').textContent = goals.length ? 'Active Goals' : 'No Goals Yet';
-    document.getElementById('goalsCardSub').innerHTML = goals.length > 0 ? goals.length + ' total · ' + done + ' completed' : '<a href="#goals-section" style="color:var(--violet);text-decoration:none;font-weight:600">Add your first goal &rarr;</a>';
+    document.getElementById('goalsCardSub').innerHTML = goals.length > 0 ? goals.length + ' total · ' + done + ' completed' : '<a href="#ltgCard" style="color:var(--a1);text-decoration:none;font-weight:600">Add your first goal &rarr;</a>';
 
     const barsEl = document.getElementById('goalsCardBars');
     barsEl.innerHTML = '';
@@ -1615,6 +1690,7 @@ body{
     const isTrainDay = schedIdx !== -1;
     const label = isTrainDay ? NAMES[schedIdx] + (schedIdx === 3 ? '' : ' Day') : 'Rest Day';
 
+    loadWorkoutLogsFromLocalStorage();
     const nameEl = document.getElementById('gymDayName');
     const subEl = document.getElementById('gymDaySub');
     const statsEl = document.getElementById('gymStats');
@@ -1627,9 +1703,25 @@ body{
     const isDone = isTrainDay && gymS['done_' + schedIdx + '_' + td];
     subEl.textContent = isDone ? 'Completed ✓' : isTrainDay ? 'Today' : 'No workout today';
 
+    let setsLogged = 0;
+    let volumeKg = 0;
+    const todayDoc = localWorkoutLogs.find(row => row.date === td);
+    if (todayDoc) {
+      const data = todayDoc.data || {};
+      const sessions = Array.isArray(data.sessions) && data.sessions.length ? data.sessions : [data];
+      sessions.forEach(session => {
+        if (!session || session.source !== 'gym' || !Array.isArray(session.log)) return;
+        session.log.forEach(set => {
+          if (!set) return;
+          setsLogged += 1;
+          volumeKg += (Number(set.weight) || 0) * (Number(set.reps) || 0);
+        });
+      });
+    }
+
     statsEl.innerHTML = `
-      <div class="stat"><span class="stat-n" style="font-size:20px">—</span><span class="stat-k">Volume</span></div>
-      <div class="stat"><span class="stat-n a" style="font-size:20px">—</span><span class="stat-k">Sets</span></div>
+      <div class="stat"><span class="stat-n" style="font-size:20px">${volumeKg.toLocaleString()}</span><span class="stat-k">Volume</span></div>
+      <div class="stat"><span class="stat-n a" style="font-size:20px">${setsLogged}</span><span class="stat-k">Sets</span></div>
       <div class="stat"><span class="stat-n c" style="font-size:20px">${isDone ? '✓' : '—'}</span><span class="stat-k">Status</span></div>`;
   }
 
@@ -1980,9 +2072,7 @@ body{
     const el = document.getElementById('nexusStats');
     if (!el) return;
     const rows = [
-      ['Modules active', '6 / 6', 'v-v'],
       ['Goals on track', (goals.length - done) + ' / ' + goals.length, 'v-g'],
-      ['Local storage', 'READY', 'v-m'],
     ];
     el.innerHTML = rows.map(r => `
       <div class="meta-row">
@@ -2340,8 +2430,36 @@ body{
   document.getElementById('qaWorkout').addEventListener('click', quickLogWorkout);
   document.getElementById('qaSleep').addEventListener('click', quickLogSleep);
   document.getElementById('qaMood').addEventListener('click', quickLogMood);
+  // More stats: native <details>, closed by default. Only the user's own
+  // toggle writes nexus_dashboard_more_v1; programmatic opens stay unsaved.
+  const MORE_STATS_KEY = 'nexus_dashboard_more_v1';
+  const moreStatsEl = document.getElementById('moreStats');
+  if (moreStatsEl) {
+    try { if (localStorage.getItem(MORE_STATS_KEY) === 'open') moreStatsEl.open = true; } catch { }
+    const summary = moreStatsEl.querySelector('summary');
+    if (summary) summary.addEventListener('click', () => {
+      setTimeout(() => {
+        try { localStorage.setItem(MORE_STATS_KEY, moreStatsEl.open ? 'open' : 'closed'); } catch { }
+      }, 0);
+    });
+  }
+  function revealLongGoals() {
+    const ltg = document.getElementById('ltgCard');
+    if (!ltg) return;
+    if (moreStatsEl && !moreStatsEl.open) moreStatsEl.open = true;
+    ltg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  const goalsSubEl = document.getElementById('goalsCardSub');
+  if (goalsSubEl) goalsSubEl.addEventListener('click', (e) => {
+    if (!e.target.closest('a')) return;
+    e.preventDefault();
+    revealLongGoals();
+    openGoalModal();
+  });
   document.getElementById('manageGoalsBtn').addEventListener('click', () => {
-    document.getElementById('ltgCard').scrollIntoView({ behavior: 'smooth' });
+    revealLongGoals();
+    const addBtn = document.getElementById('ltgAddBtn');
+    if (addBtn) addBtn.focus({ preventScroll: true });
   });
 
   // ──────────────────────────────────────────────

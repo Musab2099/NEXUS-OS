@@ -31,6 +31,7 @@
   --input-bg:       rgba(0, 0, 0, 0.28);
   --input-focus:    rgba(0, 0, 0, 0.38);
   --glass-shadow:   0 8px 32px rgba(0,0,0,0.50), inset 0 1px 0 rgba(167,139,250,0.08);
+  --card-hi:        inset 0 1px 0 transparent;
 
   /* Accent aliases */
   --amethyst:       var(--a1);
@@ -135,18 +136,19 @@
 :root,
 [data-theme="midnight"] {
   --bg:      #0B0D17;
-  --card:    #131627;
-  --card-2:  #1B1F35;
+  --card:    #1B1F35;
+  --card-2:  #252A45;
   --border:  #2A2F4D;
-  --border-strong: #6E77A8;
+  --border-strong: #7A84B5;
   --bdr-hov: #9B8CFF;
   --shadow:  0 4px 16px rgba(2, 4, 15, 0.16);
+  --card-hi: inset 0 1px 0 color-mix(in srgb, var(--t1) 7%, transparent);
 
   --t1:  #F3F4FB;
   --t2:  #C2C7E0;
   --t3:  #9AA2C0;
 
-  --a1:  #9B8CFF;
+  --a1:  #A294FF;
   --a2:  #B3A6FF;
   --a3:  #C9BFFF;
   --ag:  linear-gradient(135deg, #6A58E0 0%, #8B7BF5 55%, #B3A6FF 100%);
@@ -156,7 +158,7 @@
   --bar3: #C9BFFF;
   --bar4: #6C7399;
 
-  --sbg:  #252A45;
+  --sbg:  #2F3457;
   --sbdr: #3A4066;
   --pill-on: #6A58E0;
   --pill-tc: #ffffff;
@@ -192,20 +194,21 @@
 
 /* ─── 3. ARCTIC WHITE ───────────────────────────────────────────────── */
 [data-theme="arctic-white"] {
-  --bg:      #EEF5FF;
+  --bg:      #E6EFFF;
   --card:    #FFFFFF;
   --card-2:  #E5EDFC;
   --border:  rgba(37, 99, 235, 0.11);
   --border-strong: #5B7CC7;
   --bdr-hov: rgba(37, 99, 235, 0.28);
-  --shadow:  0 4px 16px rgba(30, 58, 138, 0.05);
+  --shadow:  0 6px 20px rgba(30, 58, 138, 0.08);
+  --card-hi: inset 0 1px 0 transparent;
 
   --t1:  #0C1A3A;
-  --t2:  rgba(30, 58, 138, 0.72);
+  --t2:  rgba(30, 58, 138, 0.82);
   /* Navigation text must remain readable on the light pill/header surfaces. */
   --t3:  #334155;
 
-  --a1:  #2563EB;
+  --a1:  #225FE8;
   --a2:  #3B82F6;
   --a3:  #6366D9;
   --ag:  linear-gradient(135deg, #1D4ED8 0%, #3B82F6 50%, #38BDF8 100%);
@@ -240,8 +243,8 @@
   --legs: #7C3AED;
   --core: #6366F1;
 
-  --nav-bg: rgba(238, 245, 255, 0.88);
-  --topbar-bg: rgba(238, 245, 255, 0.88);
+  --nav-bg: rgba(230, 239, 255, 0.88);
+  --topbar-bg: rgba(230, 239, 255, 0.88);
   --topbar-border: rgba(37, 99, 235, 0.11);
 
   color-scheme: light;
@@ -251,12 +254,13 @@
    Legacy gradient consumers retain a solid-color gradient for compatibility. */
 [data-theme="lock-in"] {
   --bg: #080808;
-  --card: #141414;
+  --card: #1B1B1B;
   --card-2: #202020;
   --border: #383838;
   --border-strong: #888888;
   --bdr-hov: #888888;
-  --shadow: none;
+  --shadow: 0 0 0 0 transparent;
+  --card-hi: inset 0 1px 0 color-mix(in srgb, var(--t1) 6%, transparent);
   --t1: #F5F5F5;
   --t2: #C2C2C2;
   --t3: #A0A0A0;
@@ -268,7 +272,7 @@
   --bar2: #E5E5E5;
   --bar3: #C2C2C2;
   --bar4: #888888;
-  --sbg: #1B1B1B;
+  --sbg: #262626;
   --sbdr: #383838;
   --pill-on: #F5F5F5;
   --pill-tc: #080808;
@@ -336,7 +340,7 @@
     radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(37, 99, 235, 0.12) 0%, transparent 54%),
     radial-gradient(ellipse 50% 45% at -10% 102%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
     radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(99, 102, 241, 0.06) 0%, transparent 48%),
-    #EEF5FF !important;
+    #E6EFFF !important;
   filter: blur(80px) !important;
 }
 [data-theme="arctic-white"] body::before {
@@ -344,7 +348,7 @@
     radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(7, 89, 133, 0.10) 0%, transparent 54%),
     radial-gradient(ellipse 50% 45% at -10% 102%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
     radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(14, 165, 233, 0.06) 0%, transparent 48%),
-    #F0F9FF !important;
+    #E6EFFF !important;
   filter: blur(80px) !important;
 }
 
@@ -369,7 +373,7 @@
 [data-theme="arctic-white"] .xp-hero {
   background: var(--card) !important;
   border-color: var(--border) !important;
-  box-shadow: var(--shadow) !important;
+  box-shadow: var(--card-hi), var(--shadow) !important;
   color: var(--t1) !important;
 }
 
@@ -650,7 +654,7 @@
 }
 
 [data-theme="arctic-white"] {
-  --green: #147B58;
+  --green: #137656;
   --amber: #95600D;
   --red: #BC3158;
   --status-blue: #295BBD;

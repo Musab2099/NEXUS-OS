@@ -593,6 +593,7 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
       ]));
     });
     await openPage({ page }, '/');
+    await page.locator('#moreStats summary').click();
 
     await expect(page.locator('#wellnessRingVal')).toHaveText('7.8');
     await expect(page.locator('#wellnessBadges')).toContainText('Journaled');
@@ -607,6 +608,7 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     gateway.seed('long_goals_v1', [{ title: 'Cloud goal', current: 2, target: 10, unit: 'reps', direction: 'up' }]);
     gateway.seed('day_window_v1', { wake: '05:00', sleep: '23:00' });
     await openPage({ page }, '/');
+    await page.locator('#moreStats summary').click();
     await expect(page.locator('#ltgList')).toContainText('Cloud goal');
     await expect(page.locator('#ringHoursLabel')).toContainText('5:00 AM');
     await page.locator('.ltg-update-input').fill('10');

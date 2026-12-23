@@ -2,25 +2,21 @@
    NEXUS 2.0 — DASHBOARD DESKTOP GRID (>= 1024px only)
 
    Every rule lives inside `@media (min-width: 1024px)`. Below that
-   breakpoint the dashboard keeps its existing mobile/tablet bento layout.
+   breakpoint the dashboard keeps its stacked/2-column phone and tablet layout.
 
-   The cards keep their existing markup; only their grid placement changes.
-   Columns come from themes.css tokens (no hardcoded colors) so all three
-   themes (Midnight, Arctic White, LOCK IN) keep working.
+   Layout (>= 1280, 12 columns):
+     row 1: greeting (7) + quick actions (5)
+     rows 2-3: pulse (8) + today column (4: day ring row 2, week strip row 3)
+     row 4: goals (4) + grind (3) + gym (5)
+     row 5: wellness (4) + calisthenics (4) + brain (4)
+     row 6: more stats (collapsed details, full width)
 
-   Rows:
-     1) hero      day ring (c-ring) + OVR ring & rank (c-pulse)
-     2) side-by-side goals (c-goals), streaks/habits (c-streak),
-        calisthenics skills (c-calisthenics)
-     3) grind attributes (c-grind), wellness (c-wellness), gym (c-gym)
-     4) highlights (c-skills), facescan, NEXUS stats, brain
-
-   Space is reserved for async-filled regions (week strip, rings'
-   breakdown, heatmap, bars, lists) so load-time fills do not shift layout.
+   1024-1279 uses 6 columns with the same order and no card below ~220px.
+   Space is reserved for async-filled regions so load-time fills do not shift.
    ══════════════════════════════════════════════════════════════════════ */
 
 @media (min-width: 1024px) {
-  html.nx-desktop-shell main.bento {
+  html.nx-desktop-shell .dash-layout {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--sp-4, 16px);
@@ -30,73 +26,106 @@
     box-sizing: border-box;
   }
 
-  html.nx-desktop-shell main.bento > * {
+  html.nx-desktop-shell .dash-layout > * {
     min-width: 0;
     box-sizing: border-box;
   }
 
-  /* ─── Row 1: hero row (day ring + OVR ring/rank) ──────────────────── */
-  html.nx-desktop-shell main.bento > .c-ring {
-    grid-column: 1 / span 5;
+  html.nx-desktop-shell .dash-layout > .greeting {
+    grid-column: 1 / span 7;
     grid-row: 1;
+    align-self: center;
+    margin: 0;
   }
 
-  html.nx-desktop-shell main.bento > .c-pulse {
-    grid-column: 6 / span 7;
+  html.nx-desktop-shell .dash-layout > .quick-actions {
+    grid-column: 8 / span 5;
     grid-row: 1;
+    align-self: center;
+    margin: 0;
   }
 
-  /* ─── Row 2: goals, streaks/habits, calisthenics side by side ─────── */
-  html.nx-desktop-shell main.bento > .c-goals {
-    grid-column: 1 / span 4;
-    grid-row: 2;
+  html.nx-desktop-shell .quick-actions-heading {
+    display: none;
   }
 
-  html.nx-desktop-shell main.bento > .c-streak {
-    grid-column: 5 / span 4;
-    grid-row: 2;
+  html.nx-desktop-shell .quick-actions-grid .qa-btn {
+    min-height: 64px;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 14px;
   }
 
-  html.nx-desktop-shell main.bento > .c-calisthenics {
+  html.nx-desktop-shell .qa-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    padding: 7px;
+  }
+
+  html.nx-desktop-shell .quick-actions-grid .qa-copy small {
+    display: none;
+  }
+
+  /* ─── Row 1 right: pulse spans rows 2-3; today column stacks ring + week ── */
+  html.nx-desktop-shell .dash-layout > .c-pulse {
+    grid-column: 1 / span 8;
+    grid-row: 2 / span 2;
+  }
+
+  html.nx-desktop-shell .dash-layout > .c-ring {
     grid-column: 9 / span 4;
     grid-row: 2;
   }
 
-  /* ─── Row 3: grind attributes, wellness, gym ──────────────────────── */
-  html.nx-desktop-shell main.bento > .c-grind {
-    grid-column: 1 / span 3;
+  html.nx-desktop-shell .dash-layout > .week-strip {
+    grid-column: 9 / span 4;
     grid-row: 3;
+    padding: 16px;
   }
 
-  html.nx-desktop-shell main.bento > .c-wellness {
-    grid-column: 4 / span 3;
-    grid-row: 3;
+  html.nx-desktop-shell .dash-layout > .week-strip .week-day {
+    padding: 8px 2px;
   }
 
-  html.nx-desktop-shell main.bento > .c-gym {
-    grid-column: 7 / span 6;
-    grid-row: 3;
-  }
-
-  /* ─── Row 4: highlights, facescan, stats, brain ───────────────────── */
-  html.nx-desktop-shell main.bento > .c-skills {
-    grid-column: 1 / span 3;
+  /* ─── Secondary rows ─────────────────────────────────────────────────── */
+  html.nx-desktop-shell .dash-layout > .c-goals {
+    grid-column: 1 / span 4;
     grid-row: 4;
   }
 
-  html.nx-desktop-shell main.bento > .c-facescan {
-    grid-column: 4 / span 3;
+  html.nx-desktop-shell .dash-layout > .c-grind {
+    grid-column: 5 / span 3;
     grid-row: 4;
   }
 
-  html.nx-desktop-shell main.bento > .c-stat {
-    grid-column: 7 / span 3;
+  html.nx-desktop-shell .dash-layout > .c-gym {
+    grid-column: 8 / span 5;
     grid-row: 4;
   }
 
-  html.nx-desktop-shell main.bento > .c-brain {
-    grid-column: 10 / span 3;
-    grid-row: 4;
+  html.nx-desktop-shell .dash-layout > .c-wellness {
+    grid-column: 1 / span 4;
+    grid-row: 5;
+  }
+
+  html.nx-desktop-shell .dash-layout > .c-calisthenics {
+    grid-column: 5 / span 4;
+    grid-row: 5;
+  }
+
+  html.nx-desktop-shell .dash-layout > .c-brain {
+    grid-column: 9 / span 4;
+    grid-row: 5;
+  }
+
+  html.nx-desktop-shell .dash-layout > .more-stats {
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+
+  html.nx-desktop-shell .dash-layout > article.card {
+    min-height: 220px;
   }
 
   /* ─── Space reservations for async-filled regions ─────────────────── */
@@ -104,129 +133,142 @@
     min-height: 76px;
   }
 
-  html.nx-desktop-shell main.bento #pulseBreakdown {
+  html.nx-desktop-shell .dash-layout #pulseBreakdown {
     min-height: 84px;
   }
 
-  html.nx-desktop-shell main.bento #heatmap {
+  html.nx-desktop-shell .dash-layout #heatmap {
     min-height: 95px;
   }
 
-  html.nx-desktop-shell main.bento #brainCardBars {
+  html.nx-desktop-shell .dash-layout #brainCardBars {
     min-height: 111px;
   }
 
-  html.nx-desktop-shell main.bento #caliSkills {
+  html.nx-desktop-shell .dash-layout #caliSkills {
     min-height: 247px;
   }
 
-  html.nx-desktop-shell main.bento #streakList {
+  html.nx-desktop-shell .dash-layout #streakList {
     min-height: 180px;
   }
 
-  html.nx-desktop-shell main.bento #weeklyHighlights {
-    min-height: 57px;
+  html.nx-desktop-shell .dash-layout #weeklyHighlights {
+    min-height: 40px;
   }
 
-  html.nx-desktop-shell main.bento #nexusStats {
-    min-height: 86px;
+  html.nx-desktop-shell .dash-layout #nexusStats {
+    min-height: 24px;
   }
 
-  /* ─── 1024–1279: 6-col, 2-up reflow so no card drops below ~220px ─── */
+  /* ─── 1024–1279: 6-col reflow ─────────────────────────────────────── */
   @media (min-width: 1024px) and (max-width: 1279px) {
-    html.nx-desktop-shell main.bento {
+    html.nx-desktop-shell .dash-layout {
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: var(--sp-4, 16px);
     }
 
-    html.nx-desktop-shell main.bento > .c-ring {
-      grid-column: 1 / span 6;
+    html.nx-desktop-shell .dash-layout > .greeting {
+      grid-column: 1 / span 2;
       grid-row: 1;
     }
 
-    html.nx-desktop-shell main.bento > .c-pulse {
-      grid-column: 1 / span 6;
+    html.nx-desktop-shell .dash-layout > .quick-actions {
+      grid-column: 3 / span 4;
+      grid-row: 1;
+    }
+
+    html.nx-desktop-shell .dash-layout > .c-pulse {
+      grid-column: 1 / span 4;
+      grid-row: 2 / span 2;
+    }
+
+    html.nx-desktop-shell .dash-layout > .c-ring {
+      grid-column: 5 / span 2;
       grid-row: 2;
     }
 
-    html.nx-desktop-shell main.bento > .c-goals {
-      grid-column: 1 / span 3;
+    html.nx-desktop-shell .dash-layout > .week-strip {
+      grid-column: 5 / span 2;
       grid-row: 3;
+      padding: 12px;
     }
 
-    html.nx-desktop-shell main.bento > .c-streak {
-      grid-column: 4 / span 3;
-      grid-row: 3;
+    html.nx-desktop-shell .dash-layout > .week-strip .week-strip-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    html.nx-desktop-shell main.bento > .c-calisthenics {
+    html.nx-desktop-shell .dash-layout > .week-strip .week-strip-summary {
+      max-width: none;
+      text-align: left;
+    }
+
+    html.nx-desktop-shell .dash-layout > .week-strip .week-days {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    html.nx-desktop-shell .dash-layout > .week-strip .week-day {
+      padding: 6px 1px;
+      gap: 5px;
+    }
+
+    html.nx-desktop-shell .dash-layout > .c-goals {
       grid-column: 1 / span 3;
       grid-row: 4;
     }
 
-    html.nx-desktop-shell main.bento > .c-grind {
+    html.nx-desktop-shell .dash-layout > .c-grind {
       grid-column: 4 / span 3;
       grid-row: 4;
     }
 
-    html.nx-desktop-shell main.bento > .c-wellness {
-      grid-column: 1 / span 3;
+    html.nx-desktop-shell .dash-layout > .c-gym {
+      grid-column: 1 / span 6;
       grid-row: 5;
     }
 
-    html.nx-desktop-shell main.bento > .c-gym {
-      grid-column: 4 / span 3;
-      grid-row: 5;
-    }
-
-    html.nx-desktop-shell main.bento > .c-skills {
+    html.nx-desktop-shell .dash-layout > .c-wellness {
       grid-column: 1 / span 3;
       grid-row: 6;
     }
 
-    html.nx-desktop-shell main.bento > .c-facescan {
+    html.nx-desktop-shell .dash-layout > .c-calisthenics {
       grid-column: 4 / span 3;
       grid-row: 6;
     }
 
-    html.nx-desktop-shell main.bento > .c-stat {
-      grid-column: 1 / span 3;
+    html.nx-desktop-shell .dash-layout > .c-brain {
+      grid-column: 1 / span 6;
       grid-row: 7;
     }
 
-    html.nx-desktop-shell main.bento > .c-brain {
-      grid-column: 4 / span 3;
-      grid-row: 7;
+    html.nx-desktop-shell .dash-layout > .more-stats {
+      grid-column: 1 / -1;
+      grid-row: 8;
     }
 
-    html.nx-desktop-shell main.bento > .ring-hero-card {
+    html.nx-desktop-shell .dash-layout .ring-hero-card {
+      gap: var(--sp-3, 12px);
+    }
+
+    html.nx-desktop-shell .dash-layout .pulse-layout {
       gap: var(--sp-4, 16px);
     }
 
-    html.nx-desktop-shell main.bento .pulse-layout {
-      gap: var(--sp-4, 16px);
+    html.nx-desktop-shell .dash-layout .more-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0 var(--sp-4, 16px) var(--sp-4, 16px);
     }
   }
 
-  /* ─── 1280+: wider hero split (ring 4 / pulse 8) ──────────────────── */
+  /* ─── 1280+: more stats opens as four cards + full-width goals ────── */
   @media (min-width: 1280px) {
-    html.nx-desktop-shell main.bento > .c-ring {
-      grid-column: 1 / span 4;
-    }
-
-    html.nx-desktop-shell main.bento > .c-pulse {
-      grid-column: 5 / span 8;
-    }
-  }
-
-  /* ─── 1920+: give the OVR card more room on the wide canvas ───────── */
-  @media (min-width: 1920px) {
-    html.nx-desktop-shell main.bento > .c-ring {
-      grid-column: 1 / span 3;
-    }
-
-    html.nx-desktop-shell main.bento > .c-pulse {
-      grid-column: 4 / span 9;
+    html.nx-desktop-shell .dash-layout .more-stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 0 var(--sp-4, 16px) var(--sp-4, 16px);
     }
   }
 }

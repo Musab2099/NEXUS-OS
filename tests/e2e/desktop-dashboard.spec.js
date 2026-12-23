@@ -1,11 +1,13 @@
 /**
  * Desktop dashboard layout — chromium-desktop only.
  *
- * Covers the NEXUS 2.0 12-column dashboard grid at >= 1024px:
+ * Covers the NEXUS 2.0 dashboard grid at >= 1024px:
  *   - full-page snapshots at 1440x900 and 1920x1080 (rows 2-4 included)
  *   - layout assertions at 1024, 1280, 1440 and 1920:
- *     no horizontal scroll, hero row shares a top edge, no card overlaps,
- *     all expected cards are visible.
+ *     greeting + quick actions share row 1; pulse + today column (day ring,
+ *     week strip) share the primary block; secondary rows place goals, grind,
+ *     gym, wellness, calisthenics and brain; More stats is full width and
+ *     collapsed; no overlaps, no horizontal scroll, every card >= 220px.
  */
 import { test, expect, openPage } from '../helpers/deterministic.js';
 import { FREEZE_CSS } from '../helpers/index.js';
@@ -47,16 +49,21 @@ test.describe('desktop dashboard — full page', () => {
 
 test.describe('desktop dashboard — layout assertions', () => {
   const WIDTHS = [1024, 1280, 1440, 1920];
-  const EXPECTED_CARDS = [
+  const TOP_LEVEL = [
+    '.greeting',
+    '.quick-actions',
+    '.week-strip',
     '.c-ring',
     '.c-pulse',
     '.c-goals',
-    '.c-streak',
-    '.c-calisthenics',
     '.c-grind',
-    '.c-wellness',
     '.c-gym',
+    '.c-wellness',
+    '.c-calisthenics',
+    '.c-brain',
+    '.more-stats',
   ];
+  const COLLAPSED = ['.c-streak', '.c-facescan', '.c-skills', '.c-stat', '#ltgCard'];
 
   for (const width of WIDTHS) {
     test(`dashboard grid layout at ${width}px`, async ({ deterministic }) => {
@@ -65,57 +72,167 @@ test.describe('desktop dashboard — layout assertions', () => {
       await openPage({ page }, '/');
       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
 
-      const result = await page.evaluate((selectors) => {
+      const result = await page.evaluate(({ topLevel, collapsed }) => {
         const doc = document.documentElement;
         const body = document.body;
-        const cards = [...document.querySelectorAll('main.bento > *')].map((el) => {
+        const layout = document.querySelector('main.dash-layout');
+        const rectOf = (el) => {
           const r = el.getBoundingClientRect();
-          return {
-            cls: el.id || [...el.classList].find((c) => c.startsWith('c-')) || el.className,
-            x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height,
-            visible: r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden',
-          };
-        });
-        const expected = selectors.map((sel) => {
-          const el = document.querySelector(`main.bento ${sel}`);
-          if (!el) return { sel, found: false, visible: false };
+          return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height, right: r.right, bottom: r.bottom + window.scrollY };
+        };
+        const isVisible = (el) => {
+          if (!el) return false;
           const r = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const cards = [...layout.children].map((el) => {
+          const r = rectOf(el);
           return {
-            sel,
-            found: true,
-            visible: r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+            cls: el.id || [...el.classList].find((c) => c.startsWith('c-')) || el.className,
+            ...r,
+            visible: isVisible(el),
           };
         });
+        const expected = topLevel.map((sel) => {
+          const el = layout.querySelector(sel);
+          return { sel, found: !!el, visible: isVisible(el), rect: el ? rectOf(el) : null };
+        });
+        const collapsedState = collapsed.map((sel) => {
+          const el = layout.querySelector(sel);
+          return { sel, found: !!el, visible: isVisible(el) };
+        });
         const overlaps = [];
-        for (let i = 0; i < cards.length; i += 1) {
-          for (let j = i + 1; j < cards.length; j += 1) {
-            const a = cards[i];
-            const b = cards[j];
+        const visibleCards = cards.filter((c) => c.visible);
+        for (let i = 0; i < visibleCards.length; i += 1) {
+          for (let j = i + 1; j < visibleCards.length; j += 1) {
+            const a = visibleCards[i];
+            const b = visibleCards[j];
             const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
             const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
             if (overlapX > 1 && overlapY > 1) overlaps.push(`${a.cls} ∩ ${b.cls} (${Math.round(overlapX)}x${Math.round(overlapY)})`);
           }
         }
-        const ring = cards.find((c) => c.cls === 'c-ring');
-        const pulse = cards.find((c) => c.cls === 'c-pulse');
+        const topLevelCards = [...layout.querySelectorAll(':scope > article.card')].map((el) => ({
+          cls: [...el.classList].find((c) => c.startsWith('c-')) || el.id,
+          ...rectOf(el),
+        }));
         return {
           overflowX: Math.max(doc.scrollWidth - doc.clientWidth, body.scrollWidth - body.clientWidth),
           cards,
           expected,
+          collapsed: collapsedState,
           overlaps,
-          heroTopDelta: ring && pulse ? Math.abs(ring.y - pulse.y) : null,
+          topLevelCards,
+          layout: rectOf(layout),
         };
-      }, EXPECTED_CARDS);
+      }, { topLevel: TOP_LEVEL, collapsed: COLLAPSED });
+
+      const rect = (sel) => result.expected.find((e) => e.sel === sel)?.rect;
+      const delta = (a, b, axis) => Math.abs(a[axis] - b[axis]);
 
       expect(result.overflowX, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
       for (const card of result.expected) {
         expect(card.found, `${card.sel} exists at ${width}px`).toBe(true);
         expect(card.visible, `${card.sel} is visible at ${width}px`).toBe(true);
       }
+      for (const card of result.collapsed) {
+        expect(card.found, `${card.sel} exists inside More stats at ${width}px`).toBe(true);
+        expect(card.visible, `${card.sel} stays collapsed until More stats opens at ${width}px`).toBe(false);
+      }
       expect(result.overlaps, `card overlaps at ${width}px`).toEqual([]);
-      expect(result.heroTopDelta, `hero row (ring + pulse) shares a top edge at ${width}px`).not.toBeNull();
-      expect(result.heroTopDelta, `hero row top edge delta at ${width}px`).toBeLessThanOrEqual(1);
+
+      const greeting = rect('.greeting');
+      const quick = rect('.quick-actions');
+      const centerY = (r) => r.y + r.height / 2;
+      expect(Math.abs(centerY(greeting) - centerY(quick)), `greeting + quick actions share row 1 centerline at ${width}px`).toBeLessThanOrEqual(2);
+      expect(quick.x, `quick actions sit right of greeting at ${width}px`).toBeGreaterThanOrEqual(greeting.right - 1);
+      expect(quick.y, `quick actions overlap greeting row at ${width}px`).toBeLessThan(greeting.bottom);
+      expect(greeting.y, `greeting overlaps quick actions row at ${width}px`).toBeLessThan(quick.bottom);
+
+      const pulse = rect('.c-pulse');
+      const ring = rect('.c-ring');
+      const week = rect('.week-strip');
+      expect(delta(pulse, ring, 'y'), `pulse + day ring share a top edge at ${width}px`).toBeLessThanOrEqual(2);
+      expect(pulse.x, `pulse is left of day ring at ${width}px`).toBeLessThan(ring.x);
+      expect(delta(week, ring, 'x'), `week strip aligns with day ring column at ${width}px`).toBeLessThanOrEqual(2);
+      expect(week.y, `week strip sits below day ring at ${width}px`).toBeGreaterThanOrEqual(ring.bottom - 1);
+      expect(pulse.bottom, `pulse spans the today column height at ${width}px`).toBeGreaterThanOrEqual(week.bottom - 1);
+
+      const goals = rect('.c-goals');
+      const grind = rect('.c-grind');
+      const gym = rect('.c-gym');
+      const wellness = rect('.c-wellness');
+      const cali = rect('.c-calisthenics');
+      const brain = rect('.c-brain');
+      const more = rect('.more-stats');
+
+      if (width >= 1280) {
+        expect(delta(goals, grind, 'y'), `goals + grind share a row at ${width}px`).toBeLessThanOrEqual(2);
+        expect(delta(grind, gym, 'y'), `grind + gym share a row at ${width}px`).toBeLessThanOrEqual(2);
+        expect(goals.x, 'goals is left of grind').toBeLessThan(grind.x);
+        expect(grind.x, 'grind is left of gym').toBeLessThan(gym.x);
+
+        expect(delta(wellness, cali, 'y'), `wellness + calisthenics share a row at ${width}px`).toBeLessThanOrEqual(2);
+        expect(delta(cali, brain, 'y'), `calisthenics + brain share a row at ${width}px`).toBeLessThanOrEqual(2);
+        expect(wellness.x, 'wellness is left of calisthenics').toBeLessThan(cali.x);
+        expect(cali.x, 'calisthenics is left of brain').toBeLessThan(brain.x);
+
+        for (const card of result.topLevelCards) {
+          expect(card.height, `${card.cls} height at ${width}px`).toBeGreaterThanOrEqual(220);
+        }
+      } else {
+        expect(delta(goals, grind, 'y'), `goals + grind share a row at ${width}px`).toBeLessThanOrEqual(2);
+        expect(goals.x, 'goals is left of grind').toBeLessThan(grind.x);
+        expect(gym.y, `gym moves to its own row at ${width}px`).toBeGreaterThanOrEqual(goals.bottom - 1);
+        expect(delta(wellness, cali, 'y'), `wellness + calisthenics share a row at ${width}px`).toBeLessThanOrEqual(2);
+        expect(wellness.x, 'wellness is left of calisthenics').toBeLessThan(cali.x);
+        expect(brain.y, `brain moves to its own row at ${width}px`).toBeGreaterThanOrEqual(wellness.bottom - 1);
+      }
+
+      expect(delta(more, result.layout, 'x'), `More stats spans the grid at ${width}px`).toBeLessThanOrEqual(2);
+      expect(more.width, `More stats is full width at ${width}px`).toBeGreaterThanOrEqual(result.layout.width - 2);
+      expect(more.y, `More stats sits below the secondary rows at ${width}px`).toBeGreaterThanOrEqual(Math.max(goals.bottom, brain.bottom, gym.bottom) - 1);
     });
   }
+
+  test('More stats opens with the keyboard, persists only on user toggle, and opens from goals', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage({ page }, '/');
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+
+    const details = page.locator('#moreStats');
+    const summary = details.locator('summary');
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect(page.locator('#streakList')).toBeHidden();
+
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await expect(details.locator('#streakList')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_dashboard_more_v1'))).toBe('open');
+
+    await page.keyboard.press('Space');
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_dashboard_more_v1'))).toBe('closed');
+
+    // Opening from Manage Goals must not write the open preference.
+    await page.evaluate(() => localStorage.removeItem('nexus_dashboard_more_v1'));
+    await page.locator('#manageGoalsBtn').click();
+    await expect(details).toHaveAttribute('open', '');
+    await expect(page.locator('#ltgAddBtn')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_dashboard_more_v1'))).toBeNull();
+
+    // Reset, then use the empty-state CTA: opens details, modal and focuses the field.
+    await page.evaluate(() => {
+      const el = document.getElementById('moreStats');
+      if (el) el.open = false;
+    });
+    await page.locator('#goalsCardSub a').click();
+    await expect(details).toHaveAttribute('open', '');
+    await expect(page.locator('#goalModalBg')).toHaveClass(/show/);
+    await expect(page.locator('#goalTitleInput')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_dashboard_more_v1'))).toBeNull();
+  });
 });

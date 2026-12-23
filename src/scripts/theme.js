@@ -10,7 +10,7 @@
   const DEFAULT_THEME = 'midnight';
   const THEMES = {
     midnight: { label: 'Midnight', color: '#0B0D17' },
-    'arctic-white': { label: 'Arctic White', color: '#EEF5FF' },
+    'arctic-white': { label: 'Arctic White', color: '#E6EFFF' },
     'lock-in': { label: 'LOCK IN', color: '#080808' },
   };
   const THEME_ALIASES = {
