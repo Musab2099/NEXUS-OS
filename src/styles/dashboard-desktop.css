@@ -23,7 +23,7 @@
   html.nx-desktop-shell main.bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: clamp(12px, 1.3vw, 20px);
+    gap: var(--sp-4, 16px);
     align-items: stretch;
     width: 100%;
     max-width: 100%;
@@ -132,18 +132,79 @@
     min-height: 86px;
   }
 
-  /* ─── 1024–1279: tighter rhythm so 12 columns fit the narrower canvas ─ */
+  /* ─── 1024–1279: 6-col, 2-up reflow so no card drops below ~220px ─── */
   @media (min-width: 1024px) and (max-width: 1279px) {
-    html.nx-desktop-shell main.bento > .card {
-      padding: 18px;
+    html.nx-desktop-shell main.bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--sp-4, 16px);
+    }
+
+    html.nx-desktop-shell main.bento > .c-ring {
+      grid-column: 1 / span 6;
+      grid-row: 1;
+    }
+
+    html.nx-desktop-shell main.bento > .c-pulse {
+      grid-column: 1 / span 6;
+      grid-row: 2;
+    }
+
+    html.nx-desktop-shell main.bento > .c-goals {
+      grid-column: 1 / span 3;
+      grid-row: 3;
+    }
+
+    html.nx-desktop-shell main.bento > .c-streak {
+      grid-column: 4 / span 3;
+      grid-row: 3;
+    }
+
+    html.nx-desktop-shell main.bento > .c-calisthenics {
+      grid-column: 1 / span 3;
+      grid-row: 4;
+    }
+
+    html.nx-desktop-shell main.bento > .c-grind {
+      grid-column: 4 / span 3;
+      grid-row: 4;
+    }
+
+    html.nx-desktop-shell main.bento > .c-wellness {
+      grid-column: 1 / span 3;
+      grid-row: 5;
+    }
+
+    html.nx-desktop-shell main.bento > .c-gym {
+      grid-column: 4 / span 3;
+      grid-row: 5;
+    }
+
+    html.nx-desktop-shell main.bento > .c-skills {
+      grid-column: 1 / span 3;
+      grid-row: 6;
+    }
+
+    html.nx-desktop-shell main.bento > .c-facescan {
+      grid-column: 4 / span 3;
+      grid-row: 6;
+    }
+
+    html.nx-desktop-shell main.bento > .c-stat {
+      grid-column: 1 / span 3;
+      grid-row: 7;
+    }
+
+    html.nx-desktop-shell main.bento > .c-brain {
+      grid-column: 4 / span 3;
+      grid-row: 7;
     }
 
     html.nx-desktop-shell main.bento > .ring-hero-card {
-      gap: 14px;
+      gap: var(--sp-4, 16px);
     }
 
     html.nx-desktop-shell main.bento .pulse-layout {
-      gap: 16px;
+      gap: var(--sp-4, 16px);
     }
   }
 

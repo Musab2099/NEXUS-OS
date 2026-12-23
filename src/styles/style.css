@@ -67,6 +67,9 @@ body {
 body {
   background: var(--bg-main, var(--bg)) !important;
   color: var(--text-primary, var(--text)) !important;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* ─── PRIMARY HEADER ─────────────────────────────────────────────────── */
@@ -143,6 +146,18 @@ body {
   flex-shrink: 0;
 }
 
+/* In-app logo mark: transparent luminance mask tinted per theme. The PWA icon
+   keeps the full tile; the header uses only the mark. */
+html[data-theme] .logo-icon {
+  background: var(--logo-c, var(--a2, currentColor));
+  -webkit-mask: url('/logo-mark.png') center / contain no-repeat;
+  mask: url('/logo-mark.png') center / contain no-repeat;
+}
+
+html[data-theme] .logo-icon img {
+  display: none !important;
+}
+
 .navbar .logo img,
 .navbar .logo svg,
 .logo img,
@@ -194,7 +209,7 @@ body {
   padding: 0.45rem 1rem;
   border-radius: 999px;
   color: var(--text-secondary, var(--t2, rgba(255,255,255,.72)));
-  font-size: 11px;
+  font-size: var(--fs-xs, 12px);
   font-weight: 700;
   letter-spacing: .025em;
   line-height: 1;
@@ -253,7 +268,7 @@ html[data-initial-route] .nav-link:not(.active):not(.is-active) {
   background: var(--sbg, rgba(255,255,255,.05));
   color: var(--text-secondary, var(--t2, #CBD5E1));
   font: inherit;
-  font-size: 9px;
+  font-size: var(--fs-micro, 11px);
   font-weight: 800;
   letter-spacing: .13em;
   line-height: 1;
@@ -299,7 +314,7 @@ html[data-initial-route] .nav-link:not(.active):not(.is-active) {
   background: transparent;
   color: var(--text-secondary, var(--t2, #CBD5E1));
   font: inherit;
-  font-size: 11px;
+  font-size: var(--fs-xs, 12px);
   text-align: left;
   cursor: pointer;
 }
@@ -332,7 +347,7 @@ html[data-initial-route] .nav-link:not(.active):not(.is-active) {
 
   .nav-pill a {
     padding-inline: 10px;
-    font-size: 10px;
+    font-size: var(--fs-xs, 12px);
   }
 }
 
@@ -387,7 +402,7 @@ html[data-initial-route] .nav-link:not(.active):not(.is-active) {
 
   .nav-pill a {
     padding: 8px 9px;
-    font-size: 9px;
+    font-size: var(--fs-xs, 12px);
   }
 
   .header-right {
@@ -398,7 +413,7 @@ html[data-initial-route] .nav-link:not(.active):not(.is-active) {
   .theme-toggle {
     min-height: 30px;
     padding: 8px 9px;
-    font-size: 8px;
+    font-size: var(--fs-micro, 11px);
   }
 }
 
@@ -764,12 +779,76 @@ html[data-theme] body .heatmap-cell.cell-today { border-color: var(--a2); box-sh
 html[data-theme] body .divider span { color: var(--t3) !important; }
 html[data-theme] body :is(.divider::before, .divider::after) { background: var(--border) !important; }
 
+/* ─── DENSITY + TYPE FLOOR (shared tokens only) ─────────────────────── */
+/* Micro-labels that are uppercase may sit at 11px. Every other visible text
+   node stays at 12px or above. These selectors override legacy page-local
+   sizes without editing individual pages. */
+html[data-theme] body :is(
+  .card-eyebrow, .hero-eyebrow, .greeting-time, .xp-eyebrow, .eyebrow-row,
+  .section-eye, .stat-k, .stat-box-label, .pulse-unit, .ovr-level,
+  .week-day-label, .ring-phase, .heatmap-label, .card-caption,
+  .quick-actions-eyebrow, .face-kicker, .stat-label,
+  .gh-metric-label, .gh-section-label, .nx-command-kicker, .rank-up-kicker
+) {
+  font-size: var(--fs-micro, 11px) !important;
+}
+
+html[data-theme] body :is(
+  .ovr-rank, .ovr-xp-label, .ovr-xp-foot, .ovr-xp-label strong, .ring-unit,
+  .ring-clock, .ring-hours, .ring-remaining, .pulse-copy p, .pulse-line,
+  .xp-today, .xp-lim, .prog-pct, .week-strip-summary, .streak-row-name,
+  .streak-row-value, .streak-empty, .facescan-status, .facescan-action,
+  .brain-mini-row, .brain-card-action, .brain-card-badge, .ltg-row-nums,
+  .ltg-pct-badge, .qa-copy small, .qa-copy strong, .quick-actions-note,
+  .manage-goals-btn, .sync-status-badge, .badge, .modal-row label,
+  .ltg-form-row label, .sleep-detail, .attr, .autosave, .dream-date,
+  .dream-tech, .face-history-row, .face-note, .form-label, .habit-streak,
+  .j-meta, .muscle-val, .rc-item, .rec-hist-date, .skill-lvl, .sleep-date,
+  .gh-cache, .gh-metric span, .gh-trend > span, .gh-trend strong,
+  .gh-metric strong small, .brain-level-meta, .sleep-stars, .ltg-eyebrow,
+  .nx-sync-label, .section-line span, .week-day-status
+) {
+  font-size: var(--fs-xs, 12px) !important;
+}
+
+/* Page gutters: 16px on phones, 24px on tablets. Desktop keeps its canvas
+   gutter in desktop.css. */
+@media (max-width: 1023px) {
+  html[data-theme] body .page,
+  html[data-theme] body .shell {
+    padding-left: max(var(--page-gutter, 16px), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--page-gutter, 16px), env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Mobile bento gap follows the density token (12px on phones). */
+html[data-theme] body .bento {
+  gap: var(--gap, 12px);
+}
+
+/* Category XP badge on the selected card keeps readable text at the 12px floor. */
+html[data-theme] body .cat-card.selected .cat-xp-badge {
+  color: var(--t1) !important;
+}
+
 @media (max-width: 600px) {
   html[data-theme] body :is(.page, .shell, main:not(.face-shell)) {
     padding-bottom: calc(40px + env(safe-area-inset-bottom)) !important;
   }
-  html[data-theme] body .card { padding: 20px; }
+  html[data-theme] body .card { padding: var(--card-padding, 16px); }
   html[data-theme] body .pulse-score { font-size: 36px; }
-  html[data-theme] body .week-strip { padding: 16px 12px; }
+  html[data-theme] body .week-strip { padding: var(--sp-4, 16px) var(--sp-3, 12px); }
   html[data-theme] body .week-days { gap: 5px; }
+}
+
+/* Standalone PWA: keep content out of the notch and home indicator. */
+@media (max-width: 1023px) and (display-mode: standalone) {
+  html[data-theme] body .navbar {
+    padding-top: max(var(--sp-4, 16px), env(safe-area-inset-top, 0px));
+  }
+  html[data-theme] body :is(.page, .shell) {
+    padding-left: max(var(--page-gutter, 16px), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--page-gutter, 16px), env(safe-area-inset-right, 0px));
+    padding-bottom: calc(var(--sp-7, 48px) + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }

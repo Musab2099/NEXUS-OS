@@ -82,13 +82,48 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 22px;
-  --gap: 16px;
-  --card-padding: clamp(20px, 3vw, 26px);
+  /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  /* Type scale: visible body text >= 12px; uppercase micro-labels >= 11px. */
+  --fs-micro: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 24px;
+  --fs-2xl: 30px;
+  --fs-3xl: 44px;
+  --gap: var(--sp-3);
+  --page-gutter: var(--sp-4);
+  --card-padding: var(--sp-4);
   --deep: var(--card-2);
   --glass-border-hover: var(--bdr-hov);
   --glass-blur: blur(12px);
   --amber: #F5BC62;
   --red: #F47194;
+}
+
+/* Density tokens: 16px cards/gutters on phones, 20px cards and 24px gutters on
+   tablets, 24px cards on desktop. */
+@media (min-width: 521px) {
+  :root {
+    --gap: var(--sp-4);
+    --page-gutter: var(--sp-5);
+    --card-padding: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --card-padding: var(--sp-5);
+  }
 }
 
 /* ─── 2. MIDNIGHT (default) ─────────────────────────────────────────── */

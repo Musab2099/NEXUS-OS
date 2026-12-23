@@ -24,6 +24,47 @@
   display: none;
 }
 
+/* Shared in-app logo mark for pages that load desktop.css without style.css
+   (live-workout). Pages that load style.css already get the same rule there. */
+html[data-theme] .logo-icon {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: var(--logo-c, var(--a2, currentColor));
+  -webkit-mask: url('/logo-mark.png') center / contain no-repeat;
+  mask: url('/logo-mark.png') center / contain no-repeat;
+}
+
+html[data-theme] .logo-icon img {
+  display: none !important;
+}
+
+/* Shared type floor for legacy page-local sizes: uppercase micro-labels stay at
+   11px minimum, every other visible text node stays at 12px or above. */
+html[data-theme] body :is(
+  .phase-badge, .eyebrow, .xp-rank-label, .log-form-eyebrow, .goal-link-eyebrow,
+  .ds-eyebrow, .brain-kicker, .brain-eyebrow, .offline-kicker
+) {
+  font-size: var(--fs-micro, 11px) !important;
+}
+
+html[data-theme] body :is(
+  .week-day-name, .status-button, .stat-box-sub, .cat-today-xp, .quick-pill,
+  .pill-xp, .muscle-rank, .rank-state, .rank-row div span, .hist-day-lbl,
+  .section-title, .cat-xp-badge, .hist-chart-label, .xp-bar-label,
+  .xp-bar-label span, .ladder-label, .level-target, .progress-when,
+  .progress-when strong, .ov-name, .logger-label, .divider span, .dc-focus,
+  .dc-meta, .dc-meta b, .dc-label, .brain-badge, .brain-chip-pct,
+  .brain-stat-pill span, .offline-note, .offline-list .pill
+) {
+  font-size: var(--fs-xs, 12px) !important;
+}
+
+html[data-theme] body .face-field label {
+  font-size: var(--fs-micro, 11px) !important;
+}
+
 @media (min-width: 1024px) {
   /* ─── Rail tokens ─────────────────────────────────────────────────── */
   html.nx-desktop-shell {
@@ -45,8 +86,10 @@
      footprint on top, so desktop content starts at the same rhythm as the
      mobile/tablet layout instead of jumping up under the viewport edge. */
   html.nx-desktop-shell body {
-    padding-left: var(--nx-rail-now);
-    padding-top: 62.5px;
+    padding-left: calc(var(--nx-rail-now) + env(safe-area-inset-left, 0px));
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-top: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   /* ─── Shared header → persistent left rail ────────────────────────── */
@@ -62,7 +105,7 @@
     height: 100dvh;
     box-sizing: border-box;
     margin: 0 !important;
-    padding: 18px 12px 16px;
+    padding: max(var(--sp-4, 16px), env(safe-area-inset-top, 0px)) max(var(--sp-3, 12px), env(safe-area-inset-right, 0px)) max(var(--sp-4, 16px), env(safe-area-inset-bottom, 0px)) max(var(--sp-3, 12px), env(safe-area-inset-left, 0px));
     display: flex !important;
     flex-direction: column;
     align-items: stretch;
@@ -154,7 +197,7 @@
 
   html.nx-desktop-shell .theme-toggle {
     min-height: 38px;
-    font-size: 10px;
+    font-size: var(--fs-micro, 11px);
     letter-spacing: .12em;
   }
 
@@ -272,12 +315,26 @@
   }
 
   html.nx-desktop-shell .page {
-    padding: 0 0 64px;
+    padding: 0 0 calc(var(--sp-7, 48px) + env(safe-area-inset-bottom, 0px));
   }
 
-  /* No sticky bar above the canvas any more: trim the old offsets. */
+  /* No sticky bar above the canvas any more: start the greeting near the top. */
   html.nx-desktop-shell .greeting {
-    margin-top: 26px;
+    margin-top: var(--sp-5, 24px);
+  }
+
+  /* Standalone desktop PWA: keep the rail clear of safe areas and title bars. */
+  @media (display-mode: standalone) {
+    html.nx-desktop-shell body {
+      padding-left: calc(var(--nx-rail-now) + env(safe-area-inset-left, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.nx-desktop-shell body .navbar {
+      padding-top: max(var(--sp-4, 16px), env(safe-area-inset-top, 0px));
+      padding-bottom: max(var(--sp-4, 16px), env(safe-area-inset-bottom, 0px));
+    }
   }
 
   html.nx-desktop-shell #goals-section,
@@ -376,7 +433,7 @@
 
   .nx-shortcuts-kicker {
     color: var(--nx-anim-primary, var(--a1));
-    font: 700 9px var(--mono, ui-monospace, monospace);
+    font: 700 var(--fs-micro, 11px) var(--mono, ui-monospace, monospace);
     letter-spacing: .2em;
   }
 
@@ -416,7 +473,7 @@
   .nx-shortcuts-body h3 {
     margin-bottom: 8px;
     color: var(--nx-anim-muted, var(--t2));
-    font: 700 9px var(--mono, ui-monospace, monospace);
+    font: 700 var(--fs-micro, 11px) var(--mono, ui-monospace, monospace);
     letter-spacing: .18em;
     text-transform: uppercase;
   }
@@ -447,7 +504,7 @@
     gap: 4px;
     flex: 0 0 auto;
     color: var(--nx-anim-muted, var(--t2));
-    font-size: 10px;
+    font-size: var(--fs-xs, 12px);
   }
 
   .nx-shortcuts-keys kbd {
@@ -458,7 +515,7 @@
     border-radius: 6px;
     background: color-mix(in srgb, var(--nx-anim-bg, var(--bg)) 40%, transparent);
     color: var(--nx-anim-text, var(--t1));
-    font: 700 10px var(--mono, ui-monospace, monospace);
+    font: 700 var(--fs-xs, 12px) var(--mono, ui-monospace, monospace);
     text-align: center;
   }
 }
