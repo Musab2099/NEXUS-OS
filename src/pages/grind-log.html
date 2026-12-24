@@ -643,19 +643,21 @@
       <!-- SECONDARY: 14-DAY XP -->
       <section class="card g-hist" aria-labelledby="histTitle">
         <div class="hist-chart-label" id="histTitle">14-Day XP <span id="avgXpLabel">avg 0 XP</span></div>
-        <div class="hist-bar-row" id="histBarRow" role="group" aria-label="14-day XP chart">
+        <div class="hist-bar-row" id="histBarRow" aria-hidden="true">
           <div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div>
         </div>
         <div class="hist-day-labels" id="histDayLabels" aria-hidden="true">
           <div class="hist-day-lbl">Su</div><div class="hist-day-lbl">Mo</div><div class="hist-day-lbl">Tu</div><div class="hist-day-lbl">We</div><div class="hist-day-lbl">Th</div><div class="hist-day-lbl">Fr</div><div class="hist-day-lbl">Sa</div><div class="hist-day-lbl">Su</div><div class="hist-day-lbl">Mo</div><div class="hist-day-lbl">Tu</div><div class="hist-day-lbl">We</div><div class="hist-day-lbl">Th</div><div class="hist-day-lbl">Fr</div><div class="hist-day-lbl today-lbl">Sa</div>
         </div>
         <p class="chart-summary" id="histSummary">XP per day for the last 14 days. Bars show a 14-day scale.</p>
+        <ul class="sr-only" id="histSrList" aria-label="XP per day, last 14 days"><li>No XP logged in the last 14 days.</li></ul>
       </section>
 
       <!-- SECONDARY: CATEGORY BREAKDOWN -->
       <section class="card g-break" aria-labelledby="breakTitle">
         <h2 class="hist-chart-label" id="breakTitle" style="margin-bottom:10px">Category Breakdown</h2>
-        <div class="cat-breakdown" id="catBreakdown"><div class="chart-empty">No XP logged yet</div></div>
+        <div class="cat-breakdown" id="catBreakdown" aria-hidden="true"><div class="chart-empty">No XP logged yet</div></div>
+        <ul class="sr-only" id="catBreakdownSr" aria-label="XP by category"><li>No XP logged yet</li></ul>
       </section>
 
       <!-- SECONDARY: OVERALL INSIGHTS -->
@@ -913,6 +915,8 @@
         bar.style.height=pct+'%';bar.title=fmtDate(d.key)+': '+d.xp+' XP';barRow.appendChild(bar);
         const lbl=document.createElement('div');lbl.className='hist-day-lbl'+(d.isToday?' today-lbl':'');lbl.textContent=d.label;lblRow.appendChild(lbl);
       });
+      const srHist=document.getElementById('histSrList');
+      if(srHist)srHist.innerHTML=days.map(d=>'<li>'+fmtDate(d.key)+': '+d.xp+' XP</li>').join('');
       const summary=document.getElementById('histSummary');
       if(summary)summary.textContent=total14>0
         ?'Total '+total14.toLocaleString()+' XP over 14 days · average '+avgXP+' XP per day · best day '+Math.max(...days.map(d=>d.xp)).toLocaleString()+' XP.'
@@ -920,6 +924,8 @@
       const catXP=getXPByCat();const totalXP=getTotalXP()||1;
       const breakdown=document.getElementById('catBreakdown');breakdown.innerHTML='';
       const activeCats=CATS.filter(c=>catXP[c.id]>0).sort((a,b)=>(catXP[b.id]||0)-(catXP[a.id]||0));
+      const breakdownSr=document.getElementById('catBreakdownSr');
+      if(breakdownSr)breakdownSr.innerHTML=activeCats.length?activeCats.map(cat=>{const xp=catXP[cat.id]||0;const pct=Math.round((xp/totalXP)*100);return '<li>'+cat.name+': '+xp.toLocaleString()+' XP ('+pct+'% of total)</li>';}).join(''):'<li>No XP logged yet</li>';
       activeCats.forEach(cat=>{
         const xp=catXP[cat.id]||0;const pct=Math.min(100,(xp/totalXP)*100);
         breakdown.insertAdjacentHTML('beforeend',`<div class="cat-break-row" style="--cat-color:var(--cat-${cat.id})"><span class="cat-break-swatch cat-pattern" data-cat="${cat.id}" aria-hidden="true"></span><span class="cat-break-name">${cat.name}</span><span class="cat-break-bar-track" aria-hidden="true"><span class="cat-break-bar-fill" style="display:block;width:${pct}%"></span></span><span class="cat-break-xp">${xp.toLocaleString()}</span></div>`);

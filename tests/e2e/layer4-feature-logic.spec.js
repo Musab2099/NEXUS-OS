@@ -209,6 +209,29 @@ test.describe('Layer 4 — grind log', () => {
   });
 
   test.describe('seeded XP totals', () => {
+    test('14-day bars and category breakdown expose values as screen-reader lists', async ({ deterministic }) => {
+      const { page } = deterministic;
+      await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [
+        { name: 'Deep work', xp: 60, cat: 'focus', date: '2026-03-15', ts: 2 },
+        { name: 'Study block', xp: 40, cat: 'study', date: '2026-03-14', ts: 1 },
+      ] })));
+      await openPage({ page }, '/grind');
+
+      const srHist = page.locator('#histSrList');
+      await expect(srHist).toHaveCount(1);
+      await expect(srHist.locator('li')).toHaveCount(14);
+      await expect(srHist).toContainText('Mar 15: 60 XP');
+      await expect(srHist).toContainText('Mar 14: 40 XP');
+      await expect(page.locator('#histBarRow')).toHaveAttribute('aria-hidden', 'true');
+
+      const srBreak = page.locator('#catBreakdownSr');
+      await expect(srBreak).toHaveCount(1);
+      await expect(srBreak.locator('li')).toHaveCount(2);
+      await expect(srBreak).toContainText('Focus: 60 XP (60% of total)');
+      await expect(srBreak).toContainText('Study: 40 XP (40% of total)');
+      await expect(page.locator('#catBreakdown')).toHaveAttribute('aria-hidden', 'true');
+    });
+
     test('diamond-boundary XP renders rank + next-rank labels exactly', async ({ deterministic }) => {
       const { page } = deterministic;
       // 6999 XP → still one rank below max; progress bar shows remaining XP.
