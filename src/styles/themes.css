@@ -185,6 +185,14 @@
   --legs: #9B8CFF;
   --core: #9AA2C0;
 
+  /* Grind category tokens — graphics only (>= 3:1 UI on all surfaces). */
+  --cat-code: #A294FF;
+  --cat-study: #C9BFFF;
+  --cat-fitness: #FF8096;
+  --cat-content: #F2B84B;
+  --cat-focus: #4FD1A1;
+  --cat-other: #9AA2C0;
+
   --nav-bg: #0B0D17;
   --topbar-bg: #0B0D17;
   --topbar-border: #2A2F4D;
@@ -243,6 +251,14 @@
   --legs: #7C3AED;
   --core: #6366F1;
 
+  /* Grind category tokens — graphics only (>= 3:1 UI on all surfaces). */
+  --cat-code: #225FE8;
+  --cat-study: #5B5BD6;
+  --cat-fitness: #C2185B;
+  --cat-content: #A16207;
+  --cat-focus: #137656;
+  --cat-other: #475569;
+
   --nav-bg: rgba(230, 239, 255, 0.88);
   --topbar-bg: rgba(230, 239, 255, 0.88);
   --topbar-border: rgba(37, 99, 235, 0.11);
@@ -295,6 +311,14 @@
   --pull: #C2C2C2;
   --legs: #A0A0A0;
   --core: #888888;
+
+  /* Grind category tokens — neutral greys; patterns + labels carry identity. */
+  --cat-code: #F5F5F5;
+  --cat-study: #D0D0D0;
+  --cat-fitness: #B0B0B0;
+  --cat-content: #EAEAEA;
+  --cat-focus: #C2C2C2;
+  --cat-other: #9A9A9A;
   --nav-bg: #080808;
   --topbar-bg: #080808;
   --topbar-border: #383838;

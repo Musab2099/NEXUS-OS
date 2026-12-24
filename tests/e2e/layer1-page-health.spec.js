@@ -19,11 +19,12 @@ const MATRIX_PAGES = [...APP_PAGES, OFFLINE_PAGE];
 
 /**
  * Documented landmark allowlist. `main` is absent from gym.html,
- * progression-tab.html, grind-log.html and live-workout.html (reported bug);
+ * progression-tab.html and live-workout.html (reported bug);
  * offline.html is intentionally standalone without the shared navbar.
+ * grind-log.html now wraps its content in <main>, so it is checked.
  */
 const LANDMARK_ALLOWLIST = {
-  main: ['gym', 'calisthenics', 'grind', 'live-workout'],
+  main: ['gym', 'calisthenics', 'live-workout'],
   header: ['offline'],
   themeButton: ['offline'],
 };

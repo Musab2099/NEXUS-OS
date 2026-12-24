@@ -18,8 +18,7 @@
   <meta name="apple-mobile-web-app-title" content="NEXUS">
   <title>Grind Log</title>
 <style>
-    @media(max-width:600px){.page,.shell,main{padding-bottom:0!important}}
-    /* Theme-agnostic tokens */
+    @media(max-width:600px){.page{padding-bottom:0!important}}
     :root {
       --radius-sm: 10px;
       --radius-md: 14px;
@@ -27,623 +26,454 @@
       --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
-    /* All theme colors and compatibility aliases come from themes.css. */
     *{box-sizing:border-box;margin:0;padding:0;}
     html,body{
-      background:var(--bg-main);
-      color:var(--text-primary);
+      background:var(--bg);
+      color:var(--t1);
       font-family:var(--font);
       -webkit-font-smoothing:antialiased;
       overflow-x:hidden;
       overflow-y:auto;
       -webkit-overflow-scrolling:touch;
       scrollbar-width:thin;
-      scrollbar-color:rgba(138,43,226,0.5) transparent;
+      scrollbar-color:var(--a1) transparent;
     }
-    body::-webkit-scrollbar{width:6px;height:6px;}
-    body::-webkit-scrollbar-thumb{background:rgba(138,43,226,0.5);border-radius:999px;}
-    body::-webkit-scrollbar-track{background:transparent;}
     body::before,body::after,.orbs,.nx-ambient,.nx-focus-vignette{pointer-events:none!important;}
-    body::before{
-      content:'';
-      position:fixed;
-      inset:-10%;
-      z-index:-2;
-      background:
-        radial-gradient(60% 45% at 75% 10%, rgba(138, 43, 226, 0.22) 0%, transparent 55%),
-        radial-gradient(55% 45% at 18% 90%, rgba(255, 20, 147, 0.12) 0%, transparent 55%),
-        radial-gradient(45% 35% at 50% 50%, rgba(176, 38, 255, 0.08) 0%, transparent 60%),
-        linear-gradient(180deg, var(--card-2) 0%, var(--bg) 100%);
-      filter:blur(40px) saturate(1.05);
-      opacity:.10;
-      will-change:transform;
-      pointer-events:none;
-    }
-    body::after{
-      content:'';
-      position:fixed;
-      inset:0;
-      z-index:-1;
-      background-image:radial-gradient(rgba(255,255,255,0.013) 1px, transparent 1px);
-      background-size:3px 3px;
-      opacity:0.7;
-      pointer-events:none;
-    }
-    .shell{
+    .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+    .nx-ico{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;}
+    .grind-shell{
       min-height:100dvh;
       max-width:720px;
       margin:0 auto;
       padding-top:max(24px,env(safe-area-inset-top));
-      padding-bottom:calc(100px + env(safe-area-inset-bottom));
+      padding-bottom:calc(110px + env(safe-area-inset-bottom));
       padding-left:max(16px,env(safe-area-inset-left));
       padding-right:max(16px,env(safe-area-inset-right));
     }
     .back-btn{
       display:inline-flex;align-items:center;gap:6px;
-      padding:8px 14px 8px 10px;margin:0 0 18px;
-      background:rgba(138, 43, 226, 0.06);
-      border:1px solid rgba(138, 43, 226, 0.20);
+      padding:8px 14px 8px 10px;margin:0 0 14px;
+      background:var(--sbg);
+      border:1px solid var(--border);
       border-radius:999px;
-      color:var(--text-secondary);
+      color:var(--t2);
       font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:0.02em;
       text-decoration:none;
       -webkit-tap-highlight-color:transparent;
-      transition:background 0.15s,color 0.15s,box-shadow 0.18s,border-color 0.18s;
+      transition:background 0.15s,color 0.15s,border-color 0.15s;
     }
-    .back-btn:hover{
-      background:rgba(176, 38, 255, 0.18);
-      color:var(--text-primary);
-      border-color:rgba(176, 38, 255, 0.50);
-      box-shadow:0 0 14px rgba(176, 38, 255, 0.30);
+    .back-btn:hover{color:var(--t1);border-color:var(--bdr-hov);}
+    .grind-page-title{
+      font-size:22px;font-weight:800;letter-spacing:-0.02em;color:var(--t1);
+      margin:0 0 4px;
     }
+    .grind-page-sub{font-size:12px;color:var(--t2);margin-bottom:14px;}
     .section-title{
-      font-size:10.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;
-      color:var(--text-secondary);
-      display:flex;align-items:center;gap:12px;margin-bottom:14px;
+      font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;
+      color:var(--t2);
+      display:flex;align-items:center;gap:12px;margin:2px 0 2px;
     }
-    .section-title::before{content:'';width:18px;height:1px;background:var(--text-secondary);opacity:0.6;}
-    .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(138,43,226,0.30),transparent);}
+    .section-title::before{content:'';width:18px;height:1px;background:var(--t2);opacity:0.6;}
+    .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
     .card{
-      background:var(--bg-card);
-      border:1px solid rgba(138, 43, 226, 0.18);
-      border-radius:var(--radius-lg);
-      padding:18px 20px;margin-bottom:12px;
-      backdrop-filter:blur(24px) saturate(1.2);
-      -webkit-backdrop-filter:blur(24px) saturate(1.2);
-      box-shadow:var(--glass-shadow);
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--r-card,var(--radius-lg));
+      padding:var(--card-padding,18px);
+      box-shadow:var(--shadow);
       position:relative;overflow:hidden;
     }
     .card::before{
       content:'';position:absolute;top:0;left:14px;right:14px;height:1px;
-      background:linear-gradient(90deg,transparent,rgba(176,38,255,0.30),transparent);
+      background:linear-gradient(90deg,transparent,var(--border),transparent);
       pointer-events:none;
     }
-    /* ===== XP HERO ===== */
-    .xp-hero{
-      background:linear-gradient(135deg, rgba(138, 43, 226, 0.14), rgba(255, 20, 147, 0.08)) !important;
-      border:1px solid rgba(176, 38, 255, 0.30) !important;
-      margin-bottom:14px;
+    .card-h{font-size:16px;font-weight:750;letter-spacing:-0.02em;color:var(--t1);margin:2px 0 6px;}
+    .card-eyebrow{
+      font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+      color:var(--t3);margin-bottom:4px;
     }
+    .progression-note{color:var(--t2);font-size:12px;line-height:1.6;margin:10px 0;}
+    .card-link{display:inline-flex;align-items:center;min-height:24px;color:var(--a1);font-size:12px;font-weight:700;text-decoration:none;}
+    .card-link:hover{text-decoration:underline;}
+
+    /* ─── GRID ─────────────────────────────────────────── */
+    .grind-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:var(--gap,12px);
+      align-items:start;
+    }
+    .grind-grid > *{min-width:0;margin-bottom:0!important;}
+    .grind-grid .progression-panel{margin-top:0!important;}
+    @media(min-width:768px){
+      .grind-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+      .g-hero,.g-stats,.g-log,.g-today,.g-insights,.g-goals,.g-more{grid-column:span 2;}
+    }
+    @media(min-width:1024px){
+      .grind-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;}
+      .g-hero,.g-stats,.g-log,.g-today,.g-more{grid-column:span 6;}
+      .g-hist,.g-break,.g-insights,.g-goals{grid-column:span 3;}
+      .grind-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    }
+    @media(min-width:1280px){
+      .grind-grid{grid-template-columns:repeat(12,minmax(0,1fr));}
+      .g-hero{grid-column:span 7;}
+      .g-stats{grid-column:span 5;}
+      .g-log{grid-column:span 7;}
+      .g-today{grid-column:span 5;}
+      .g-hist{grid-column:span 5;}
+      .g-break{grid-column:span 3;}
+      .g-insights{grid-column:span 4;}
+      .g-goals{grid-column:span 6;}
+      .g-more{grid-column:span 12;}
+    }
+
+    /* ─── XP HERO ──────────────────────────────────────── */
+    .xp-hero{margin-bottom:0!important;}
     .xp-hero::after{
-      content:'';
-      position:absolute;
-      top:-40px;right:-40px;
-      width:180px;height:180px;
-      border-radius:50%;
-      background:radial-gradient(circle, rgba(199, 125, 255, 0.22), transparent 70%);
-      filter:blur(24px);
-      pointer-events:none;
+      content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle,color-mix(in srgb,var(--a2) 22%,transparent),transparent 70%);
+      filter:blur(24px);pointer-events:none;
     }
-    .xp-hero-top{
-      display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;
-      margin-bottom:16px;position:relative;
-    }
-    .xp-eyebrow{
-      font-size:10px;letter-spacing:0.20em;font-weight:700;text-transform:uppercase;
-      color:var(--text-secondary);margin-bottom:6px;
-    }
-    .xp-total{
-      font-size:52px;font-weight:800;letter-spacing:-0.04em;
-      font-variant-numeric:tabular-nums;line-height:1;
-      background:linear-gradient(135deg, #FFFFFF 0%, #C77DFF 100%);
-      -webkit-background-clip:text;background-clip:text;
-      -webkit-text-fill-color:transparent;color:transparent;
-    }
-    .xp-total-unit{
-      font-size:20px;font-weight:600;
-      color:var(--light-accent);
-      margin-left:4px;letter-spacing:0;
-    }
+    .xp-hero-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px;position:relative;}
+    .xp-eyebrow{font-size:11px;letter-spacing:0.16em;font-weight:700;text-transform:uppercase;color:var(--t2);margin-bottom:6px;}
+    .xp-total{font-size:52px;font-weight:800;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;line-height:1;color:var(--t1);}
+    .xp-total-unit{font-size:20px;font-weight:600;color:var(--t2);margin-left:4px;letter-spacing:0;}
     .xp-rank-wrap{text-align:right;}
-    .xp-rank-label{
-      font-size:10px;letter-spacing:0.16em;font-weight:700;text-transform:uppercase;
-      color:var(--text-secondary);margin-bottom:4px;
-    }
-    .xp-rank-name{
-      font-size:22px;font-weight:800;letter-spacing:-0.02em;
-      background:linear-gradient(135deg, #C77DFF 0%, #FF1493 100%);
-      -webkit-background-clip:text;background-clip:text;
-      -webkit-text-fill-color:transparent;color:transparent;
-      text-shadow:0 0 20px var(--xp-glow);
-    }
+    .xp-rank-label{font-size:11px;letter-spacing:0.14em;font-weight:700;text-transform:uppercase;color:var(--t2);margin-bottom:4px;}
+    .xp-rank-name{font-size:22px;font-weight:800;letter-spacing:-0.02em;color:var(--a1);}
     .xp-bar-wrap{position:relative;}
-    .xp-bar-track{
-      height:8px;border-radius:4px;
-      background:rgba(138, 43, 226, 0.10);
-      overflow:hidden;
-    }
-    .xp-bar-fill{
-      height:100%;
-      width:100%;
-      transform-origin:left;
-      transform:scaleX(0);
-      background:linear-gradient(90deg, #8A2BE2 0%, #B026FF 50%, #FF1493 100%);
-      box-shadow:0 0 12px rgba(176, 38, 255, 0.50);
-      transition:transform 0.5s cubic-bezier(0.22,1,0.36,1);
-    }
-    .xp-bar-label{
-      font-size:10px;color:var(--text-secondary);font-family:var(--font-mono);
-      margin-top:6px;display:flex;justify-content:space-between;
-    }
-    /* ===== STATS GRID ===== */
-    .stats-grid{
-      display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;
-    }
-    @media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
-    .stat-box{
-      background:rgba(138, 43, 226, 0.05);
-      border:1px solid rgba(138, 43, 226, 0.10);
-      border-radius:var(--radius-md);
-      padding:12px 14px;display:flex;flex-direction:column;gap:3px;
-    }
-    .stat-box-label{
-      font-size:9.5px;letter-spacing:0.16em;font-weight:700;text-transform:uppercase;
-      color:var(--text-secondary);font-family:var(--font-mono);
-    }
-    .stat-box-val{
-      font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;
-      color:var(--text-primary);line-height:1.1;
-    }
-    .stat-box-sub{
-      font-size:10px;color:var(--text-secondary);font-family:var(--font-mono);
-    }
-    /* ===== CATEGORY GRID ===== */
-    .cat-grid{
-      display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;
-    }
-    @media(max-width:480px){.cat-grid{grid-template-columns:1fr;}}
+    .xp-bar-track{height:8px;border-radius:4px;background:var(--sbg);overflow:hidden;}
+    .xp-bar-fill{height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--bar);}
+    .xp-bar-label{font-size:12px;color:var(--t2);font-family:var(--font-mono);margin-top:6px;display:flex;justify-content:space-between;gap:8px;}
+
+    /* ─── KPI STRIP ────────────────────────────────────── */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:0!important;}
+    @media(max-width:767px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    .stat-box{background:var(--sbg);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;display:flex;flex-direction:column;gap:3px;}
+    .stat-box-label{font-size:11px;letter-spacing:0.12em;font-weight:700;text-transform:uppercase;color:var(--t2);font-family:var(--font-mono);}
+    .stat-box-val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--t1);line-height:1.1;}
+    .stat-box-sub{font-size:12px;color:var(--t2);font-family:var(--font-mono);}
+
+    /* ─── CATEGORY GRID ────────────────────────────────── */
+    .cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+    @media(max-width:520px){.cat-grid{grid-template-columns:1fr;}}
     .cat-card{
-      background:rgba(138, 43, 226, 0.04);
+      display:block;width:100%;text-align:left;
+      background:var(--sbg);
+      border:1px solid var(--border);
       border-radius:var(--radius-md);
-      padding:14px 16px;
-      border:1px solid rgba(138, 43, 226, 0.12);
+      padding:12px 14px;
+      color:var(--t1);
+      font-family:inherit;
       cursor:pointer;
       -webkit-tap-highlight-color:transparent;
-      transition:background 0.15s,border-color 0.15s,transform 0.1s,box-shadow 0.18s;
+      transition:background 0.15s,border-color 0.15s,transform 0.1s;
       user-select:none;
     }
-    .cat-card:hover{background:rgba(176, 38, 255, 0.10);border-color:rgba(176, 38, 255, 0.30);}
+    .cat-card:hover{border-color:var(--bdr-hov);}
     .cat-card:active{transform:scale(0.98);}
-    .cat-card.selected{
-      border-color:var(--cat-color, rgba(176, 38, 255, 0.50));
-      background:rgba(176, 38, 255, 0.10);
-      box-shadow:0 0 0 1px var(--cat-color, transparent), 0 0 14px rgba(176, 38, 255, 0.18);
+    html[data-theme] body .cat-card.selected{
+      background:var(--card-2)!important;
+      border-color:var(--cat-color)!important;
+      box-shadow:inset 0 0 0 1px var(--cat-color)!important;
     }
     .cat-card-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
-    .cat-emoji{font-size:20px;}
-    .cat-name{font-size:13px;font-weight:700;color:var(--text-primary);flex:1;}
+    .cat-swatch{
+      display:inline-block;
+      width:22px;height:22px;border-radius:6px;flex:0 0 auto;
+      background-color:var(--cat-color,var(--a2));
+      border:1px solid var(--border);
+    }
+    .cat-pattern{
+      background-color:var(--cat-color,var(--a2));
+      background-repeat:repeat;
+    }
+    .cat-pattern[data-cat="code"]{background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--bg) 62%,transparent) 3px 5px);}
+    .cat-pattern[data-cat="study"]{background-image:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--bg) 62%,transparent) 3px 5px);}
+    .cat-pattern[data-cat="fitness"]{background-image:radial-gradient(circle,color-mix(in srgb,var(--bg) 66%,transparent) 1.2px,transparent 1.6px);background-size:5px 5px;}
+    .cat-pattern[data-cat="content"]{background-image:repeating-linear-gradient(90deg,transparent 0 3px,color-mix(in srgb,var(--bg) 62%,transparent) 3px 5px);}
+    .cat-pattern[data-cat="focus"]{background-image:repeating-linear-gradient(45deg,transparent 0 2.5px,color-mix(in srgb,var(--bg) 62%,transparent) 2.5px 4.5px),repeating-linear-gradient(135deg,transparent 0 2.5px,color-mix(in srgb,var(--bg) 62%,transparent) 2.5px 4.5px);}
+    .cat-pattern[data-cat="other"]{background-image:none;}
+    .cat-ico{width:16px;height:16px;color:var(--t1);}
+    .cat-name{font-size:13px;font-weight:700;color:var(--t1);flex:1;min-width:0;}
     .cat-xp-badge{
-      font-size:10px;font-weight:700;letter-spacing:0.06em;
+      font-size:12px;font-weight:700;letter-spacing:0.02em;
       padding:2px 8px;border-radius:999px;
-      background:rgba(138, 43, 226, 0.10);
-      color:var(--text-secondary);
+      background:var(--card-2);
+      color:var(--t2);
       font-family:var(--font-mono);
+      white-space:nowrap;
     }
-    .cat-card.selected .cat-xp-badge{
-      background:var(--cat-bg, rgba(176, 38, 255, 0.20));
-      color:var(--cat-color, #FFFFFF);
+    html[data-theme] body .cat-card.selected .cat-xp-badge{
+      background:var(--card-2)!important;
+      color:var(--t1)!important;
+      border-color:var(--border)!important;
     }
-    .cat-bar-track{
-      height:4px;border-radius:2px;
-      background:rgba(138, 43, 226, 0.10);
-      overflow:hidden;margin-top:2px;
-    }
-    .cat-bar-fill{
+    .cat-check{display:none;width:18px;height:18px;flex:0 0 auto;align-items:center;justify-content:center;border-radius:50%;background:var(--t1);color:var(--bg);}
+    .cat-check .nx-ico{width:12px;height:12px;stroke-width:2.6;}
+    .cat-card[aria-pressed="true"] .cat-check{display:inline-flex;}
+    .cat-bar-track{display:block;height:4px;border-radius:2px;background:var(--card-2);overflow:hidden;margin-top:2px;}
+    html[data-theme] body .cat-card .cat-bar-fill{
+      display:block;
+      background:var(--cat-color)!important;
+      box-shadow:none!important;
       height:100%;border-radius:2px;
-      background:var(--cat-color, rgba(138, 43, 226, 0.30));
-      transition:width 0.4s ease;
-      box-shadow:0 0 6px var(--cat-color, transparent);
     }
-    .cat-today-xp{
-      font-size:10px;color:var(--text-secondary);font-family:var(--font-mono);margin-top:6px;
-    }
-    /* ===== LOG FORM ===== */
-    .log-form-card{margin-bottom:14px;}
-    .log-form-eyebrow{
-      font-size:10px;letter-spacing:0.18em;font-weight:700;text-transform:uppercase;
-      color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:12px;
-    }
+    .cat-today-xp{display:block;font-size:12px;color:var(--t2);font-family:var(--font-mono);margin-top:6px;}
+
+    /* ─── LOG FORM ─────────────────────────────────────── */
+    .log-form-card{margin-bottom:0!important;}
+    .log-form-eyebrow{font-size:11px;letter-spacing:0.14em;font-weight:700;text-transform:uppercase;color:var(--t2);font-family:var(--font-mono);margin-bottom:10px;}
     .log-form-row{
-      display:grid;grid-template-columns:1fr 80px auto;gap:6px;align-items:stretch;
+      display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:6px;align-items:stretch;
       padding:4px;
-      background:rgba(0, 0, 0, 0.30);
-      border:1px solid rgba(138, 43, 226, 0.20);
+      background:var(--input-bg);
+      border:1px solid var(--border);
       border-radius:var(--radius-md);margin-bottom:8px;
     }
-    @media(max-width:500px){.log-form-row{grid-template-columns:1fr 70px auto;}}
+    @media(max-width:500px){.log-form-row{grid-template-columns:minmax(0,1fr) 68px auto;}}
     .log-input{
-      background:transparent;border:none;outline:none;
-      color:var(--text-primary);
+      background:transparent!important;border:none!important;outline:none;min-width:0;
+      color:var(--t1);
       font-family:inherit;font-size:14px;padding:10px 12px;
     }
-    .log-input::placeholder{color:var(--text-secondary);}
+    .log-input::placeholder{color:var(--t2);opacity:1;}
     .log-xp-input{
-      background:transparent;border:none;outline:none;
-      color:var(--light-accent);
+      background:transparent!important;border:none!important;outline:none;min-width:0;
+      color:var(--t1);
       font-family:var(--font-mono);font-size:14px;font-weight:700;
-      text-align:center;padding:10px 8px;
+      text-align:center;padding:10px 6px;
       -moz-appearance:textfield;
     }
     .log-xp-input::-webkit-outer-spin-button,.log-xp-input::-webkit-inner-spin-button{-webkit-appearance:none;}
-    .log-xp-input::placeholder{color:var(--text-secondary);}
-    /* Log button — purple-to-magenta gradient glow */
+    .log-xp-input::placeholder{color:var(--t2);opacity:1;}
     .log-add-btn{
-      padding:0 14px;
-      background:linear-gradient(135deg, #8A2BE2 0%, #FF1493 100%);
-      color:#fff;border:none;border-radius:9px;
+      padding:0 14px;min-height:36px;
+      background:var(--ag);
+      color:var(--pill-tc);border:none;border-radius:9px;
       font-family:inherit;font-size:13px;font-weight:700;
       cursor:pointer;white-space:nowrap;
-      box-shadow:0 4px 14px rgba(176, 38, 255, 0.45), 0 0 12px rgba(255, 20, 147, 0.25);
-      transition:transform 0.12s,box-shadow 0.18s,filter 0.18s;
+      transition:transform 0.12s,filter 0.18s;
     }
-    .log-add-btn:hover{
-      transform:translateY(-1px);
-      filter:brightness(1.12);
-      box-shadow:0 6px 20px rgba(176, 38, 255, 0.55), 0 0 18px rgba(255, 20, 147, 0.40);
-    }
+    .log-add-btn:hover{transform:translateY(-1px);filter:brightness(1.1);}
     .log-add-btn:active{transform:scale(0.97);}
-    .quick-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+    .quick-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
     .quick-pill{
       display:inline-flex;align-items:center;gap:5px;
       padding:5px 10px;border-radius:999px;
-      background:rgba(138, 43, 226, 0.06);
-      border:1px solid rgba(138, 43, 226, 0.20);
-      color:var(--text-secondary);
-      font-size:11.5px;font-weight:600;cursor:pointer;
+      background:var(--sbg);
+      border:1px solid var(--border);
+      color:var(--t2);
+      font-size:12px;font-weight:600;cursor:pointer;
       font-family:inherit;
       -webkit-tap-highlight-color:transparent;
-      transition:background 0.15s,border-color 0.15s,color 0.15s,box-shadow 0.18s;
+      transition:border-color 0.15s,color 0.15s;
     }
-    .quick-pill:hover{
-      background:rgba(176, 38, 255, 0.18);
-      color:var(--text-primary);
-      border-color:rgba(176, 38, 255, 0.40);
-      box-shadow:0 0 10px rgba(176, 38, 255, 0.22);
-    }
+    .quick-pill:hover{color:var(--t1);border-color:var(--bdr-hov);}
     .quick-pill:active{transform:scale(0.96);}
-    .quick-pill .pill-xp{
-      font-family:var(--font-mono);font-size:10px;
-      color:var(--light-accent);
-      font-weight:700;opacity:0.95;
-    }
-    /* ===== TASK LIST ===== */
-    .task-list{display:flex;flex-direction:column;gap:6px;}
-    .task-row{
-      display:flex;align-items:center;gap:10px;
-      padding:10px 14px;
-      background:rgba(138, 43, 226, 0.04);
-      border:1px solid rgba(138, 43, 226, 0.10);
+    .quick-pill .pill-xp{font-family:var(--font-mono);font-size:12px;color:var(--t2);font-weight:700;}
+
+    /* ─── GOAL LINK ────────────────────────────────────── */
+    .goal-link-wrap{
+      background:var(--sbg);
+      border:1px solid var(--border);
       border-radius:var(--radius-md);
-      transition:background 0.15s,border-color 0.15s,box-shadow 0.18s;
+      padding:12px 14px;
+      margin-bottom:10px;
+      transition:border-color 0.2s;
     }
-    .task-row:hover{
-      background:rgba(176, 38, 255, 0.08);
-      border-color:rgba(176, 38, 255, 0.25);
+    .goal-link-wrap:focus-within{border-color:var(--a2);}
+    .goal-link-eyebrow{
+      font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+      color:var(--t2);font-family:var(--font-mono);margin-bottom:8px;
+      display:flex;align-items:center;gap:6px;
     }
-    .task-dot{
-      width:6px;height:6px;border-radius:50%;
-      background:var(--cat-color, rgba(176, 38, 255, 0.40));
-      box-shadow:0 0 6px var(--cat-color, transparent);
-      flex-shrink:0;
+    .goal-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;}
+    .goal-link-select{
+      background:var(--input-bg);
+      border:1px solid var(--border);
+      color:var(--t1);
+      font-family:var(--font);font-size:13px;
+      padding:8px 11px;border-radius:8px;outline:none;cursor:pointer;
+      -webkit-appearance:none;appearance:none;width:100%;min-width:0;
     }
-    .task-name{
-      flex:1;font-size:13.5px;font-weight:600;color:var(--text-primary);
-      min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    .goal-link-select:focus{border-color:var(--a2);}
+    .goal-units-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+    .goal-units-input{
+      width:64px;background:var(--input-bg);border:1px solid var(--border);
+      color:var(--t1);font-family:var(--font-mono);font-size:13px;font-weight:700;
+      padding:8px 10px;border-radius:8px;outline:none;text-align:center;
+      -moz-appearance:textfield;
     }
+    .goal-units-input::-webkit-outer-spin-button,.goal-units-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+    .goal-units-input:focus{border-color:var(--a2);}
+    .goal-units-label{font-size:12px;color:var(--t2);font-family:var(--font-mono);white-space:nowrap;}
+    .goal-link-active{
+      display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 10px;
+      background:var(--accent-soft);border:1px solid var(--bdr-hov);border-radius:7px;
+      font-size:12px;color:var(--t1);font-family:var(--font-mono);
+    }
+    .goal-link-active-dot{width:6px;height:6px;border-radius:50%;background:var(--a2);flex-shrink:0;}
+
+    /* ─── TASK LIST ────────────────────────────────────── */
+    .task-list{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;padding-right:2px;min-height:64px;}
+    .task-row{
+      display:flex;align-items:center;gap:8px;
+      padding:9px 10px 9px 12px;
+      background:var(--sbg);
+      border:1px solid var(--border);
+      border-radius:var(--radius-md);
+      transition:border-color 0.15s;
+    }
+    .task-row:hover{border-color:var(--bdr-hov);}
+    .task-dot{width:12px;height:12px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
+    .task-name{flex:1;font-size:13.5px;font-weight:600;color:var(--t1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .task-cat-pill{
-      font-size:9.5px;font-weight:700;letter-spacing:0.06em;
+      display:inline-flex;align-items:center;gap:4px;
+      font-size:11px;font-weight:700;letter-spacing:0.04em;
       padding:2px 7px;border-radius:999px;
-      background:rgba(138, 43, 226, 0.08);
-      color:var(--text-secondary);
+      background:var(--card-2);
+      color:var(--t2);
       font-family:var(--font-mono);text-transform:uppercase;
       flex-shrink:0;
     }
-    .task-xp{
-      font-size:13px;font-weight:700;
-      background:linear-gradient(135deg, #C77DFF 0%, #FF1493 100%);
-      -webkit-background-clip:text;background-clip:text;
-      -webkit-text-fill-color:transparent;color:transparent;
-      font-family:var(--font-mono);
-      font-variant-numeric:tabular-nums;
-      flex-shrink:0;
+    .task-cat-pill .nx-ico{width:12px;height:12px;}
+    .task-xp{font-size:13px;font-weight:700;color:var(--t1);font-family:var(--font-mono);font-variant-numeric:tabular-nums;flex-shrink:0;}
+    .task-goal-tag{
+      font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;
+      background:var(--card-2);border:1px solid var(--border);
+      color:var(--t2);font-family:var(--font-mono);flex-shrink:0;
+      max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     }
     .task-del{
-      background:transparent;border:none;
-      color:var(--text-secondary);
-      cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px;
-      opacity:0.5;flex-shrink:0;
+      display:inline-flex;align-items:center;justify-content:center;
+      width:40px;height:40px;flex-shrink:0;
+      background:transparent;border:none;border-radius:8px;
+      color:var(--t2);cursor:pointer;padding:0;
     }
-    .task-row:hover .task-del{opacity:1;}
-    .task-del:hover{
-      color:var(--light-accent);
-      background:rgba(176, 38, 255, 0.18);
-    }
-    .tasks-empty{
-      text-align:center;padding:20px 0;
-      font-size:12px;color:var(--text-secondary);font-style:italic;
-    }
-    /* ===== ANALYTICS ===== */
-    .hist-grid{
-      display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;
-    }
-    @media(max-width:480px){.hist-grid{grid-template-columns:1fr;}}
-    .hist-chart-wrap{
-      background:rgba(138, 43, 226, 0.05);
-      border:1px solid rgba(138, 43, 226, 0.10);
-      border-radius:var(--radius-md);
-      padding:14px 16px;
-    }
+    .task-del:hover{color:var(--t1);background:var(--card-2);}
+    .tasks-empty{text-align:center;padding:20px 0;font-size:12px;color:var(--t2);font-style:italic;}
+    .task-list-foot{font-size:12px;color:var(--t2);margin-top:8px;}
+
+    /* ─── CHARTS / ANALYTICS ───────────────────────────── */
     .hist-chart-label{
-      font-size:9.5px;letter-spacing:0.16em;font-weight:700;text-transform:uppercase;
-      color:var(--text-secondary);font-family:var(--font-mono);
-      margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+      font-size:11px;letter-spacing:0.12em;font-weight:700;text-transform:uppercase;
+      color:var(--t2);font-family:var(--font-mono);
+      margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
     }
-    .hist-chart-label span{color:var(--text-primary);font-size:13px;}
-    .hist-bar-row{
-      display:flex;align-items:flex-end;gap:3px;height:64px;
+    .hist-chart-label span{color:var(--t1);font-size:12px;letter-spacing:0;text-transform:none;}
+    .hist-bar-row{display:flex;align-items:flex-end;gap:3px;height:72px;padding-top:2px;}
+    .hist-bar{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--a2) 34%,transparent);min-height:3px;cursor:default;}
+    .hist-bar.today-bar{background:var(--bar);}
+    .hist-day-labels{display:flex;gap:3px;margin-top:5px;}
+    .hist-day-lbl{flex:1;text-align:center;font-size:11px;color:var(--t2);font-family:var(--font-mono);text-transform:uppercase;}
+    .hist-day-lbl.today-lbl{color:var(--t1);font-weight:700;}
+    .chart-summary{font-size:12px;color:var(--t2);line-height:1.5;margin-top:10px;}
+    .chart-empty{font-size:12px;color:var(--t2);font-style:italic;text-align:center;padding:14px 0;}
+    .cat-breakdown{display:flex;flex-direction:column;gap:9px;min-height:120px;}
+    .cat-break-row{display:flex;align-items:center;gap:8px;}
+    .cat-break-swatch{width:12px;height:12px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
+    .cat-break-name{font-size:12px;color:var(--t2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .cat-break-xp{font-size:12px;font-weight:700;font-family:var(--font-mono);color:var(--t1);font-variant-numeric:tabular-nums;flex-shrink:0;}
+    .cat-break-bar-track{width:64px;height:4px;border-radius:2px;background:var(--card-2);overflow:hidden;flex-shrink:0;}
+    html[data-theme] body .cat-break-row .cat-break-bar-fill{
+      background:var(--cat-color)!important;
+      box-shadow:none!important;
+      height:100%;border-radius:2px;
     }
-    .hist-bar{
-      flex:1;border-radius:3px 3px 0 0;
-      background:rgba(176, 38, 255, 0.25);
-      min-height:3px;
-      transition:height 0.3s ease;cursor:default;
-    }
-    .hist-bar.today-bar{
-      background:linear-gradient(180deg, #8A2BE2 0%, #FF1493 100%);
-      box-shadow:0 0 10px rgba(176, 38, 255, 0.50);
-    }
-    .hist-day-labels{display:flex;gap:3px;margin-top:4px;}
-    .hist-day-lbl{
-      flex:1;text-align:center;
-      font-size:8px;color:var(--text-secondary);
-      font-family:var(--font-mono);
-    }
-    .hist-day-lbl.today-lbl{
-      color:var(--light-accent);font-weight:700;
-    }
-    .cat-breakdown{display:flex;flex-direction:column;gap:8px;}
-    .cat-break-row{display:flex;align-items:center;gap:10px;}
-    .cat-break-dot{
-      width:8px;height:8px;border-radius:50%;flex-shrink:0;
-      box-shadow:0 0 6px currentColor;
-    }
-    .cat-break-name{
-      font-size:12px;color:var(--text-secondary);flex:1;
-    }
-    .cat-break-xp{
-      font-size:12px;font-weight:700;font-family:var(--font-mono);
-      color:var(--text-primary);font-variant-numeric:tabular-nums;
-    }
-    .cat-break-bar-track{
-      width:80px;height:4px;border-radius:2px;
-      background:rgba(138, 43, 226, 0.10);
+
+    /* ─── INSIGHTS / PROGRESSION ───────────────────────── */
+    #progressionInsights{min-height:360px;}
+    @media(max-width:420px){#progressionInsights{min-height:560px;}}
+    .insight-overview{display:flex;align-items:center;gap:16px;margin:14px 0;flex-wrap:wrap;}
+    .insight-score{font-size:48px;line-height:1.2;font-weight:900;letter-spacing:-0.05em;font-variant-numeric:tabular-nums;color:var(--t1);}
+    .insight-score small{font-size:12px;color:var(--t3);letter-spacing:0.1em;}
+    .insight-overview p,.attribute p{color:var(--t2);font-size:12px;margin-top:5px;}
+    .attribute-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .attribute{background:var(--sbg);padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);}
+    .attribute-title{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--t1);}
+    .attribute-title span{color:var(--t2);}
+    .attribute-fill{height:6px;border-radius:999px;background:var(--bar);}
+    .attribute .ovr-xp-track{margin-top:10px;}
+    @media(max-width:420px){.attribute-grid{grid-template-columns:1fr;}}
+
+    /* ─── GOAL CONTRIBUTIONS ───────────────────────────── */
+    #goalContribPanel{min-height:84px;}
+    .goal-contrib-label{font-size:11px;letter-spacing:0.14em;font-weight:700;text-transform:uppercase;color:var(--t2);font-family:var(--font-mono);margin-bottom:8px;}
+    .goal-contrib-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+    .goal-contrib-row:last-child{border-bottom:none;}
+    .goal-contrib-name{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .goal-contrib-pct{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--t1);flex-shrink:0;}
+    .goal-contrib-sessions{font-size:12px;color:var(--t2);font-family:var(--font-mono);flex-shrink:0;}
+    .goal-contrib-bar-track{width:56px;height:4px;border-radius:2px;background:var(--card-2);overflow:hidden;flex-shrink:0;}
+    .goal-contrib-bar-fill{height:100%;border-radius:2px;background:var(--bar);}
+
+    /* ─── MORE STATS (native details) ──────────────────── */
+    .grind-more{
+      padding:0;
+      border:1px solid var(--border);
+      border-radius:var(--r-card);
+      background:var(--card);
+      box-shadow:var(--card-hi),var(--shadow);
       overflow:hidden;
     }
-    .cat-break-bar-fill{
-      height:100%;border-radius:2px;
-      background:currentColor;opacity:0.75;
-      transition:width 0.4s ease;
+    .grind-more-summary{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      min-height:58px;padding:14px 18px;cursor:pointer;list-style:none;
+      border-radius:var(--r-card);
     }
+    .grind-more-summary::-webkit-details-marker{display:none;}
+    .grind-more-summary:focus-visible{outline:2px solid var(--a2);outline-offset:-2px;}
+    .grind-more-copy{display:grid;gap:4px;min-width:0;}
+    .grind-more-copy .card-eyebrow{margin:0;}
+    .grind-more-title{color:var(--t2);font-size:12px;line-height:1.4;}
+    .grind-more-cue{
+      position:relative;width:30px;height:30px;flex:0 0 auto;
+      border:1px solid var(--border);border-radius:9px;background:var(--sbg);color:var(--t2);
+    }
+    .grind-more-cue::before,.grind-more-cue::after{
+      content:'';position:absolute;left:50%;top:50%;width:12px;height:2px;border-radius:2px;
+      background:currentColor;transform:translate(-50%,-50%);
+    }
+    .grind-more-cue::after{transform:translate(-50%,-50%) rotate(90deg);}
+    .grind-more[open] .grind-more-cue::after{transform:translate(-50%,-50%) rotate(0deg);}
+    .grind-more:not([open]) > .grind-more-grid{display:none;}
+    .grind-more-grid{
+      display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+      padding:0 12px 12px;
+    }
+    .grind-more-grid > *{min-width:0;margin-bottom:0!important;}
+    .grind-more .progression-panel{margin-top:0!important;}
+    .rank-gem{width:46px;height:46px;flex:0 0 auto;color:var(--a2);}
+    .gem-tier-0{color:var(--gym-heat);}
+    .gem-tier-1{color:var(--t2);}
+    .gem-tier-2{color:var(--a3);}
+    .gem-tier-3{color:var(--status-blue);}
+    .gem-tier-4{color:var(--a2);}
+    .rank-ladder{list-style:none;padding:0;display:grid;gap:8px;margin-top:14px;}
+    .rank-row{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--sbg);}
+    .rank-row.is-current{background:var(--accent-soft);border-color:var(--a2);}
+    .rank-row > div{flex:1;min-width:0;}
+    .rank-row strong{font-size:14px;color:var(--t1);}
+    .rank-row div span{display:block;color:var(--t2);font-size:12px;margin-top:3px;}
+    .rank-state{color:var(--t3);font-size:12px;flex-shrink:0;}
+    .rank-row.is-current .rank-state{color:var(--t1);font-weight:700;}
+
+    /* ─── RECENT ACTIVITY ──────────────────────────────── */
+    #recentList{min-height:40px;}
     .recent-row{
-      display:flex;align-items:center;gap:10px;
-      padding:8px 0;
-      border-bottom:1px solid rgba(138, 43, 226, 0.10);
-      font-size:12px;
+      display:flex;align-items:center;gap:8px;padding:8px 0;
+      border-bottom:1px solid var(--border);font-size:12px;
     }
     .recent-row:last-child{border-bottom:none;}
-    .recent-date{
-      font-family:var(--font-mono);font-size:10px;
-      color:var(--text-secondary);width:64px;flex-shrink:0;
-    }
-    .recent-task{flex:1;color:var(--text-secondary);}
-    .recent-xp{
-      font-family:var(--font-mono);font-weight:700;
-      color:var(--light-accent);flex-shrink:0;
-    }
-    /* ===== GOAL LINK SECTION ===== */
-    .goal-link-wrap {
-      background: rgba(138, 43, 226, 0.05);
-      border: 1px solid rgba(138, 43, 226, 0.18);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .goal-link-wrap:focus-within {
-      border-color: rgba(176, 38, 255, 0.50);
-      box-shadow: 0 0 14px rgba(176, 38, 255, 0.20);
-    }
-    .goal-link-eyebrow {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--t2);
-      font-family: var(--font-mono);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .goal-link-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
-    }
-    .goal-link-select {
-      background: rgba(0, 0, 0, 0.30);
-      border: 1px solid rgba(138, 43, 226, 0.20);
-      color: var(--text-primary);
-      font-family: var(--font);
-      font-size: 13px;
-      padding: 8px 11px;
-      border-radius: 8px;
-      outline: none;
-      cursor: pointer;
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      transition: border-color 0.15s, box-shadow 0.18s;
-    }
-    .goal-link-select:focus {
-      border-color: rgba(176, 38, 255, 0.50);
-      box-shadow: 0 0 12px rgba(176, 38, 255, 0.22);
-    }
-    .goal-link-select option[value=""] {
-      color: var(--text-secondary);
-    }
-    .goal-units-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .goal-units-input {
-      width: 64px;
-      background: rgba(0, 0, 0, 0.30);
-      border: 1px solid rgba(138, 43, 226, 0.20);
-      color: var(--light-accent);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 10px;
-      border-radius: 8px;
-      outline: none;
-      text-align: center;
-      -moz-appearance: textfield;
-      transition: border-color 0.15s, box-shadow 0.18s;
-    }
-    .goal-units-input::-webkit-outer-spin-button,
-    .goal-units-input::-webkit-inner-spin-button { -webkit-appearance: none; }
-    .goal-units-input:focus {
-      border-color: rgba(176, 38, 255, 0.50);
-      box-shadow: 0 0 12px rgba(176, 38, 255, 0.22);
-    }
-    .goal-units-label {
-      font-size: 10px;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      white-space: nowrap;
-    }
-    .goal-link-active {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      padding: 7px 10px;
-      background: linear-gradient(135deg, rgba(138, 43, 226, 0.18), rgba(255, 20, 147, 0.10));
-      border: 1px solid rgba(176, 38, 255, 0.30);
-      border-radius: 7px;
-      font-size: 11px;
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      box-shadow: 0 0 12px rgba(176, 38, 255, 0.18);
-    }
-    .goal-link-active-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #C77DFF;
-      box-shadow: 0 0 8px rgba(199, 125, 255, 0.70);
-      flex-shrink: 0;
-    }
-    /* Task row goal badge */
-    .task-goal-tag {
-      font-size: 9px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, rgba(138, 43, 226, 0.22), rgba(255, 20, 147, 0.18));
-      border: 1px solid rgba(176, 38, 255, 0.30);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      flex-shrink: 0;
-      max-width: 80px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    /* Goals contribution panel */
-    .goal-contrib-card {
-      background: rgba(138, 43, 226, 0.05);
-      border: 1px solid rgba(138, 43, 226, 0.18);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-    }
-    .goal-contrib-label {
-      font-size: 9.5px;
-      letter-spacing: 0.16em;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: rgba(199, 125, 255, 0.75);
-      font-family: var(--font-mono);
-      margin-bottom: 12px;
-    }
-    .goal-contrib-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(138, 43, 226, 0.10);
-    }
-    .goal-contrib-row:last-child { border-bottom: none; }
-    .goal-contrib-name {
-      flex: 1;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .goal-contrib-pct {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: #C77DFF;
-      flex-shrink: 0;
-    }
-    .goal-contrib-sessions {
-      font-size: 10px;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      flex-shrink: 0;
-    }
-    .goal-contrib-bar-track {
-      width: 60px;
-      height: 4px;
-      border-radius: 2px;
-      background: rgba(138, 43, 226, 0.10);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .goal-contrib-bar-fill {
-      height: 100%;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #8A2BE2 0%, #FF1493 100%);
-      box-shadow: 0 0 6px rgba(176, 38, 255, 0.40);
-    }
+    .recent-date{font-family:var(--font-mono);font-size:12px;color:var(--t2);width:86px;flex-shrink:0;}
+    .recent-cat{flex-shrink:0;color:var(--t1);display:inline-flex;}
+    .recent-cat .nx-ico{width:14px;height:14px;}
+    .recent-task{flex:1;min-width:0;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .recent-xp{font-family:var(--font-mono);font-weight:700;color:var(--t1);flex-shrink:0;}
+    .recent-foot{font-size:12px;color:var(--t2);margin-top:8px;}
   </style>
 <link rel="stylesheet" href="/styles/desktop.css">
 <script src="/scripts/app.js"></script>
@@ -701,115 +531,179 @@
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
-  <div class="shell">
+  <main class="shell grind-shell" aria-label="Grind Log">
+    <h1 class="sr-only">Grind Log</h1>
     <a href="/" class="back-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
       Back
     </a>
 
-    <!-- XP HERO -->
-    <div class="card xp-hero">
-      <div class="xp-hero-top">
-        <div class="xp-hero-left">
-          <div class="xp-eyebrow">Total XP earned</div>
-          <div><span class="xp-total" id="xpTotal">0</span><span class="xp-total-unit">XP</span></div>
-        </div>
-        <div class="xp-rank-wrap">
-          <div class="xp-rank-label">Rank</div>
-          <div class="xp-rank-name" id="rankName">ROOKIE</div>
-        </div>
-      </div>
-      <div class="xp-bar-wrap">
-        <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
-        <div class="xp-bar-label"><span id="xpBarLeft">0 XP</span><span id="xpBarRight">1000 XP to next rank</span></div>
-      </div>
-    </div>
-
-    <!-- STATS -->
-    <div class="stats-grid">
-      <div class="stat-box"><div class="stat-box-label">Today</div><div class="stat-box-val" id="todayXP">0</div><div class="stat-box-sub">XP earned</div></div>
-      <div class="stat-box"><div class="stat-box-label">Streak</div><div class="stat-box-val" id="streakCount">0</div><div class="stat-box-sub">day streak</div></div>
-      <div class="stat-box"><div class="stat-box-label">Best day</div><div class="stat-box-val" id="bestDay">0</div><div class="stat-box-sub">XP in a day</div></div>
-      <div class="stat-box"><div class="stat-box-label">Tasks</div><div class="stat-box-val" id="totalTasks">0</div><div class="stat-box-sub">logged total</div></div>
-    </div>
-
-    <!-- LOG A TASK -->
-    <div class="section-title">Log a Task</div>
-    <div class="card log-form-card">
-      <div class="log-form-eyebrow">Select category, then log your task</div>
-      <div class="cat-grid" id="catGrid"></div>
-      <div class="quick-pills" id="quickPills"></div>
-
-      <!-- GOAL LINK -->
-      <div class="goal-link-wrap" id="goalLinkWrap">
-        <div class="goal-link-eyebrow">🎯 Link to a goal (optional)</div>
-        <div class="goal-link-row">
-          <select class="goal-link-select" id="goalLinkSelect" aria-label="Link task to a goal">
-            <option value="">— No goal link —</option>
-          </select>
-          <div class="goal-units-wrap" id="goalUnitsWrap" style="display:none">
-            <input type="number" class="goal-units-input" id="goalUnitsInput" placeholder="1" step="0.5" min="0.1" value="1">
-            <span class="goal-units-label" id="goalUnitsLabel">unit</span>
+    <div class="grind-grid">
+      <!-- PRIMARY: XP HERO -->
+      <section class="card xp-hero g-hero" aria-labelledby="xpHeroTitle">
+        <div class="xp-hero-top">
+          <div class="xp-hero-left">
+            <div class="xp-eyebrow" id="xpHeroTitle">Total XP earned</div>
+            <div><span class="xp-total" id="xpTotal">0</span><span class="xp-total-unit">XP</span></div>
+          </div>
+          <div class="xp-rank-wrap">
+            <div class="xp-rank-label">Rank</div>
+            <div class="xp-rank-name" id="rankName">ROOKIE</div>
           </div>
         </div>
-        <div class="goal-link-active" id="goalLinkActive" style="display:none">
-          <div class="goal-link-active-dot"></div>
-          <span id="goalLinkActiveText">—</span>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBarFill" style="width:0%" role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"></div></div>
+          <div class="xp-bar-label"><span id="xpBarLeft">0 XP</span><span id="xpBarRight">1000 XP to next rank</span></div>
         </div>
-      </div>
+      </section>
 
-      <div class="log-form-row">
-        <input class="log-input" type="text" id="taskInput" placeholder="What did you grind on?" autocomplete="off" />
-        <input class="log-xp-input" type="number" id="xpInput" placeholder="XP" min="1" max="999" />
-        <button type="button" class="log-add-btn" id="logAddBtn">+ Log</button>
-      </div>
+      <!-- PRIMARY: KPI STRIP -->
+      <section class="stats-grid g-stats" aria-label="Grind summary">
+        <div class="stat-box"><div class="stat-box-label">Today</div><div class="stat-box-val" id="todayXP">0</div><div class="stat-box-sub">XP earned</div></div>
+        <div class="stat-box"><div class="stat-box-label">Streak</div><div class="stat-box-val" id="streakCount">0</div><div class="stat-box-sub">day streak</div></div>
+        <div class="stat-box"><div class="stat-box-label">Best day</div><div class="stat-box-val" id="bestDay">0</div><div class="stat-box-sub">XP in a day</div></div>
+        <div class="stat-box"><div class="stat-box-label">Tasks</div><div class="stat-box-val" id="totalTasks">0</div><div class="stat-box-sub">logged total</div></div>
+      </section>
+
+      <!-- PRIMARY: LOG A TASK -->
+      <section class="card log-form-card g-log" aria-labelledby="logTaskTitle">
+        <h2 class="section-title" id="logTaskTitle" style="margin-bottom:12px">Log a Task</h2>
+        <div class="log-form-eyebrow">Select a category, then log your task</div>
+        <div class="cat-grid" id="catGrid" role="group" aria-labelledby="logTaskTitle">
+          <button type="button" class="cat-card selected" data-cat="code" aria-pressed="true" style="--cat-color:var(--cat-code)">
+            <span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="code" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#nx-i-code"></use></svg><span class="cat-name">Code</span><span class="cat-xp-badge">+50 XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span>
+            <span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:0%;--cat-color:var(--cat-code)"></span></span>
+            <span class="cat-today-xp">Selected · No XP yet</span>
+          </button>
+          <button type="button" class="cat-card" data-cat="study" aria-pressed="false" style="--cat-color:var(--cat-study)">
+            <span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="study" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#nx-i-study"></use></svg><span class="cat-name">Study</span><span class="cat-xp-badge">+40 XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span>
+            <span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:0%;--cat-color:var(--cat-study)"></span></span>
+            <span class="cat-today-xp">No XP yet</span>
+          </button>
+          <button type="button" class="cat-card" data-cat="fitness" aria-pressed="false" style="--cat-color:var(--cat-fitness)">
+            <span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="fitness" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#nx-i-fitness"></use></svg><span class="cat-name">Fitness</span><span class="cat-xp-badge">+45 XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span>
+            <span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:0%;--cat-color:var(--cat-fitness)"></span></span>
+            <span class="cat-today-xp">No XP yet</span>
+          </button>
+          <button type="button" class="cat-card" data-cat="content" aria-pressed="false" style="--cat-color:var(--cat-content)">
+            <span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="content" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#nx-i-content"></use></svg><span class="cat-name">Content</span><span class="cat-xp-badge">+35 XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span>
+            <span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:0%;--cat-color:var(--cat-content)"></span></span>
+            <span class="cat-today-xp">No XP yet</span>
+          </button>
+          <button type="button" class="cat-card" data-cat="focus" aria-pressed="false" style="--cat-color:var(--cat-focus)">
+            <span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="focus" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#nx-i-focus"></use></svg><span class="cat-name">Focus</span><span class="cat-xp-badge">+30 XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span>
+            <span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:0%;--cat-color:var(--cat-focus)"></span></span>
+            <span class="cat-today-xp">No XP yet</span>
+          </button>
+          <button type="button" class="cat-card" data-cat="other" aria-pressed="false" style="--cat-color:var(--cat-other)">
+            <span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="other" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#nx-i-other"></use></svg><span class="cat-name">Other</span><span class="cat-xp-badge">+25 XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span>
+            <span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:0%;--cat-color:var(--cat-other)"></span></span>
+            <span class="cat-today-xp">No XP yet</span>
+          </button>
+        </div>
+        <div class="quick-pills" id="quickPills">
+          <button type="button" class="quick-pill">Built a feature <span class="pill-xp">+75</span></button>
+          <button type="button" class="quick-pill">Fixed a bug <span class="pill-xp">+40</span></button>
+          <button type="button" class="quick-pill">Pushed to GitHub <span class="pill-xp">+30</span></button>
+          <button type="button" class="quick-pill">Code review session <span class="pill-xp">+35</span></button>
+          <button type="button" class="quick-pill">Learned new concept <span class="pill-xp">+45</span></button>
+        </div>
+
+        <div class="goal-link-wrap" id="goalLinkWrap">
+          <label class="goal-link-eyebrow" for="goalLinkSelect"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-link"></use></svg> Link to a goal (optional)</label>
+          <div class="goal-link-row">
+            <select class="goal-link-select" id="goalLinkSelect" aria-label="Link task to a goal">
+              <option value="">— No goal link —</option>
+            </select>
+            <div class="goal-units-wrap" id="goalUnitsWrap" style="display:none">
+              <input type="number" class="goal-units-input" id="goalUnitsInput" placeholder="1" step="0.5" min="0.1" value="1" aria-label="Units to add to the linked goal">
+              <span class="goal-units-label" id="goalUnitsLabel">unit</span>
+            </div>
+          </div>
+          <div class="goal-link-active" id="goalLinkActive" style="display:none">
+            <div class="goal-link-active-dot" aria-hidden="true"></div>
+            <span id="goalLinkActiveText">—</span>
+          </div>
+        </div>
+
+        <div class="log-form-row">
+          <input class="log-input" type="text" id="taskInput" placeholder="What did you grind on?" autocomplete="off" aria-label="Task name" />
+          <input class="log-xp-input" type="number" id="xpInput" placeholder="XP" min="1" max="999" aria-label="XP earned" />
+          <button type="button" class="log-add-btn" id="logAddBtn">+ Log</button>
+        </div>
+      </section>
+
+      <!-- PRIMARY: TODAY'S GRIND -->
+      <section class="card g-today" aria-labelledby="todayGrindTitle">
+        <h2 class="section-title" id="todayGrindTitle" style="margin-bottom:12px">Today's Grind</h2>
+        <div class="task-list" id="taskList" aria-live="polite"><div class="tasks-empty">Nothing logged yet — start your grind above.</div></div>
+        <div class="task-list-foot" id="taskListFoot" hidden></div>
+      </section>
+
+      <!-- SECONDARY: 14-DAY XP -->
+      <section class="card g-hist" aria-labelledby="histTitle">
+        <div class="hist-chart-label" id="histTitle">14-Day XP <span id="avgXpLabel">avg 0 XP</span></div>
+        <div class="hist-bar-row" id="histBarRow" role="group" aria-label="14-day XP chart">
+          <div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div><div class="hist-bar" style="height:4%"></div>
+        </div>
+        <div class="hist-day-labels" id="histDayLabels" aria-hidden="true">
+          <div class="hist-day-lbl">Su</div><div class="hist-day-lbl">Mo</div><div class="hist-day-lbl">Tu</div><div class="hist-day-lbl">We</div><div class="hist-day-lbl">Th</div><div class="hist-day-lbl">Fr</div><div class="hist-day-lbl">Sa</div><div class="hist-day-lbl">Su</div><div class="hist-day-lbl">Mo</div><div class="hist-day-lbl">Tu</div><div class="hist-day-lbl">We</div><div class="hist-day-lbl">Th</div><div class="hist-day-lbl">Fr</div><div class="hist-day-lbl today-lbl">Sa</div>
+        </div>
+        <p class="chart-summary" id="histSummary">XP per day for the last 14 days. Bars show a 14-day scale.</p>
+      </section>
+
+      <!-- SECONDARY: CATEGORY BREAKDOWN -->
+      <section class="card g-break" aria-labelledby="breakTitle">
+        <h2 class="hist-chart-label" id="breakTitle" style="margin-bottom:10px">Category Breakdown</h2>
+        <div class="cat-breakdown" id="catBreakdown"><div class="chart-empty">No XP logged yet</div></div>
+      </section>
+
+      <!-- SECONDARY: OVERALL INSIGHTS -->
+      <section class="card progression-panel g-insights" id="insights" aria-labelledby="insightsTitle">
+        <div class="card-eyebrow">Last 7 days</div>
+        <h2 id="insightsTitle" class="card-h">Overall insights</h2>
+        <div id="progressionInsights" aria-live="polite"><p class="progression-note">Overall insights load when scripts run. Your data stays on this device.</p></div>
+      </section>
+
+      <!-- SECONDARY: GOAL CONTRIBUTIONS -->
+      <section class="card g-goals" aria-labelledby="goalContribTitle">
+        <div class="card-eyebrow">Progress link</div>
+        <h2 id="goalContribTitle" class="card-h">Goal contributions</h2>
+        <div id="goalContribPanel"><div class="chart-empty">Add goals on the dashboard, then link tasks here.</div></div>
+      </section>
+
+      <!-- TERTIARY: MORE STATS -->
+      <details class="grind-more g-more" id="grindMore">
+        <summary class="grind-more-summary">
+          <span class="grind-more-copy"><span class="card-eyebrow">More stats</span><span class="grind-more-title">Muscle map, crystal ladder and recent activity</span></span>
+          <span class="grind-more-cue" aria-hidden="true"></span>
+        </summary>
+        <div class="grind-more-grid">
+          <section class="card progression-panel" id="training-activity" aria-labelledby="muscleMapTitle">
+            <div class="card-eyebrow">Training activity · recorded sets</div>
+            <h2 id="muscleMapTitle" class="card-h">Your muscle map</h2>
+            <div id="muscleMap" class="muscle-map"><p class="progression-note">Muscle activity loads when scripts run.</p></div>
+            <p id="muscleMapNote" class="progression-note" aria-live="polite"></p>
+            <a href="/live-workout.html" class="card-link">Log a workout →</a>
+          </section>
+          <section class="card progression-panel" id="xp-ladder" aria-labelledby="ladderTitle">
+            <div class="card-eyebrow">Lifetime progression</div>
+            <h2 id="ladderTitle" class="card-h">The crystal ladder</h2>
+            <p class="progression-note">Five tiers, three sub-tiers each. Earn 500 XP per step. No multipliers or rarity claims.</p>
+            <ol id="rankLadder" class="rank-ladder">
+              <li class="rank-row is-current" aria-current="step"><div><strong>Opal III</strong><span>0 XP · Current rank</span></div><span class="rank-state">You are here</span></li>
+            </ol>
+          </section>
+          <section class="card progression-panel" id="recent-activity" aria-labelledby="recentTitle">
+            <div class="card-eyebrow">Last 20 entries</div>
+            <h2 id="recentTitle" class="card-h">Recent activity</h2>
+            <div id="recentList"><div class="chart-empty">No activity yet</div></div>
+            <div class="recent-foot" id="recentFoot" hidden></div>
+          </section>
+        </div>
+      </details>
     </div>
-
-    <!-- TODAY'S TASKS -->
-    <div class="section-title">Today's Grind</div>
-    <div class="card">
-      <div class="task-list" id="taskList"><div class="tasks-empty">Nothing logged yet — start your grind above.</div></div>
-    </div>
-
-    <section class="card progression-panel" id="insights" aria-labelledby="insightsTitle">
-      <h2 id="insightsTitle" class="card-h">Overall insights</h2>
-      <div id="progressionInsights" aria-live="polite"></div>
-    </section>
-    <section class="card progression-panel" id="training-activity" aria-labelledby="muscleMapTitle">
-      <div class="card-eyebrow">Training activity · recorded sets</div>
-      <h2 id="muscleMapTitle" class="card-h">Your muscle map</h2>
-      <div id="muscleMap" class="muscle-map"></div>
-      <p id="muscleMapNote" class="progression-note" aria-live="polite"></p>
-      <a href="/live-workout.html" class="card-link">Log a workout →</a>
-    </section>
-    <section class="card progression-panel" id="xp-ladder" aria-labelledby="ladderTitle">
-      <div class="card-eyebrow">Lifetime progression</div>
-      <h2 id="ladderTitle" class="card-h">The crystal ladder</h2>
-      <p class="progression-note">Five tiers, three sub-tiers each. Earn 500 XP per step. No multipliers or rarity claims.</p>
-      <ol id="rankLadder" class="rank-ladder"></ol>
-    </section>
-
-    <!-- ANALYTICS -->
-    <div class="section-title">Analytics</div>
-    <div class="hist-grid">
-      <div class="hist-chart-wrap">
-        <div class="hist-chart-label">14-Day XP <span id="avgXpLabel">—</span></div>
-        <div class="hist-bar-row" id="histBarRow"></div>
-        <div class="hist-day-labels" id="histDayLabels"></div>
-      </div>
-      <div class="hist-chart-wrap">
-        <div class="hist-chart-label">Category Breakdown</div>
-        <div class="cat-breakdown" id="catBreakdown"></div>
-      </div>
-    </div>
-
-    <!-- GOAL CONTRIBUTIONS -->
-    <div class="section-title">Goal Contributions</div>
-    <div class="card"><div id="goalContribPanel"></div></div>
-
-    <div class="section-title">Recent Activity</div>
-    <div class="card"><div id="recentList"></div></div>
-  </div>
+  </main>
 
   <script>
   (function(){
@@ -817,13 +711,15 @@
 
     /* Categories — colors pulled into the amethyst spectrum while keeping the
        same per-category hue identity the user is used to. */
+    /* Categories — icons, labels, order and patterns carry identity; color
+       comes from the --cat-* tokens in themes.css, never from the page. */
     const CATS=[
-      {id:'code',name:'Code',emoji:'💻',color:'#C77DFF',bg:'rgba(199,125,255,0.18)',xpDef:50,presets:[{name:'Built a feature',xp:75},{name:'Fixed a bug',xp:40},{name:'Pushed to GitHub',xp:30},{name:'Code review session',xp:35},{name:'Learned new concept',xp:45}]},
-      {id:'study',name:'Study',emoji:'📚',color:'#B026FF',bg:'rgba(176,38,255,0.18)',xpDef:40,presets:[{name:'Completed a lesson',xp:35},{name:'TryHackMe room',xp:60},{name:'PortSwigger lab',xp:55},{name:'Read for 30 min',xp:25},{name:'Took notes',xp:20}]},
-      {id:'fitness',name:'Fitness',emoji:'🏋️',color:'#FF1493',bg:'rgba(255,20,147,0.18)',xpDef:45,presets:[{name:'Completed workout',xp:60},{name:'Morning run / walk',xp:40},{name:'Planche practice',xp:50},{name:'Biked 30+ min',xp:35},{name:'Hit protein goal',xp:20}]},
-      {id:'content',name:'Content',emoji:'🎬',color:'#C77DFF',bg:'rgba(199,125,255,0.18)',xpDef:35,presets:[{name:'Made a video',xp:70},{name:'Edited footage',xp:45},{name:'Posted to YouTube',xp:55},{name:'Wrote a script',xp:30}]},
-      {id:'focus',name:'Focus',emoji:'🎯',color:'#8A2BE2',bg:'rgba(138,43,226,0.18)',xpDef:30,presets:[{name:'Pomodoro session',xp:30},{name:'No phone for 1hr',xp:40},{name:'Deep work block',xp:55},{name:'Planned tomorrow',xp:20}]},
-      {id:'other',name:'Other',emoji:'⚡',color:'#8A7FA8',bg:'rgba(138,127,168,0.12)',xpDef:25,presets:[]},
+      {id:'code',name:'Code',icon:'nx-i-code',xpDef:50,presets:[{name:'Built a feature',xp:75},{name:'Fixed a bug',xp:40},{name:'Pushed to GitHub',xp:30},{name:'Code review session',xp:35},{name:'Learned new concept',xp:45}]},
+      {id:'study',name:'Study',icon:'nx-i-study',xpDef:40,presets:[{name:'Completed a lesson',xp:35},{name:'TryHackMe room',xp:60},{name:'PortSwigger lab',xp:55},{name:'Read for 30 min',xp:25},{name:'Took notes',xp:20}]},
+      {id:'fitness',name:'Fitness',icon:'nx-i-fitness',xpDef:45,presets:[{name:'Completed workout',xp:60},{name:'Morning run / walk',xp:40},{name:'Planche practice',xp:50},{name:'Biked 30+ min',xp:35},{name:'Hit protein goal',xp:20}]},
+      {id:'content',name:'Content',icon:'nx-i-content',xpDef:35,presets:[{name:'Made a video',xp:70},{name:'Edited footage',xp:45},{name:'Posted to YouTube',xp:55},{name:'Wrote a script',xp:30}]},
+      {id:'focus',name:'Focus',icon:'nx-i-focus',xpDef:30,presets:[{name:'Pomodoro session',xp:30},{name:'No phone for 1hr',xp:40},{name:'Deep work block',xp:55},{name:'Planned tomorrow',xp:20}]},
+      {id:'other',name:'Other',icon:'nx-i-other',xpDef:25,presets:[]},
     ];
 
     const LS_KEY='grind_log_v1';
@@ -845,6 +741,7 @@
     function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
     let selectedCat=gs('selected_cat','code');
+    if(!CATS.some(c=>c.id===selectedCat))selectedCat='code';
 
     function getAllLogs(){const logs=gs('logs',[]);return Array.isArray(logs)?logs:[];}
     function getTodayLogs(){const today=dateKey();return getAllLogs().filter(l=>l.date===today);}
@@ -902,7 +799,7 @@
     function renderGoalContribs(){
       const logs=getAllLogs();const goals=getLongGoals();
       const panel=document.getElementById('goalContribPanel');
-      if(!goals.length){panel.innerHTML='<div style="font-size:12px;color:var(--text-secondary);font-style:italic;text-align:center;padding:14px 0">Add goals on the dashboard, then link tasks here.</div>';return;}
+      if(!goals.length){panel.innerHTML='<div class="chart-empty">Add goals on the dashboard, then link tasks here.</div>';return;}
 
       // Count sessions per goal
       const goalSessions={};const goalXP={};
@@ -915,7 +812,7 @@
       });
 
       const linkedGoals=goals.map((g,i)=>({g,i,sessions:goalSessions[i]||0,xp:goalXP[i]||0,pct:goalPct(g)})).filter(x=>x.sessions>0||x.pct>0);
-      if(!linkedGoals.length){panel.innerHTML='<div style="font-size:12px;color:var(--text-secondary);font-style:italic;text-align:center;padding:14px 0">No tasks linked to goals yet. Use the goal link when logging.</div>';return;}
+      if(!linkedGoals.length){panel.innerHTML='<div class="chart-empty">No tasks linked to goals yet. Use the goal link when logging.</div>';return;}
 
       panel.innerHTML='<div class="goal-contrib-label">Goals powered by Grind</div>'+linkedGoals.map(({g,i,sessions,xp,pct})=>`
         <div class="goal-contrib-row">
@@ -928,7 +825,11 @@
 
     // ─── RENDER ───
     function renderHero(){
-      if(window.NexusProgression)window.NexusProgression.render();
+      if(window.NexusProgression){
+        window.NexusProgression.render();
+        const fill=document.getElementById('xpBarFill');
+        if(fill&&window.NexusProgression.calculate){const st=window.NexusProgression.calculate();fill.setAttribute('aria-valuenow',String(Math.round(st.xpIntoLevel||0)));}
+      }
     }
 
     function renderStats(){
@@ -940,16 +841,20 @@
 
     function renderCatGrid(){
       const grid=document.getElementById('catGrid');const todayLogs=getTodayLogs();grid.innerHTML='';
+      const logs=getAllLogs();
+      const maxCat=Math.max(1,...CATS.map(c=>logs.filter(l=>l.cat===c.id).reduce((s,l)=>s+(l.xp||0),0)));
       CATS.forEach(cat=>{
-        const todayCatXP=todayLogs.filter(l=>l.cat===cat.id).reduce((s,l)=>s+l.xp,0);
-        const totalCatXP=getAllLogs().filter(l=>l.cat===cat.id).reduce((s,l)=>s+l.xp,0);
-        const maxCat=Math.max(1,...CATS.map(c=>getAllLogs().filter(l=>l.cat===c.id).reduce((s,l)=>s+l.xp,0)));
+        const todayCatXP=todayLogs.filter(l=>l.cat===cat.id).reduce((s,l)=>s+(l.xp||0),0);
+        const totalCatXP=logs.filter(l=>l.cat===cat.id).reduce((s,l)=>s+(l.xp||0),0);
         const pct=Math.min(100,(totalCatXP/maxCat)*100);
         const isSelected=cat.id===selectedCat;
-        const el=document.createElement('div');
+        const el=document.createElement('button');
+        el.type='button';
         el.className='cat-card'+(isSelected?' selected':'');
-        el.style.setProperty('--cat-color',cat.color);el.style.setProperty('--cat-bg',cat.bg);
-        el.innerHTML=`<div class="cat-card-top"><span class="cat-emoji">${cat.emoji}</span><span class="cat-name">${cat.name}</span><span class="cat-xp-badge">+${cat.xpDef} XP</span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;--cat-color:${cat.color}"></div></div><div class="cat-today-xp">${todayCatXP>0?'+'+todayCatXP+' XP today':totalCatXP>0?totalCatXP+' XP total':'No XP yet'}</div>`;
+        el.dataset.cat=cat.id;
+        el.setAttribute('aria-pressed',isSelected?'true':'false');
+        el.style.setProperty('--cat-color','var(--cat-'+cat.id+')');
+        el.innerHTML=`<span class="cat-card-top"><span class="cat-swatch cat-pattern" data-cat="${cat.id}" aria-hidden="true"></span><svg class="nx-ico cat-ico" aria-hidden="true" focusable="false"><use href="#${cat.icon}"></use></svg><span class="cat-name">${cat.name}</span><span class="cat-xp-badge">+${cat.xpDef} XP</span><span class="cat-check" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-check"></use></svg></span></span><span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="display:block;width:${pct}%"></span></span><span class="cat-today-xp">${isSelected?'Selected · ':''}${todayCatXP>0?'+'+todayCatXP+' XP today':totalCatXP>0?totalCatXP+' XP total':'No XP yet'}</span>`;
         el.addEventListener('click',()=>{selectedCat=cat.id;ss('selected_cat',selectedCat);renderCatGrid();renderQuickPills();updateXpDefault();});
         grid.appendChild(el);
       });
@@ -972,7 +877,8 @@
     }
 
     function renderTaskList(){
-      const list=document.getElementById('taskList');const logs=getTodayLogs().slice().reverse();const goals=getLongGoals();
+      const list=document.getElementById('taskList');const foot=document.getElementById('taskListFoot');const logs=getTodayLogs().slice().reverse();const goals=getLongGoals();
+      if(foot){foot.hidden=logs.length<=6;foot.textContent=logs.length>6?'Showing '+logs.length.toLocaleString()+' tasks logged today. Scroll the list.':'';}
       if(!logs.length){list.innerHTML='<div class="tasks-empty">Nothing logged yet — start your grind above.</div>';return;}
       list.innerHTML='';
       logs.forEach((log)=>{
@@ -982,14 +888,14 @@
         const linkedGoal=log.goalIdx!=null&&log.goalIdx!==''?goals[Number(log.goalIdx)]:null;
         const row=document.createElement('div');row.className='task-row';
         row.innerHTML=`
-          <div class="task-dot" style="background:${cat.color};box-shadow:0 0 6px ${cat.color}"></div>
-          <span class="task-name">${escapeHtml(log.name)}</span>
+          <span class="task-dot cat-pattern" data-cat="${cat.id}" style="--cat-color:var(--cat-${cat.id})" aria-hidden="true"></span>
+          <span class="task-name" title="${escapeHtml(log.name)}">${escapeHtml(log.name)}</span>
           ${linkedGoal?`<span class="task-goal-tag" title="${escapeHtml(linkedGoal.title)}">→ ${escapeHtml(linkedGoal.title.slice(0,12))}${linkedGoal.title.length>12?'…':''}</span>`:''}
-          <span class="task-cat-pill">${cat.emoji} ${cat.name}</span>
+          <span class="task-cat-pill"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#${cat.icon}"></use></svg>${cat.name}</span>
           <span class="task-xp">+${log.xp}</span>
-          <button type="button" class="task-del" data-idx="${realIdx}">×</button>`;
+          <button type="button" class="task-del" data-idx="${realIdx}" aria-label="Delete ${escapeHtml(log.name)}"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#nx-i-trash"></use></svg></button>`;
         row.querySelector('.task-del').addEventListener('click',e=>{
-          const idx=parseInt(e.target.dataset.idx,10);const all=getAllLogs();all.splice(idx,1);ss('logs',all);render();
+          const idx=parseInt(e.currentTarget.dataset.idx,10);const all=getAllLogs();all.splice(idx,1);ss('logs',all);render();
         });
         list.appendChild(row);
       });
@@ -997,30 +903,39 @@
 
     function renderHistory(){
       const days=getXPByDay(14);const maxXP=Math.max(1,...days.map(d=>d.xp));
-      const avgXP=Math.round(days.reduce((s,d)=>s+d.xp,0)/14);
+      const total14=days.reduce((s,d)=>s+d.xp,0);
+      const avgXP=Math.round(total14/14);
       document.getElementById('avgXpLabel').textContent='avg '+avgXP+' XP';
       const barRow=document.getElementById('histBarRow');const lblRow=document.getElementById('histDayLabels');barRow.innerHTML='';lblRow.innerHTML='';
       days.forEach(d=>{
         const pct=Math.max(4,(d.xp/maxXP)*100);
         const bar=document.createElement('div');bar.className='hist-bar'+(d.isToday?' today-bar':'');
-        bar.style.height=pct+'%';bar.title=d.key+': '+d.xp+' XP';barRow.appendChild(bar);
+        bar.style.height=pct+'%';bar.title=fmtDate(d.key)+': '+d.xp+' XP';barRow.appendChild(bar);
         const lbl=document.createElement('div');lbl.className='hist-day-lbl'+(d.isToday?' today-lbl':'');lbl.textContent=d.label;lblRow.appendChild(lbl);
       });
+      const summary=document.getElementById('histSummary');
+      if(summary)summary.textContent=total14>0
+        ?'Total '+total14.toLocaleString()+' XP over 14 days · average '+avgXP+' XP per day · best day '+Math.max(...days.map(d=>d.xp)).toLocaleString()+' XP.'
+        :'No XP logged in the last 14 days. Bars show a 14-day scale.';
       const catXP=getXPByCat();const totalXP=getTotalXP()||1;
       const breakdown=document.getElementById('catBreakdown');breakdown.innerHTML='';
-      CATS.filter(c=>catXP[c.id]>0).sort((a,b)=>(catXP[b.id]||0)-(catXP[a.id]||0)).forEach(cat=>{
+      const activeCats=CATS.filter(c=>catXP[c.id]>0).sort((a,b)=>(catXP[b.id]||0)-(catXP[a.id]||0));
+      activeCats.forEach(cat=>{
         const xp=catXP[cat.id]||0;const pct=Math.min(100,(xp/totalXP)*100);
-        breakdown.innerHTML+=`<div class="cat-break-row"><div class="cat-break-dot" style="background:${cat.color};color:${cat.color}"></div><span class="cat-break-name">${cat.emoji} ${cat.name}</span><div class="cat-break-bar-track" style="color:${cat.color}"><div class="cat-break-bar-fill" style="width:${pct}%"></div></div><span class="cat-break-xp">${xp.toLocaleString()}</span></div>`;
+        breakdown.insertAdjacentHTML('beforeend',`<div class="cat-break-row" style="--cat-color:var(--cat-${cat.id})"><span class="cat-break-swatch cat-pattern" data-cat="${cat.id}" aria-hidden="true"></span><span class="cat-break-name">${cat.name}</span><span class="cat-break-bar-track" aria-hidden="true"><span class="cat-break-bar-fill" style="display:block;width:${pct}%"></span></span><span class="cat-break-xp">${xp.toLocaleString()}</span></div>`);
       });
-      if(!breakdown.innerHTML)breakdown.innerHTML='<div style="font-size:12px;color:var(--text-secondary);font-style:italic;text-align:center;padding:14px 0">No XP logged yet</div>';
+      if(!activeCats.length)breakdown.innerHTML='<div class="chart-empty">No XP logged yet</div>';
       const recent=document.getElementById('recentList');
-      const all=getAllLogs().slice().reverse().slice(0,20);const goals=getLongGoals();
-      if(!all.length){recent.innerHTML='<div style="font-size:12px;color:var(--text-secondary);font-style:italic;text-align:center;padding:14px 0">No activity yet</div>';return;}
-      recent.innerHTML=all.map(l=>{
+      const recentFoot=document.getElementById('recentFoot');
+      const all=getAllLogs().slice().reverse();const goals=getLongGoals();
+      const shown=all.slice(0,20);
+      if(!all.length){recent.innerHTML='<div class="chart-empty">No activity yet</div>';if(recentFoot)recentFoot.hidden=true;return;}
+      recent.innerHTML=shown.map(l=>{
         const cat=CATS.find(c=>c.id===l.cat)||CATS[CATS.length-1];
-        const gTag=l.goalIdx!=null&&l.goalIdx!==''&&goals[Number(l.goalIdx)]?` · 🎯 ${escapeHtml(goals[Number(l.goalIdx)].title.slice(0,14))}…`:'';
-        return`<div class="recent-row"><span class="recent-date">${fmtDate(l.date).slice(0,9)}</span><span class="recent-task">${cat.emoji} ${escapeHtml(l.name)}${gTag}</span><span class="recent-xp">+${l.xp}</span></div>`;
+        const g=l.goalIdx!=null&&l.goalIdx!==''&&goals[Number(l.goalIdx)]?goals[Number(l.goalIdx)]:null;
+        return`<div class="recent-row"><span class="recent-date">${fmtDate(l.date).slice(0,9)}</span><span class="recent-cat" aria-hidden="true"><svg class="nx-ico" aria-hidden="true" focusable="false"><use href="#${cat.icon}"></use></svg></span><span class="recent-task" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}${g?` · → ${escapeHtml(g.title.slice(0,16))}${g.title.length>16?'…':''}`:''}</span><span class="recent-xp">+${l.xp}</span></div>`;
       }).join('');
+      if(recentFoot){recentFoot.hidden=all.length<=20;recentFoot.textContent=all.length>20?'Showing 20 of '+all.length.toLocaleString()+' entries.':'';}
     }
 
     function render(){
@@ -1061,7 +976,7 @@
       document.getElementById('goalLinkActive').style.display='none';
       render();
 
-      const btn=document.getElementById('logAddBtn');btn.textContent='✓ Logged!';
+      const btn=document.getElementById('logAddBtn');btn.textContent='Logged';
       setTimeout(()=>{btn.textContent='+ Log';},1000);
     }
 
@@ -1079,6 +994,15 @@
       if(!keys.length||keys.indexOf(LS_KEY)!==-1){S=load();render();}
       if(!keys.length||keys.indexOf('long_goals_v1')!==-1){renderGoalDropdown();renderGoalContribs();}
     });
+
+    // More stats disclosure state (UI-only, stored locally on this device).
+    const MORE_KEY='nexus_grind_more_v1';
+    const moreEl=document.getElementById('grindMore');
+    if(moreEl){
+      try{if(localStorage.getItem(MORE_KEY)==='open')moreEl.open=true;}catch(error){console.warn('[NEXUS grind] more-stats state failed',error);}
+      moreEl.addEventListener('toggle',()=>{try{localStorage.setItem(MORE_KEY,moreEl.open?'open':'closed');}catch(error){console.warn('[NEXUS grind] more-stats state failed',error);}});
+      if(/^#(training-activity|xp-ladder|recent-activity)$/.test(location.hash))moreEl.open=true;
+    }
 
     render();
 
