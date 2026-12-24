@@ -17,6 +17,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "chart.js": "4.4.0",
     "supabase": "^2.111.0"
   }
 }

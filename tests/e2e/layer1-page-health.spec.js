@@ -137,7 +137,6 @@ const CONTRAST_ALLOWLIST = {
   'dashboard:arctic-white:Manage Goals →': 1.0,
   'dashboard:arctic-white:💪 Keep going': 3.98,
   'dashboard:arctic-white:0 / 0': 1.92,
-  'wellness:arctic-white:+ Log Sleep': 1.0,
   'facescan:arctic-white:Save check-in': 1.0,
 };
 

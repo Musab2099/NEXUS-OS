@@ -406,19 +406,153 @@ test.describe('Layer 4 — wellness habits', () => {
       },
     });
 
-    test('3 completed prior days render a 🔥3d streak and break on a gap', async ({ deterministic }) => {
+    test('3 completed prior days render a 3d streak and break on a gap', async ({ deterministic }) => {
       const { page } = deterministic;
       await openPage({ page }, '/health');
 
       await page.locator('.tab-btn[data-tab="habits"]').click();
       const streak = page.locator('.habit-streak').first();
-      await expect(streak).toHaveText('🔥3d');
+      await expect(streak).toHaveText('3d');
 
       // This label counts completed prior days; today is shown by the check.
       await page.locator('.habit-check').first().click();
       await expect(page.locator('.habit-check').first()).toHaveClass(/on/);
-      await expect(streak).toHaveText('🔥3d');
+      await expect(streak).toHaveText('3d');
     });
+  });
+});
+
+// ─── Wellness redesign: stored icons, recovery honesty, local charts ─────────
+
+test.describe('Layer 4 — wellness stored data and local Chart.js', () => {
+  test('stored habit icons render exactly as stored, as text', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      localStorage.setItem('wellness:habits', JSON.stringify([
+        { id: 'h_zen', icon: '🧘', name: 'Meditate' },
+        { id: 'h_markup', icon: '<b>X</b>', name: 'Literal icon' },
+      ]));
+    });
+    await openPage({ page }, '/health');
+    await page.locator('.tab-btn[data-tab="habits"]').click();
+
+    const icons = page.locator('.habit-icon');
+    await expect(icons).toHaveCount(2);
+    await expect(icons.nth(0)).toHaveText('🧘');
+    expect(await icons.nth(1).textContent()).toBe('<b>X</b>');
+    await expect(page.locator('.habit-icon b')).toHaveCount(0);
+    // Stored data shape is unchanged.
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('wellness:habits'))[0].icon)).toBe('🧘');
+  });
+
+  test('recovery shows no score until input, scores live, and restores a saved log', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/health');
+    await page.locator('.tab-btn[data-tab="recovery"]').click();
+
+    await expect(page.locator('#ringScore')).toHaveText('—');
+    await expect(page.locator('#rBadge')).toHaveText('Fill in below to score');
+    expect(await page.locator('#ringArc').getAttribute('stroke-dashoffset')).toBe('251.2');
+
+    // Save with no input must not fabricate or persist a score.
+    await page.locator('#recSaveBtn').click();
+    await expect(page.locator('#recSaveBtn')).toHaveText('Add a rating first');
+    expect(await page.evaluate(() => localStorage.getItem('wellness:recovery'))).toBeNull();
+    await expect(page.locator('#ringScore')).toHaveText('—');
+
+    // Input produces a live score and an enabled save.
+    await page.locator('#energyPills .r-pill[data-v="5"]').click();
+    await expect(page.locator('#ringScore')).not.toHaveText('—');
+    const liveScore = (await page.locator('#ringScore').textContent()).trim();
+    const liveBadge = (await page.locator('#rBadge').textContent()).trim();
+    expect(liveBadge).not.toBe('Fill in below to score');
+    await page.locator('#recSaveBtn').click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('wellness:recovery') || '[]').length)).toBe(1);
+
+    // Saved log shows the score on reload.
+    await page.reload({ waitUntil: 'load' });
+    await page.locator('.tab-btn[data-tab="recovery"]').click();
+    await expect(page.locator('#ringScore')).toHaveText(liveScore);
+    await expect(page.locator('#rBadge')).toHaveText(liveBadge);
+  });
+
+  test('mood chart maps legacy moods safely, uses shapes and text, and keeps stored data', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      localStorage.setItem('wellness:journal', JSON.stringify([
+        { date: '2026-03-15', mood: '😊', content: 'Today', ts: 3 },
+        { date: '2026-03-14', mood: 'legacy-calm', content: 'Old mood string', ts: 2 },
+        { date: '2026-03-13', mood: '😤', content: 'Stressful day', ts: 1 },
+      ]));
+    });
+    await openPage({ page }, '/health');
+    await page.locator('.tab-btn[data-tab="journal"]').click();
+    await page.waitForFunction(() => window.Chart && Chart.getChart(document.getElementById('moodTrendChart')));
+
+    const info = await page.evaluate(() => {
+      const chart = Chart.getChart(document.getElementById('moodTrendChart'));
+      const ds = chart.data.datasets[0];
+      return {
+        styles: ds.pointStyle.slice(-3),
+        storedMood: JSON.parse(localStorage.getItem('wellness:journal')).find((e) => e.date === '2026-03-14').mood,
+        sr: document.getElementById('moodSrList').textContent,
+        srItems: document.querySelectorAll('#moodSrList li').length,
+        legend: document.querySelectorAll('.mood-legend-item').length,
+      };
+    });
+    expect(info.storedMood).toBe('legacy-calm');
+    expect(info.styles).toEqual(['crossRot', 'line', 'circle']);
+    expect(info.sr).toContain('Good');
+    expect(info.sr).toContain('Logged');
+    expect(info.sr).toContain('Frustrated');
+    expect(info.srItems).toBe(3);
+    expect(info.legend).toBe(8);
+    await expect(page.locator('.mood-legend')).toContainText('Other logged');
+    // Past entries map the legacy value to the safe fallback label, not raw markup.
+    await expect(page.locator('#jHist')).toContainText('Logged');
+  });
+
+  test('charts recolor on theme switch and keep one instance per canvas', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      localStorage.setItem('wellness:sleep', JSON.stringify([{ id: 1, date: '2026-03-15', bed: '23:00', wake: '07:00', dur: 8, q: 4 }]));
+    });
+    await openPage({ page }, '/health');
+    await page.waitForFunction(() => window.Chart && Chart.getChart(document.getElementById('sleepChart')));
+
+    const readChart = () => page.evaluate(() => {
+      const chart = Chart.getChart(document.getElementById('sleepChart'));
+      return {
+        instances: Object.values(Chart.instances || {}).filter((c) => c.canvas && c.canvas.id === 'sleepChart').length,
+        total: Object.values(Chart.instances || {}).length,
+        colors: chart ? chart.data.datasets[0].backgroundColor.slice() : [],
+      };
+    });
+
+    const before = await readChart();
+    expect(before.instances).toBe(1);
+    expect(before.colors).toContain('#4FD1A1');
+
+    const sequence = ['arctic-white', 'lock-in', 'midnight', 'arctic-white', 'lock-in'];
+    for (const theme of sequence) {
+      await page.evaluate((t) => window.NexusTheme.set(t), theme);
+    }
+    const afterLockIn = await readChart();
+    expect(afterLockIn.instances).toBe(1);
+    expect(afterLockIn.total).toBe(1);
+
+    await page.evaluate(() => window.NexusTheme.set('arctic-white'));
+    const arctic = await readChart();
+    expect(arctic.instances).toBe(1);
+    expect(arctic.total).toBe(1);
+    expect(arctic.colors).toContain('#137656');
+    expect(arctic.colors).not.toContain('#4FD1A1');
+
+    await page.evaluate(() => window.NexusTheme.set('midnight'));
+    const back = await readChart();
+    expect(back.instances).toBe(1);
+    expect(back.total).toBe(1);
+    expect(back.colors).toContain('#4FD1A1');
   });
 });
 

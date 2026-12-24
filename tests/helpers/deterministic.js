@@ -6,19 +6,14 @@
  *      requestAnimationFrame animations still run and sync timeouts still fire).
  *   2. A seeded Math.random.
  *   3. Seeded localStorage (per test, never shared between tests).
- *   4. Mocked network: fonts (local @font-face), Chart.js (vendored fixture),
- *      the /api/state gateway (in-memory store with controllable scenarios).
+ *   4. Mocked network: fonts (local @font-face) and the /api/state gateway
+ *      (in-memory store with controllable scenarios). Chart.js is served
+ *      locally from /vendor/chart.umd.js, so it needs no network mock.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test as base, expect } from '@playwright/test';
 import { INTER_FONTFACE_CSS, todayKey } from './index.js';
 import { createStateGatewayMock } from './supabase-mock.js';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CHART_FIXTURE = fs.readFileSync(path.join(HERE, '../fixtures/chart.umd.min.js'), 'utf8');
 
 export const FIXED_NOW = new Date('2026-03-15T10:30:00');
 
@@ -74,9 +69,6 @@ export const test = base.extend({
       route.fulfill({ contentType: 'text/css', body: INTER_FONTFACE_CSS })
     );
     await page.route('https://fonts.gstatic.com/**', (route) => route.fulfill({ contentType: 'font/woff2', body: '' }));
-    await page.route('https://cdn.jsdelivr.net/npm/chart.js@**', (route) =>
-      route.fulfill({ contentType: 'application/javascript', body: CHART_FIXTURE })
-    );
     const gateway = createStateGatewayMock();
     await gateway.attach(page);
 

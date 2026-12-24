@@ -4,8 +4,9 @@ A zero-framework, local-first personal OS. Static HTML/CSS/JS pages, a Node buil
 step that copies and hashes assets, Supabase for optional cloud sync behind a
 server-side gateway, served from Vercel.
 
-- **Stack:** ES2020 browser JS, plain CSS custom properties, HTML5. Chart.js is
-  loaded from a CDN on the two pages that draw charts.
+- **Stack:** ES2020 browser JS, plain CSS custom properties, HTML5. Chart.js
+  4.4.0 is vendored at `public/vendor/chart.umd.js` for the health charts;
+  gym's consistency grid is plain DOM.
 - **No bundler, no framework, no client-side build output.** `scripts/build.js`
   copies files, rewrites nothing in the app code, generates the service worker,
   and fails the build on a broken local reference.
@@ -64,8 +65,8 @@ Every page links `themes.css` plus whichever of the other three it uses; page-sp
 | Page | Scripts |
 | --- | --- |
 | `index.html` | app, theme, sync, events, nexus-stats, workout-persistence, progression, topbar, animations |
-| `health.html` | app, theme, sync, events, nexus-stats, Chart.js (CDN), topbar, github-health, animations |
-| `gym.html` | app, theme, sync, events, nexus-stats, workout-persistence, Chart.js (CDN), topbar, animations |
+| `health.html` | app, theme, sync, events, nexus-stats, Chart.js (local vendor), topbar, github-health, animations |
+| `gym.html` | app, theme, sync, events, nexus-stats, workout-persistence, topbar, animations |
 | `grind-log.html` | app, theme, sync, events, nexus-stats, workout-persistence, progression, topbar, animations |
 | `progression-tab.html` | app, theme, sync, events, nexus-stats, topbar, animations |
 | `facescan.html` | app, sync, theme, topbar, animations |
@@ -89,6 +90,7 @@ Order matters: `sync.js` must load before `events.js` and `progression.js`
 | `wellness:habits` | health | Habit definitions |
 | `wellness:done:YYYY-MM-DD` | health | Completed habit IDs for the date |
 | `wellness:sleep`, `wellness:recovery`, `wellness:dreams`, `wellness:journal` | health | Trackers and journal entries |
+| `nexus_wellness_more_v1` | health | Reality checks disclosure preference (UI only) |
 | `journal:entry:YYYY-MM-DD` | legacy | Older single-entry journal format (readable, not written) |
 | `grind_log_v1` | grind | `{ logs: [{ id, updatedAt, name, xp, cat, date, ts }] }` (sync adds `id`/`updatedAt`) |
 | `cali_skills_v1` | skills | `{ [skill]: { level, sessions: [...] } }` |
@@ -205,7 +207,7 @@ The current inventory is 61 files; `dist/sw.js` is the authoritative list.
 `tests/` holds the Playwright suite (three projects: chromium-desktop,
 chromium-mobile, webkit-mobile) and the Node unit tests. Every browser test
 uses a fixed clock, seeded `Math.random`, seeded storage, local font fixtures,
-a vendored Chart.js and an in-memory `/api/state` gateway, so runs are
+the locally served Chart.js and an in-memory `/api/state` gateway, so runs are
 deterministic and never touch Supabase.
 
 | Layer | File | Covers |

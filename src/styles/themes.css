@@ -193,6 +193,29 @@
   --cat-focus: #4FD1A1;
   --cat-other: #9AA2C0;
 
+  /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
+  --chart-1: #C9BFFF;
+  --chart-2: #B3A6FF;
+  --chart-3: #4FD1A1;
+  --chart-4: #F2B84B;
+  --chart-5: #FF8096;
+  --chart-zero: rgba(155, 140, 255, 0.10);
+  --chart-grid: rgba(155, 140, 255, 0.12);
+  --chart-fill-top: rgba(179, 166, 255, 0.30);
+  --chart-fill-mid: rgba(155, 140, 255, 0.10);
+  --chart-fill-bottom: rgba(155, 140, 255, 0);
+  --chart-tooltip-bg: #1B1F35;
+  --chart-tooltip-fg: #F3F4FB;
+  --chart-tooltip-border: #7A84B5;
+  --mood-fire: #FF8096;
+  --mood-good: #B3A6FF;
+  --mood-meh: #9AA2C0;
+  --mood-low: #6C7399;
+  --mood-frustrated: #F2B84B;
+  --mood-tired: #7A84B5;
+  --mood-flow: #4FD1A1;
+  --mood-unknown: #9AA2C0;
+
   --nav-bg: #0B0D17;
   --topbar-bg: #0B0D17;
   --topbar-border: #2A2F4D;
@@ -259,6 +282,29 @@
   --cat-focus: #137656;
   --cat-other: #475569;
 
+  /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
+  --chart-1: #2563EB;
+  --chart-2: #3B82F6;
+  --chart-3: #137656;
+  --chart-4: #95600D;
+  --chart-5: #BC3158;
+  --chart-zero: rgba(37, 99, 235, 0.08);
+  --chart-grid: rgba(37, 99, 235, 0.12);
+  --chart-fill-top: rgba(37, 99, 235, 0.22);
+  --chart-fill-mid: rgba(37, 99, 235, 0.08);
+  --chart-fill-bottom: rgba(37, 99, 235, 0);
+  --chart-tooltip-bg: #FFFFFF;
+  --chart-tooltip-fg: #0C1A3A;
+  --chart-tooltip-border: #5B7CC7;
+  --mood-fire: #BC3158;
+  --mood-good: #2563EB;
+  --mood-meh: #5B7CC7;
+  --mood-low: #475569;
+  --mood-frustrated: #95600D;
+  --mood-tired: #6366F1;
+  --mood-flow: #137656;
+  --mood-unknown: #64748B;
+
   --nav-bg: rgba(230, 239, 255, 0.88);
   --topbar-bg: rgba(230, 239, 255, 0.88);
   --topbar-border: rgba(37, 99, 235, 0.11);
@@ -319,6 +365,29 @@
   --cat-content: #EAEAEA;
   --cat-focus: #C2C2C2;
   --cat-other: #9A9A9A;
+
+  /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
+  --chart-1: #E5E5E5;
+  --chart-2: #C2C2C2;
+  --chart-3: #D0D0D0;
+  --chart-4: #B0B0B0;
+  --chart-5: #A0A0A0;
+  --chart-zero: rgba(245, 245, 245, 0.06);
+  --chart-grid: #383838;
+  --chart-fill-top: rgba(229, 229, 229, 0.22);
+  --chart-fill-mid: rgba(229, 229, 229, 0.08);
+  --chart-fill-bottom: rgba(229, 229, 229, 0);
+  --chart-tooltip-bg: #1B1B1B;
+  --chart-tooltip-fg: #F5F5F5;
+  --chart-tooltip-border: #888888;
+  --mood-fire: #F5F5F5;
+  --mood-good: #D0D0D0;
+  --mood-meh: #A0A0A0;
+  --mood-low: #888888;
+  --mood-frustrated: #C2C2C2;
+  --mood-tired: #707070;
+  --mood-flow: #EAEAEA;
+  --mood-unknown: #9A9A9A;
   --nav-bg: #080808;
   --topbar-bg: #080808;
   --topbar-border: #383838;

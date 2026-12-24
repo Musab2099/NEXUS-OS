@@ -2,7 +2,7 @@
 
 Ibrahim's personal operating system: a zero-dependency, local-first PWA built as static HTML/CSS/JS pages that share one design system ("Liquid Amethyst"), copied into `dist/` by a Node script and served from Vercel with optional Supabase cloud sync behind a server-side gateway.
 
-**Stack:** Vanilla JS (ES2020), vanilla CSS custom properties, HTML5. Chart.js 4.4 from a CDN on the two chart pages. No framework, no bundler, no runtime npm dependency in the browser. `scripts/build.js` copies files, generates the service worker and refuses to ship a credential.
+**Stack:** Vanilla JS (ES2020), vanilla CSS custom properties, HTML5. Chart.js 4.4.0 is vendored at `public/vendor/chart.umd.js` for the health charts (gym uses a DOM heatmap). No framework, no bundler, no runtime npm dependency in the browser. `scripts/build.js` copies files, generates the service worker and refuses to ship a credential.
 
 ## Commands
 
@@ -118,7 +118,7 @@ Runtime (`src/scripts/theme.js` + `themes.css`) is the source of truth. New user
 | `nexus-theme` / `nexus_theme` | theme.js | Active theme key; legacy key still read |
 | `nexus_lock_in_migration_v1` | app.js, theme.js | One-time LOCK IN rollout marker |
 | `ibrahim_gym_v1`, `ibrahim_gym_done`, `gym_pr_v1`, `gym_measurements_v1`, `gym_schedule_v1`, `ibrahim_stretch_v1` | gym.html | Tracker state, completions, PRs, measurements, schedule, bedtime stretch logs |
-| `wellness:habits`, `wellness:done:YYYY-MM-DD`, `wellness:sleep`, `wellness:recovery`, `wellness:dreams`, `wellness:journal` | health.html | Wellness trackers and journal |
+| `wellness:habits`, `wellness:done:YYYY-MM-DD`, `wellness:sleep`, `wellness:recovery`, `wellness:dreams`, `wellness:journal`, `nexus_wellness_more_v1` | health.html | Wellness trackers, journal, and the Reality checks disclosure preference |
 | `grind_log_v1`, `cali_skills_v1`, `long_goals_v1`, `day_window_v1` | pages | XP log, skill progressions, goals, wake/sleep window |
 | `facescan_history_v1`, `facescan_last_scan` | facescan.html | Check-in history and latest mirror |
 | `nexus_workout_YYYY-MM-DD` | workout-persistence.js | Workout document `{ data: { sessions, source, done } }` |
@@ -166,7 +166,7 @@ Merge rules: local writes win over older remote rows, inserts never clobber newe
 
 ## Non-negotiables
 
-1. No frameworks, no bundlers, no new browser dependencies. Chart.js stays a CDN script on the two pages that chart.
+1. No frameworks, no bundlers, no new browser dependencies. Chart.js stays the locally vendored script (`public/vendor/chart.umd.js`) for the health charts.
 2. Local storage is the source of truth; cloud sync is an optional mirror the UI never waits on.
 3. All colors are theme tokens; all three themes (Midnight, Arctic White, LOCK IN) must keep working.
 4. Every page keeps its own static header markup.
