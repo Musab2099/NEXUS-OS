@@ -94,15 +94,27 @@
     return button;
   }
 
+  function deactivate() {
+    html.classList.remove('nx-desktop-shell', 'nx-rail-collapsed', 'nx-rail-expanded');
+    var header = document.querySelector('.navbar[data-navbar]');
+    if (header) {
+      var toggles = header.querySelectorAll('.nx-rail-toggle');
+      for (var i = 0; i < toggles.length; i += 1) {
+        if (toggles[i].parentNode) toggles[i].parentNode.removeChild(toggles[i]);
+      }
+    }
+    toggleButton = null;
+  }
+
   function activate() {
     if (!media || !media.matches) {
-      html.classList.remove('nx-desktop-shell');
+      deactivate();
       return;
     }
     var header = document.querySelector('.navbar[data-navbar]');
     if (!header) {
       // Headerless surfaces (offline.html) keep their own layout.
-      html.classList.remove('nx-desktop-shell');
+      deactivate();
       return;
     }
 
@@ -114,14 +126,9 @@
 
   function handleViewportChange() {
     if (media && media.matches) {
-      if (!initialized) {
-        activate();
-      } else {
-        // With no stored choice the default follows the viewport band.
-        applyRailState(resolvedRailState());
-      }
+      activate();
     } else {
-      html.classList.remove('nx-desktop-shell');
+      deactivate();
     }
   }
 
@@ -144,6 +151,7 @@
     }
     // Cross-tab sync of the rail preference.
     window.addEventListener('storage', function (event) {
+      if (!media || !media.matches || !html.classList.contains('nx-desktop-shell')) return;
       if (event && event.key === RAIL_KEY) applyRailState(resolvedRailState());
       if (event && event.key === null) applyRailState(resolvedRailState());
     });

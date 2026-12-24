@@ -145,12 +145,17 @@ html[data-theme] body .face-field label {
   /* Brand block */
   html.nx-desktop-shell .navbar > .logo {
     flex: 0 0 auto;
+    display: flex !important;
+    align-items: center !important;
     min-height: 44px;
     padding: 2px var(--sp-2, 8px) var(--sp-3, 12px);
     border-bottom: 1px solid var(--border);
     gap: var(--sp-3, 12px);
+    color: var(--logo-c, var(--a2));
     font-size: var(--fs-sm, 13px);
+    font-weight: 900;
     letter-spacing: .16em;
+    text-decoration: none;
   }
 
   /* Module list: grouped nav, stacked vertically. */
@@ -214,6 +219,7 @@ html[data-theme] body .face-field label {
     line-height: 1.2;
     white-space: nowrap;
     flex: 0 0 auto;
+    text-decoration: none;
   }
 
   html.nx-desktop-shell .nav-pill .nx-nav-ico {
@@ -221,6 +227,11 @@ html[data-theme] body .face-field label {
     height: 20px;
     flex: 0 0 auto;
     color: var(--t2);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   html.nx-desktop-shell .nav-pill a:hover,

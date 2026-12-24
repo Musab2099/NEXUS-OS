@@ -89,7 +89,8 @@
       }
     });
 
-    markSelectedTheme(themeMenu, window.NexusTheme ? window.NexusTheme.get() : 'midnight');
+    const fallbackTheme = document.documentElement.getAttribute('data-theme') || 'midnight';
+    markSelectedTheme(themeMenu, window.NexusTheme ? window.NexusTheme.get() : (fallbackTheme === 'arctic' ? 'arctic-white' : fallbackTheme));
     window.addEventListener('nexus-theme-change', (event) => {
       markSelectedTheme(themeMenu, event.detail.theme);
     });

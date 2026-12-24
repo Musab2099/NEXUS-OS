@@ -179,7 +179,7 @@
       }
     });
     extraLinks.forEach(function (a) {
-      if (a.parentNode) return;
+      if (a.parentNode && a.parentNode.parentNode) return;
       var li = document.createElement('li');
       li.appendChild(a);
       list.appendChild(li);

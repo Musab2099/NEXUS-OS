@@ -179,6 +179,133 @@ test.describe('desktop matrix — rail persistence', () => {
   });
 });
 
+test.describe('desktop matrix — live-workout rail', () => {
+  test('live-workout rail is styled with icons, labels, theme button, sync status and active state', async ({ deterministic }) => {
+    const { page, problems } = deterministic;
+    await page.setViewportSize(viewportFor());
+    await openPage({ page }, '/live-workout.html');
+
+    const state = await page.evaluate(() => {
+      const header = document.querySelector('header.navbar[data-navbar]');
+      const links = [...document.querySelectorAll('.nav-pill .nav-link')];
+      const firstLink = links[0] || null;
+      const firstLinkStyle = firstLink ? getComputedStyle(firstLink) : null;
+      const firstIcon = firstLink ? firstLink.querySelector('.nx-nav-ico') : null;
+      const firstIconStyle = firstIcon ? getComputedStyle(firstIcon) : null;
+      const logo = header ? header.querySelector('.logo') : null;
+      const logoStyle = logo ? getComputedStyle(logo) : null;
+      const logoIcon = header ? header.querySelector('.logo-icon') : null;
+      const toggle = header ? header.querySelector('.theme-toggle') : null;
+      const toggleStyle = toggle ? getComputedStyle(toggle) : null;
+      const syncChip = header ? header.querySelector('.nx-sync-chip') : null;
+      const active = header ? header.querySelector('.nav-pill .nav-link.active, .nav-pill .nav-link.is-active') : null;
+      const activeStyle = active ? getComputedStyle(active) : null;
+      const hr = header ? header.getBoundingClientRect() : null;
+      return {
+        desktopClass: document.documentElement.classList.contains('nx-desktop-shell'),
+        headerPosition: header ? getComputedStyle(header).position : null,
+        headerWidth: hr ? hr.width : 0,
+        linkCount: links.length,
+        linkDisplay: firstLinkStyle ? firstLinkStyle.display : null,
+        linkDecoration: firstLinkStyle ? firstLinkStyle.textDecorationLine : null,
+        iconCount: document.querySelectorAll('.nav-pill .nx-nav-ico').length,
+        iconWidth: firstIcon ? firstIcon.getBoundingClientRect().width : 0,
+        iconFill: firstIconStyle ? firstIconStyle.fill : null,
+        iconStroke: firstIconStyle ? firstIconStyle.stroke : null,
+        labels: [...document.querySelectorAll('.nav-pill .nav-group-label')].map((el) => el.textContent.trim()).filter(Boolean),
+        logoDecoration: logoStyle ? logoStyle.textDecorationLine : null,
+        logoIconWidth: logoIcon ? logoIcon.getBoundingClientRect().width : 0,
+        logoIconMask: logoIcon ? (getComputedStyle(logoIcon).maskImage || getComputedStyle(logoIcon).webkitMaskImage) : null,
+        themeButtonText: toggle ? toggle.textContent.trim() : null,
+        themeButtonDisplay: toggleStyle ? toggleStyle.display : null,
+        themeButtonBorder: toggleStyle ? toggleStyle.borderTopWidth : null,
+        themeButtonBg: toggleStyle ? toggleStyle.backgroundColor : null,
+        syncChipVisible: !!(syncChip && syncChip.getBoundingClientRect().width > 0),
+        syncChipText: syncChip ? syncChip.textContent.trim() : null,
+        activeText: active ? active.textContent.trim() : null,
+        activeBg: activeStyle ? activeStyle.backgroundColor : null,
+        activeShadow: activeStyle ? activeStyle.boxShadow : null,
+      };
+    });
+
+    expect(state.desktopClass, 'desktop shell is active').toBe(true);
+    expect(state.headerPosition, 'live-workout header becomes the fixed rail').toBe('fixed');
+    expect(state.headerWidth, 'rail has a rail width').toBeGreaterThanOrEqual(200);
+    expect(state.linkCount, 'all navigation links are present').toBe(7);
+    expect(state.linkDisplay, 'nav links use the rail flex layout').toBe('flex');
+    expect(state.linkDecoration, 'nav links have no underline').toBe('none');
+    expect(state.iconCount, 'every nav link has an icon').toBe(7);
+    expect(state.iconWidth, 'nav icons have a rendered width').toBeGreaterThanOrEqual(18);
+    expect(state.iconFill, 'nav icons are outline icons').toBe('none');
+    expect(state.iconStroke, 'nav icons have a stroke color').not.toBe('none');
+    expect(state.labels, 'nav groups carry their labels').toEqual(['Overview', 'Track', 'Mind']);
+    expect(state.logoDecoration, 'logo text has no underline').toBe('none');
+    expect(state.logoIconWidth, 'logo mark renders at the shared size').toBeGreaterThanOrEqual(28);
+    expect(state.logoIconMask, 'logo mark uses the shared mask').toContain('logo-mark');
+    expect(state.themeButtonText, 'theme button has its label').toBe('THEME');
+    expect(state.themeButtonDisplay, 'theme button is styled as a control').not.toBe('inline');
+    expect(state.themeButtonBorder, 'theme button has a border').toBe('1px');
+    expect(state.themeButtonBg, 'theme button has a surface').not.toBe('rgba(0, 0, 0, 0)');
+    expect(state.syncChipVisible, 'sync status is visible in the rail').toBe(true);
+    expect(state.syncChipText, 'sync status has text').toMatch(/^Sync:/);
+    expect(state.activeText, 'active route is marked').toBe('Home');
+    expect(state.activeBg, 'active route has an accent fill').not.toBe('rgba(0, 0, 0, 0)');
+    expect(state.activeShadow, 'active route has the rail accent bar').not.toBe('none');
+
+    // The theme menu drives the page's own theme runtime without loading theme.js.
+    const themeCases = [
+      { option: 'midnight', liveTheme: 'midnight', stored: 'midnight' },
+      { option: 'arctic-white', liveTheme: 'arctic', stored: 'arctic-white' },
+      { option: 'lock-in', liveTheme: 'lock-in', stored: 'lock-in' },
+    ];
+    for (const themeCase of themeCases) {
+      await page.locator('.navbar [data-theme-button]').click();
+      await expect(page.locator('.navbar [data-theme-menu]')).toBeVisible();
+      await page.locator(`[data-theme-option="${themeCase.option}"]`).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', themeCase.liveTheme);
+      expect(await page.evaluate(() => localStorage.getItem('nexus-theme')), `nexus-theme stores ${themeCase.stored}`).toBe(themeCase.stored);
+
+      const themedRail = await page.evaluate(() => {
+        const header = document.querySelector('header.navbar[data-navbar]');
+        const link = header && header.querySelector('.nav-pill .nav-link');
+        const ico = link && link.querySelector('.nx-nav-ico');
+        const toggle = header && header.querySelector('.theme-toggle');
+        const sync = header && header.querySelector('.nx-sync-chip');
+        const lcs = link ? getComputedStyle(link) : null;
+        const ics = ico ? getComputedStyle(ico) : null;
+        const tcs = toggle ? getComputedStyle(toggle) : null;
+        return {
+          headerPosition: header ? getComputedStyle(header).position : null,
+          linkDisplay: lcs ? lcs.display : null,
+          linkDecoration: lcs ? lcs.textDecorationLine : null,
+          iconWidth: ico ? ico.getBoundingClientRect().width : 0,
+          iconStroke: ics ? ics.stroke : null,
+          toggleBorder: tcs ? tcs.borderTopWidth : null,
+          toggleBg: tcs ? tcs.backgroundColor : null,
+          syncVisible: !!(sync && sync.getBoundingClientRect().width > 0),
+        };
+      });
+      expect(themedRail.headerPosition, 'rail stays fixed in ' + themeCase.option).toBe('fixed');
+      expect(themedRail.linkDisplay, 'nav links keep the rail layout in ' + themeCase.option).toBe('flex');
+      expect(themedRail.linkDecoration, 'nav links stay unlined in ' + themeCase.option).toBe('none');
+      expect(themedRail.iconWidth, 'nav icons render in ' + themeCase.option).toBeGreaterThanOrEqual(18);
+      expect(themedRail.iconStroke, 'nav icons keep their stroke in ' + themeCase.option).not.toBe('none');
+      expect(themedRail.toggleBorder, 'theme button keeps its border in ' + themeCase.option).toBe('1px');
+      expect(themedRail.toggleBg, 'theme button keeps its surface in ' + themeCase.option).not.toBe('rgba(0, 0, 0, 0)');
+      expect(themedRail.syncVisible, 'sync status stays visible in ' + themeCase.option).toBe(true);
+
+      // The chosen theme follows the user to other pages.
+      await openPage({ page }, '/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', themeCase.stored);
+      await openPage({ page }, '/gym');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', themeCase.stored);
+      await openPage({ page }, '/live-workout.html');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', themeCase.liveTheme);
+    }
+    expect(problems(), 'no console errors/warnings on live-workout desktop').toEqual([]);
+  });
+});
+
 test.describe('desktop matrix — below 1024px', () => {
   test('at 1023x768 the shell, palette extras and shortcuts are inactive', async ({ deterministic }) => {
     const { page, problems } = deterministic;

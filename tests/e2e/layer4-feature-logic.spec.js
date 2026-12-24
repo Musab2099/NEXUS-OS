@@ -791,6 +791,34 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     await expect(page.locator('#ltgList')).toBeEmpty();
   });
 
+  test('dashboard queues a refresh requested during initial hydration', async ({ deterministic }) => {
+    const { page, gateway } = deterministic;
+    let releaseHeld;
+    let heldResolve;
+    const held = new Promise((resolve) => { heldResolve = resolve; });
+    let delayed = false;
+    await page.route('**/api/state', async (route) => {
+      let payload = {};
+      try { payload = route.request().postDataJSON(); } catch (_) {}
+      if (!delayed && payload.action === 'read' && payload.key === 'wellness:done:' + TODAY) {
+        delayed = true;
+        await new Promise((resolve) => {
+          releaseHeld = resolve;
+          heldResolve();
+        });
+      }
+      await route.fallback();
+    });
+    gateway.seed('long_goals_v1', [{ title: 'Original goal', current: 1, target: 5, direction: 'up' }]);
+    await openPage({ page }, '/');
+    await held;
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('long_goals_v1'))).toContain('Original goal');
+    gateway.seed('long_goals_v1', [{ title: 'Changed during hydration', current: 2, target: 5, direction: 'up' }]);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    releaseHeld();
+    await expect(page.locator('#ltgList')).toContainText('Changed during hydration');
+  });
+
   test('dashboard reflects tracker schemas and removes stale values after changes', async ({ deterministic }) => {
     const { page } = deterministic;
     await page.addInitScript(() => {

@@ -2531,8 +2531,12 @@ body{
      (user_id: NEXUS_USER_ID). Remote wins when present; localStorage is the
      fallback when Supabase fails or returns empty, then re-render. */
   let dashboardHydration = null;
+  let dashboardHydrationQueued = false;
   function hydrateDashboardFromCloud() {
-    if (dashboardHydration) return dashboardHydration;
+    if (dashboardHydration) {
+      dashboardHydrationQueued = true;
+      return dashboardHydration;
+    }
     const nx = window.NexusSync;
     if (!nx) return Promise.resolve();
     dashboardHydration = (async function () {
@@ -2552,7 +2556,13 @@ body{
     }
     loadWorkoutLogsFromLocalStorage();
     renderDashboardWidgets();
-    })().finally(() => { dashboardHydration = null; });
+    })().finally(() => {
+      dashboardHydration = null;
+      if (dashboardHydrationQueued) {
+        dashboardHydrationQueued = false;
+        hydrateDashboardFromCloud();
+      }
+    });
     return dashboardHydration;
   }
   window.addEventListener('focus', hydrateDashboardFromCloud);

@@ -32,6 +32,20 @@ test.describe('desktop dashboard — full page', () => {
       const { page } = deterministic;
       await page.setViewportSize(size);
       await openPage({ page }, '/');
+      // Wait for the real shell state before capturing: the rail class, the
+      // desktop shell controller, the fixed rail and the first-paint loading
+      // class must all be settled so the screenshot cannot catch the page
+      // before the desktop stylesheet/layout state is applied.
+      await expect(page.locator('html')).toHaveClass(/nx-desktop-shell/);
+      await expect.poll(() => page.evaluate(() => !!window.NexusDesktopShell?.initialized?.())).toBe(true);
+      await expect.poll(() => page.evaluate(() => {
+        const header = document.querySelector('header.navbar[data-navbar]');
+        return header ? getComputedStyle(header).position : null;
+      })).toBe('fixed');
+      await expect.poll(() => page.evaluate(() => {
+        const html = document.documentElement;
+        return html.classList.contains('nexus-ready') && !html.classList.contains('js-loading');
+      })).toBe(true);
       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
       await page.addStyleTag({ content: FREEZE_CSS });
       await page.evaluate(async () => {
@@ -71,6 +85,20 @@ test.describe('desktop dashboard — layout assertions', () => {
       await page.setViewportSize({ width, height: 900 });
       await openPage({ page }, '/');
       await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+
+      // Let finite entrance animations on the measured cards finish before
+      // reading rectangles. Infinite ambient loops are skipped so this cannot hang.
+      await page.evaluate(async () => {
+        const layout = document.querySelector('main.dash-layout');
+        if (!layout) return;
+        const pending = document.getAnimations().filter((animation) => {
+          const target = animation.effect?.target;
+          if (!target || !(target === layout || layout.contains(target))) return false;
+          const timing = animation.effect.getComputedTiming();
+          return timing.iterations !== Infinity && Number.isFinite(timing.endTime);
+        });
+        await Promise.all(pending.map((animation) => animation.finished.catch(() => undefined)));
+      });
 
       const result = await page.evaluate(({ topLevel, collapsed }) => {
         const doc = document.documentElement;

@@ -46,6 +46,11 @@
       --transition-theme: background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
       --live-radius: 22px;
       --pill-tc: var(--bg);
+      --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+      --fs-micro: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 24px; --fs-2xl: 30px; --fs-3xl: 44px;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --radius-md: 12px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
 
     [data-theme="midnight"] {
@@ -70,6 +75,17 @@
       --overlay-bg: rgba(11, 13, 23, 0.80);
       --ring-c1: #9B8CFF;
       --ring-c2: #B3A6FF;
+      --t1: #F3F4FB;
+      --t2: #C2C7E0;
+      --t3: #9AA2C0;
+      --sbg: #1B1F35;
+      --card: #131627;
+      --card-2: #1B1F35;
+      --accent-soft: rgba(155, 140, 255, 0.14);
+      --border-strong: #6E77A8;
+      --bdr-hov: #6E77A8;
+      --topbar-bg: #0B0D17;
+      --green: #4FD1A1;
     }
 
     [data-theme="arctic"] {
@@ -94,6 +110,17 @@
       --overlay-bg: rgba(220, 235, 255, 0.85);
       --ring-c1: #2563EB;
       --ring-c2: #38BDF8;
+      --t1: #0F172A;
+      --t2: #475569;
+      --t3: #526381;
+      --sbg: rgba(37, 99, 235, 0.06);
+      --card: #FFFFFF;
+      --card-2: #DDE8FF;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --border-strong: rgba(37, 99, 235, 0.28);
+      --bdr-hov: rgba(37, 99, 235, 0.28);
+      --topbar-bg: #EEF5FF;
+      --green: #16A34A;
     }
 
     /* ============================================================
@@ -1287,23 +1314,90 @@
         font-weight: 700;
         text-decoration: none;
       }
-      .navbar[data-navbar] .theme-btn {
+      .navbar[data-navbar] .header-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .navbar[data-navbar] .nx-sync-chip { display: none !important; }
+      .navbar[data-navbar] .theme-toggle {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-width: 44px;
         min-height: 40px;
         padding: 0 10px;
-        position: static;
         border: 1px solid var(--border);
         border-radius: 10px;
         background: var(--glass);
         color: var(--text);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
         cursor: pointer;
+      }
+      .navbar[data-navbar] .dropdown-menu {
+        top: calc(100% + 8px);
+        right: 0;
+        left: auto;
+        min-width: 170px;
       }
     }
     @media (min-width: 1024px) {
       .navbar[data-navbar] .legacy-home-link { display: none; }
+    }
+
+    /* Shared theme dropdown base (style.css is not loaded on this legacy page). */
+    .theme-dropdown { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 300;
+      display: none;
+      min-width: 166px;
+      gap: 2px;
+      padding: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .theme-dropdown.is-open .dropdown-menu { display: grid; }
+    .dropdown-menu button {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 9px 10px 9px 24px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--t2);
+      font: inherit;
+      font-size: var(--fs-xs);
+      text-align: left;
+      cursor: pointer;
+    }
+    .dropdown-menu button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--a2);
+      box-shadow: 0 0 7px currentColor;
+      transform: translateY(-50%);
+    }
+    .dropdown-menu button:hover,
+    .dropdown-menu button:focus-visible,
+    .dropdown-menu button[aria-checked="true"] {
+      background: var(--sbg);
+      color: var(--t1);
+      outline: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1328,25 +1422,36 @@
 
 <body>
   <header class="navbar" data-navbar>
-    <a class="logo" href="/" aria-label="NEXUS home">
-        <span class="logo-icon" aria-hidden="true">
-            <img src="/icon-192.png" width="32" height="32" alt="NEXUS logo">
-        </span>
-        <span class="logo-text">NEXUS</span>
-    </a>
+    <a class="logo" href="/" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt=""></span><span class="logo-text">NEXUS</span></a>
     <nav class="nav-pill" aria-label="NEXUS navigation">
-      <a href="/" class="nav-link" data-route="home" data-tooltip="Home"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-home"></use></svg><span class="nx-nav-label">Home</span></a>
-      <a href="/#goals-section" class="nav-link" data-route="goals" data-tooltip="Goals"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-goals"></use></svg><span class="nx-nav-label">Goals</span></a>
-      <a href="/health" class="nav-link" data-route="wellness" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
-      <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
-      <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
-      <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
-      <a href="/brain" class="nav-link" data-route="brain" data-tooltip="Brain"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-brain"></use></svg><span class="nx-nav-label">Brain</span></a>
+      <div class="nav-group" role="group" aria-labelledby="nx-group-overview">
+        <span class="nav-group-label" id="nx-group-overview">Overview</span>
+        <a href="/" class="nav-link" data-route="home" data-tooltip="Home"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-home"></use></svg><span class="nx-nav-label">Home</span></a>
+        <a href="/#goals-section" class="nav-link" data-route="goals" data-tooltip="Goals"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-goals"></use></svg><span class="nx-nav-label">Goals</span></a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nx-group-track">
+        <span class="nav-group-label" id="nx-group-track">Track</span>
+        <a href="/health" class="nav-link" data-route="wellness" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
+        <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
+        <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
+        <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
+        <span class="nav-group-label" id="nx-group-mind">Mind</span>
+        <a href="/brain" class="nav-link" data-route="brain" data-tooltip="Brain"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-brain"></use></svg><span class="nx-nav-label">Brain</span></a>
+      </div>
     </nav>
     <a class="legacy-home-link" href="/" aria-label="Back to Home">← Home</a>
-    <button class="theme-btn" data-theme-button aria-label="Switch Theme">
-      <span class="theme-icon">🌓</span>
-    </button>
+    <div class="header-right">
+      <div class="theme-dropdown" data-theme-control>
+        <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
+        <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
+          <button type="button" data-theme-option="lock-in" role="menuitemradio" onclick="applyTheme('lock-in')">LOCK IN</button>
+          <button type="button" data-theme-option="midnight" role="menuitemradio" onclick="applyTheme('midnight')">Midnight</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio" onclick="applyTheme('arctic')">Arctic White</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <!-- ============================================================
@@ -1723,6 +1828,8 @@
       localStorage.setItem('nexus-theme', t === 'lock-in' ? 'lock-in' : t === 'arctic' ? 'arctic-white' : 'midnight');
       localStorage.setItem('nexus-theme-index', String(t === 'midnight' ? 0 : t === 'arctic' ? 1 : 2));
       document.querySelectorAll('.t-dot').forEach(d => d.classList.toggle('on', d.dataset.t === t));
+      const optionKey = t === 'arctic' ? 'arctic-white' : t;
+      document.querySelectorAll('[data-theme-option]').forEach(o => o.setAttribute('aria-checked', String(o.getAttribute('data-theme-option') === optionKey)));
       // Update SVG gradient stops (CSS vars don't work in SVG stop-color in all browsers)
       localStorage.setItem('nexus_lock_in_migration_v1', '1');
       const meta = document.querySelector('meta[name="theme-color"]');

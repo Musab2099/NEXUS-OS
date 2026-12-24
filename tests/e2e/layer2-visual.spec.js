@@ -22,6 +22,73 @@ const MATRIX_PAGES = [...APP_PAGES, OFFLINE_PAGE];
  */
 const HIDE_DYNAMIC_CSS = '.status-pill { visibility: hidden !important; }';
 
+/**
+ * Deterministic Brain hologram runtime for the Brain screenshot tests only.
+ * The renderer animates from performance.now() and requestAnimationFrame, so
+ * two captures of the same page can show different frames. This replaces both
+ * with a fixed-step virtual clock: every rAF batch shares one timestamp, the
+ * clock advances 16 ms per batch for 120 frames (enough for the easing to
+ * settle), then holds at the final timestamp. The canvas keeps drawing the
+ * same final frame, so the hologram stays visible without depending on how
+ * many real frames ran before the screenshot. Math.random is already seeded
+ * by the deterministic fixture; the renderer's dust uses a fixed seed.
+ */
+const BRAIN_DETERMINISTIC_RUNTIME = () => {
+  const STEP_MS = 16;
+  const SETTLE_FRAMES = 120;
+  const BASE_MS = 1000;
+  let virtualNow = BASE_MS;
+  let frameCount = 0;
+  let queue = [];
+  let nextId = 1;
+  let flushScheduled = false;
+  const cancelled = new Set();
+  const nativeRaf = window.requestAnimationFrame.bind(window);
+  const state = { settled: false, frames: 0 };
+  window.__nxBrainRaf = state;
+  try {
+    Object.defineProperty(performance, 'now', { configurable: true, value: () => virtualNow });
+  } catch (error) {
+    try { performance.now = () => virtualNow; } catch (fallbackError) { /* native clock remains */ }
+  }
+  const schedule = () => {
+    if (flushScheduled) return;
+    flushScheduled = true;
+    nativeRaf(flush);
+  };
+  const flush = () => {
+    flushScheduled = false;
+    if (!queue.length) return;
+    if (frameCount < SETTLE_FRAMES) frameCount += 1;
+    virtualNow = BASE_MS + Math.min(frameCount, SETTLE_FRAMES) * STEP_MS;
+    state.frames = frameCount;
+    const batch = queue;
+    queue = [];
+    for (const item of batch) {
+      if (cancelled.has(item.id)) { cancelled.delete(item.id); continue; }
+      try { item.cb(virtualNow); } catch (error) { window.setTimeout(() => { throw error; }, 0); }
+    }
+    if (frameCount >= SETTLE_FRAMES) {
+      state.settled = true;
+      queue = [];
+      return;
+    }
+    if (queue.length) schedule();
+  };
+  window.requestAnimationFrame = (callback) => {
+    const id = nextId++;
+    if (state.settled) return id;
+    queue.push({ id, cb: callback });
+    schedule();
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    const index = queue.findIndex((item) => item.id === id);
+    if (index !== -1) queue.splice(index, 1);
+    else cancelled.add(id);
+  };
+};
+
 /** Long-content seed: exercises overflow text paths without breaking layout. */
 const LONG_CONTENT_SEED = {
   long_goals_v1: [
@@ -59,7 +126,13 @@ test.describe('visual — full pages', () => {
     await page.addStyleTag({ content: FREEZE_CSS });
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      // The Brain deterministic runtime stops its rAF queue once the virtual
+      // clock settles, so only use rAF here when the queue is still running.
+      if (window.__nxBrainRaf && window.__nxBrainRaf.settled) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      } else {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
       await Promise.all(
         document.getAnimations().map((a) => a.finished.catch(() => undefined))
       );
@@ -67,7 +140,31 @@ test.describe('visual — full pages', () => {
   };
 
   const shot = async ({ page }, url, name, extraHide = []) => {
+    const isBrain = name.startsWith('page-brain-');
+    const isCalisthenics = name.startsWith('page-calisthenics-');
+    if (isBrain) await page.addInitScript(BRAIN_DETERMINISTIC_RUNTIME);
     await openPage({ page }, url);
+    if (isBrain) {
+      await page.waitForFunction(() => window.__nxBrainRaf && window.__nxBrainRaf.settled === true, null, { timeout: 10_000, polling: 50 });
+    }
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus?.() ?? 'synced')).toBe('synced');
+    if (isCalisthenics) {
+      // Wait for cloud hydration and skill-node enhancement before freezing, so
+      // the current ladder node's entrance animation is mounted and finishes at
+      // its final transform instead of being caught mid-run.
+      await page.waitForLoadState('networkidle');
+      await page.waitForFunction(() => {
+        const nodes = [...document.querySelectorAll('.ladder-step, .ladder-dot')];
+        return nodes.length > 0 && nodes.every((node) => node.classList.contains('nx-skill-node'));
+      });
+      // Wait for the ladder-node entrance animations to finish naturally, without
+      // removing any class, so the current node is in its real settled state.
+      await page.evaluate(async () => {
+        const nodes = [...document.querySelectorAll('.ladder-step, .ladder-dot')].filter((node) => node.classList.contains('nx-skill-node'));
+        const animations = nodes.flatMap((node) => node.getAnimations());
+        await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
+      });
+    }
     await page.addStyleTag({ content: `${HIDE_DYNAMIC_CSS}${extraHide.map((sel) => ` ${sel} { visibility: hidden !important; }`).join('')}` });
     await freezeForShot(page);
     await expect(page).toHaveScreenshot(`${name}.png`, {
@@ -158,7 +255,7 @@ test.describe('visual — components in isolation', () => {
       const { page } = deterministic;
       await openPage({ page }, '/');
       await freezeForShot(page);
-      const firstCard = page.locator('.bento > *').first();
+      const firstCard = page.locator('.dash-layout > .c-ring').first();
       await expect(firstCard).toHaveScreenshot('component-bento-card-seeded.png', { maxDiffPixelRatio: 0.01 });
     });
 
