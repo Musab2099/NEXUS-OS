@@ -308,57 +308,83 @@ function project3D(x, y, z, yaw, pitch, cx, cy, rx, ry) {
   };
 }
 
-function drawCallout(ctx, theme, { x, y, letter = '', label, marker = 'muted', width, height, scale = 1, active = false }) {
-  ctx.save();
-  ctx.shadowColor = rgba(theme.accent, active ? 0.58 : 0.28);
-  ctx.shadowBlur = (active ? 10 : 5) * scale;
-  ctx.fillStyle = rgba(theme.surface, active ? 0.9 : 0.78);
-  ctx.strokeStyle = rgba(active ? theme.accent : theme.border, active ? 0.9 : 0.58);
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect(x, y, width, height, 3);
-  ctx.fill();
-  ctx.stroke();
+// Export-only canvas callouts: 5 data-driven regions, fixed slot anchors, readable text.
+function drawExportCallouts(ctx, theme, w, h, levels) {
+  const c = ctx;
+  const scale = Math.min(w * 0.43, h * 0.42);
+  const cx = w * 0.49;
+  const cy = h * 0.54;
+  const rx = scale * 0.78;
+  const ry = scale * 0.76;
+  const pillW = Math.round(w * 0.278);
+  const pillH = 52;
+  const gap = Math.round(w * 0.026);
+  const topY = Math.round(h * 0.098);
+  const bottomY = h - Math.round(h * 0.176);
+  const topKeys = ['focus', 'body', 'people'];
+  const bottomKeys = ['create', 'habits'];
+  const slots = [];
+  topKeys.forEach((key, i) => {
+    slots.push({ key, x: w / 2 + (i - 1) * (pillW + gap), y: topY, isTop: true });
+  });
+  bottomKeys.forEach((key, i) => {
+    slots.push({ key, x: w / 2 + (i - 0.5) * (pillW + gap), y: bottomY, isTop: false });
+  });
 
-  ctx.shadowBlur = 0;
-  const grad = ctx.createLinearGradient(x, y + height - 6 * scale, x, y + height);
-  grad.addColorStop(0, rgba(theme.accent, 0));
-  grad.addColorStop(1, rgba(theme.accent, active ? 0.28 : 0.14));
-  ctx.fillStyle = grad;
-  ctx.fillRect(x + 1, y + height - 6 * scale, width - 2, 5 * scale);
-
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  if (marker === 'ring') {
-    ctx.beginPath();
-    ctx.arc(x + 26 * scale, y + height / 2, 7 * scale, 0, TAU);
-    ctx.strokeStyle = rgba(theme.accent, 0.95);
-    ctx.lineWidth = 2 * scale;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(x + width - 19 * scale, y + height / 2, 2.8 * scale, 0, TAU);
-    ctx.fillStyle = rgba(theme.accent, 0.95);
-    ctx.fill();
-
-    ctx.fillStyle = rgba(theme.text, 0.96);
-    ctx.font = `600 ${12 * scale}px Inter, Arial`;
-    ctx.fillText(label, x + 50 * scale, y + height / 2 + 1);
-  } else {
-    ctx.fillStyle = rgba(theme.text, 0.94);
-    ctx.font = `700 ${22 * scale}px Inter, Arial`;
-    ctx.fillText(letter, x + 17 * scale, y + height / 2);
-
-    ctx.fillStyle = rgba(theme.muted, 0.84);
-    ctx.font = `500 ${12 * scale}px Inter, Arial`;
-    ctx.fillText(label, x + 49 * scale, y + height / 2 + 1);
-
-    ctx.beginPath();
-    ctx.arc(x + width - 19 * scale, y + height / 2, 2.8 * scale, 0, TAU);
-    ctx.fillStyle = rgba(theme.muted, 0.45);
-    ctx.fill();
+  const anchors = {};
+  for (const meta of REGION_META) {
+    const layout = REGION_LAYOUT[meta.key];
+    anchors[meta.key] = { x: cx + layout.x * rx, y: cy + layout.y * ry };
   }
-  ctx.restore();
+
+  c.save();
+  c.lineWidth = 2;
+  c.strokeStyle = rgba(theme.accent, 1);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  for (const slot of slots) {
+    const anchor = anchors[slot.key];
+    const startX = slot.x;
+    const startY = slot.isTop ? slot.y + pillH : slot.y;
+    const elbowY = slot.isTop ? startY + 16 : startY - 16;
+    c.beginPath();
+    c.moveTo(startX, startY);
+    c.lineTo(startX, elbowY);
+    c.lineTo(anchor.x, anchor.y);
+    c.stroke();
+  }
+  c.fillStyle = rgba(theme.accent, 1);
+  for (const slot of slots) {
+    const anchor = anchors[slot.key];
+    c.beginPath();
+    c.arc(anchor.x, anchor.y, 5.5, 0, TAU);
+    c.fill();
+  }
+
+  c.textBaseline = 'middle';
+  for (const slot of slots) {
+    const meta = REGION_META.find((m) => m.key === slot.key);
+    const label = meta ? meta.label : slot.key;
+    const pct = Math.round(clamp(Number(levels[slot.key]) || 0, 0, 1) * 100);
+    const x = slot.x - pillW / 2;
+    const y = slot.y;
+    c.beginPath();
+    c.roundRect(x, y, pillW, pillH, 12);
+    c.fillStyle = rgba(theme.surface, 0.96);
+    c.fill();
+    c.strokeStyle = rgba(theme.accent, 1);
+    c.lineWidth = 2;
+    c.stroke();
+
+    c.fillStyle = rgba(theme.text, 0.98);
+    c.textAlign = 'left';
+    c.font = '700 26px Inter, Arial';
+    c.fillText(label, x + 24, y + pillH / 2 + 1);
+    c.textAlign = 'right';
+    c.font = '600 24px Inter, Arial';
+    c.fillText(`${pct}%`, x + pillW - 24, y + pillH / 2 + 1);
+  }
+  c.restore();
 }
 
 export function mountBrainHologram(containerEl, options = {}) {
@@ -409,17 +435,51 @@ export function mountBrainHologram(containerEl, options = {}) {
     };
   }
 
-  const keyButtons = document.createElement('div');
-  keyButtons.className = 'brain-hologram-keyboard';
-  keyButtons.setAttribute('aria-label', 'Select a brain region');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const overlay = document.createElement('div');
+  overlay.className = 'brain-holo-callouts';
+  overlay.setAttribute('role', 'group');
+  overlay.setAttribute('aria-label', 'Brain region callouts');
+  const leaderSvg = document.createElementNS(svgNS, 'svg');
+  leaderSvg.setAttribute('class', 'brain-holo-leaders');
+  leaderSvg.setAttribute('aria-hidden', 'true');
+  leaderSvg.setAttribute('focusable', 'false');
+  const leaders = {};
+  const dots = {};
+  const calloutButtons = {};
+  for (const meta of REGION_META) {
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('class', 'brain-holo-leader');
+    path.setAttribute('data-region', meta.key);
+    leaders[meta.key] = path;
+    leaderSvg.appendChild(path);
+  }
+  for (const meta of REGION_META) {
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('class', 'brain-holo-leader-dot');
+    dot.setAttribute('r', '3');
+    dots[meta.key] = dot;
+    leaderSvg.appendChild(dot);
+  }
+  overlay.appendChild(leaderSvg);
   for (const meta of REGION_META) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = meta.label;
+    button.className = 'brain-holo-callout';
+    button.dataset.region = meta.key;
+    button.setAttribute('aria-pressed', 'false');
+    const name = document.createElement('span');
+    name.className = 'brain-callout-name';
+    name.textContent = meta.label;
+    const pct = document.createElement('span');
+    pct.className = 'brain-callout-pct';
+    pct.textContent = '0%';
+    button.append(name, pct);
     button.addEventListener('click', () => store.select(store.getState().selected === meta.key ? null : meta.key));
-    keyButtons.appendChild(button);
+    calloutButtons[meta.key] = button;
+    overlay.appendChild(button);
   }
-  containerEl.replaceChildren(canvas, keyButtons);
+  containerEl.replaceChildren(canvas, overlay);
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const state = store.getState();
@@ -430,17 +490,79 @@ export function mountBrainHologram(containerEl, options = {}) {
   let width = 0, height = 0, raf = 0, previousTime = 0, destroyed = false;
   let intersectionRatio = 1;
   let theme = readHoloTheme(containerEl);
+  const overlayQuery = window.matchMedia('(min-width: 768px)');
+  let overlayVisible = overlayQuery.matches;
+  let calloutGeometry = null;
 
   const gridLayer = document.createElement('canvas');
   const gridCtx = gridLayer.getContext('2d');
   const dpr = () => Math.min(2, window.devicePixelRatio || 1);
   const visible = () => document.visibilityState !== 'hidden' && intersectionRatio > 0;
 
+  function syncCalloutState() {
+    for (const meta of REGION_META) {
+      const button = calloutButtons[meta.key];
+      if (!button) continue;
+      const pct = Math.round(clamp(Number(targets[meta.key]) || 0, 0, 1) * 100);
+      const isSelected = meta.key === selected;
+      button.querySelector('.brain-callout-pct').textContent = `${pct}%`;
+      button.setAttribute('aria-pressed', String(isSelected));
+      button.setAttribute('aria-label', `${meta.label} ${pct} percent${isSelected ? ', selected' : ''}`);
+    }
+  }
+
+  function layoutCallouts() {
+    if (!overlayVisible || !calloutGeometry) return;
+    const scale = Math.min(width * 0.43, height * 0.42);
+    const cx = width * 0.49;
+    const cy = height * 0.54;
+    const rx = scale * 0.78;
+    const ry = scale * 0.76;
+    for (const entry of calloutGeometry.entries) {
+      const layout = REGION_LAYOUT[entry.key];
+      const ax = cx + layout.x * rx;
+      const ay = cy + layout.y * ry;
+      const elbowY = entry.edgeY + (entry.isTop ? 12 : -12);
+      leaders[entry.key].setAttribute(
+        'd',
+        `M ${entry.centerX.toFixed(1)} ${entry.edgeY.toFixed(1)} L ${entry.centerX.toFixed(1)} ${elbowY.toFixed(1)} L ${ax.toFixed(1)} ${ay.toFixed(1)}`
+      );
+      dots[entry.key].setAttribute('cx', ax.toFixed(1));
+      dots[entry.key].setAttribute('cy', ay.toFixed(1));
+    }
+  }
+
+  function measureCallouts() {
+    if (!overlayVisible) {
+      calloutGeometry = null;
+      return;
+    }
+    const canvasRect = canvas.getBoundingClientRect();
+    const entries = [];
+    for (const meta of REGION_META) {
+      const rect = calloutButtons[meta.key].getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        calloutGeometry = null;
+        return;
+      }
+      const isTop = rect.top < canvasRect.top + canvasRect.height / 2;
+      entries.push({
+        key: meta.key,
+        centerX: rect.left - canvasRect.left + rect.width / 2,
+        edgeY: (isTop ? rect.bottom : rect.top) - canvasRect.top,
+        isTop
+      });
+    }
+    calloutGeometry = { entries };
+    layoutCallouts();
+  }
+
   function updateAria() {
     canvas.setAttribute(
       'aria-label',
       `Brain hologram. ${REGION_META.map(({ key, label }) => `${label} ${Math.round(targets[key] * 100)} percent`).join(', ')}${selected ? `. Selected ${REGION_META.find((m) => m.key === selected)?.label}.` : '.'}`
     );
+    syncCalloutState();
   }
 
   function renderGridLayer(targetGridCtx, w, h, activeTheme) {
@@ -491,6 +613,9 @@ export function mountBrainHologram(containerEl, options = {}) {
     gridCtx.setTransform(dpr(), 0, 0, dpr(), 0, 0);
     theme = readHoloTheme(containerEl);
     renderGridLayer(gridCtx, width, height, theme);
+    overlayVisible = overlayQuery.matches;
+    if (overlayVisible) measureCallouts();
+    else calloutGeometry = null;
     draw(performance.now(), reducedMotion.matches);
   }
 
@@ -695,50 +820,9 @@ export function mountBrainHologram(containerEl, options = {}) {
       c.fillRect(0, scanY - 14, w, 28);
     }
 
-    const hudScale = clamp(Math.min(w / 937, h / 707), 0.52, 1.12);
-    const boxW = 151 * hudScale;
-    const boxH = 46 * hudScale;
-    const boxes = [
-      { x: w * 0.095, y: h * 0.135, letter: 'C', label: 'Creative' },
-      { x: w * 0.68, y: h * 0.10, label: 'Ownership', marker: 'ring', active: true },
-      { x: w * 0.11, y: h * 0.85, letter: 'R', label: 'Responsible' },
-      { x: w * 0.67, y: h * 0.82, letter: 'E', label: 'Exploration' }
-    ];
-
-    const anchorLayout = selectedKey && REGION_LAYOUT[selectedKey]
-      ? REGION_LAYOUT[selectedKey]
-      : { x: 0.08, y: -0.44, z: 0.34 };
-    const anchorProj = project3D(anchorLayout.x, anchorLayout.y, anchorLayout.z || 0.2, yaw, pitch, cx, cy, rx, ry);
-
-    const right = boxes[1];
-    c.save();
-    c.beginPath();
-    c.moveTo(right.x, right.y + boxH / 2);
-    c.lineTo(right.x - 24 * hudScale, right.y + boxH / 2);
-    c.lineTo(anchorProj.sx, anchorProj.sy);
-    c.strokeStyle = rgba(theme.accent, 0.92);
-    c.lineWidth = 1;
-    c.shadowColor = rgba(theme.accent, 0.65);
-    c.shadowBlur = 4;
-    c.stroke();
-
-    c.beginPath();
-    c.arc(anchorProj.sx, anchorProj.sy, 2.4 * hudScale, 0, TAU);
-    c.fillStyle = rgba(theme.accent, 0.98);
-    c.fill();
-    c.restore();
-
-    if (selectedKey) {
-      const label = REGION_META.find((m) => m.key === selectedKey)?.label || selectedKey;
-      c.save();
-      c.font = `600 ${Math.round(10.5 * hudScale)}px Inter, Arial`;
-      c.fillStyle = rgba(theme.text, 0.9);
-      c.textAlign = 'center';
-      c.fillText(label.toUpperCase(), anchorProj.sx, anchorProj.sy - 10 * hudScale);
-      c.restore();
+    if (targetCtx !== mainCtx) {
+      drawExportCallouts(c, theme, w, h, levels);
     }
-
-    boxes.forEach((box) => drawCallout(c, theme, { ...box, width: boxW, height: boxH, scale: hudScale }));
     if (!staticFrame) {
       pulses.splice(0, pulses.length, ...pulses.filter((p) => timestamp - p.start < 1080));
     }
@@ -770,9 +854,6 @@ export function mountBrainHologram(containerEl, options = {}) {
     Object.assign(targets, next.regions);
     selected = next.selected;
     updateAria();
-    keyButtons.querySelectorAll('button').forEach((button, i) => {
-      button.setAttribute('aria-pressed', String(REGION_META[i].key === selected));
-    });
     start();
   }
 
@@ -807,8 +888,10 @@ export function mountBrainHologram(containerEl, options = {}) {
     if (reducedMotion.matches) draw(performance.now(), true);
     else start();
   };
+  const overlayChange = () => resize();
   document.addEventListener('visibilitychange', visibilityChange);
   reducedMotion.addEventListener?.('change', reducedChange);
+  overlayQuery.addEventListener?.('change', overlayChange);
 
   canvas.addEventListener('click', (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -876,6 +959,8 @@ export function mountBrainHologram(containerEl, options = {}) {
     unpulse();
     document.removeEventListener('visibilitychange', visibilityChange);
     reducedMotion.removeEventListener?.('change', reducedChange);
+    overlayQuery.removeEventListener?.('change', overlayChange);
+    calloutGeometry = null;
     containerEl.replaceChildren();
   }
 
