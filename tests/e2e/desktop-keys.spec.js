@@ -97,15 +97,15 @@ test.describe('desktop keys — command palette', () => {
 
   test('palette can toggle the sidebar and start the gym workout in place', async ({ deterministic }) => {
     const { page } = deterministic;
-    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_desktop_rail', 'expanded'); sessionStorage.setItem('rail-test-seeded', '1'); } });
+    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_top_navigation_compact', '0'); sessionStorage.setItem('rail-test-seeded', '1'); } });
     await openPage({ page }, '/');
     await page.keyboard.press('Control+k');
-    await page.locator('.nx-command-search input').fill('sidebar');
-    const sidebar = page.locator('.nx-command-item').filter({ hasText: 'Toggle Sidebar' });
+    await page.locator('.nx-command-search input').fill('navigation labels');
+    const sidebar = page.locator('.nx-command-item').filter({ hasText: 'Toggle Navigation Labels' });
     await expect(sidebar).toBeVisible();
     await sidebar.click();
-    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_desktop_rail'))).toBe('collapsed');
+    await expect(page.locator('html')).toHaveClass(/nx-nav-compact/);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_top_navigation_compact'))).toBe('1');
 
     // Sunday is a training day for this check so #startWorkout exists.
     await page.evaluate(() => localStorage.setItem('gym_schedule_v1', JSON.stringify([0, 2, 4, 5])));
@@ -146,28 +146,28 @@ test.describe('desktop keys — shortcuts', () => {
     await page.keyboard.press('Shift+Slash');
     await page.waitForTimeout(250);
     expect(new URL(page.url()).pathname).toBe('/grind');
-    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
+    await expect(page.locator('html')).not.toHaveClass(/nx-nav-compact/);
     await expect(page.locator('.nx-shortcuts-panel')).toBeHidden();
     await expect(input).toHaveValue('gb[?');
   });
 
   test('[ toggles the rail and the state persists after reload', async ({ deterministic }) => {
     const { page } = deterministic;
-    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_desktop_rail', 'expanded'); sessionStorage.setItem('rail-test-seeded', '1'); } });
+    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_top_navigation_compact', '0'); sessionStorage.setItem('rail-test-seeded', '1'); } });
     await openPage({ page }, '/');
     await expect(page.locator('html')).toHaveClass(/nx-desktop-shell/);
 
     await page.keyboard.press('[');
-    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
-    expect(await page.evaluate(() => localStorage.getItem('nexus_desktop_rail'))).toBe('collapsed');
+    await expect(page.locator('html')).toHaveClass(/nx-nav-compact/);
+    expect(await page.evaluate(() => localStorage.getItem('nexus_top_navigation_compact'))).toBe('1');
 
     await page.reload({ waitUntil: 'load' });
     await expect(page.locator('html')).toHaveClass(/nx-desktop-shell/);
-    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
+    await expect(page.locator('html')).toHaveClass(/nx-nav-compact/);
 
     await page.keyboard.press('[');
-    await expect(page.locator('html')).not.toHaveClass(/nx-rail-collapsed/);
-    expect(await page.evaluate(() => localStorage.getItem('nexus_desktop_rail'))).toBe('expanded');
+    await expect(page.locator('html')).not.toHaveClass(/nx-nav-compact/);
+    expect(await page.evaluate(() => localStorage.getItem('nexus_top_navigation_compact'))).toBe('0');
   });
 
   test('? opens the cheat sheet and Esc closes it with focus restored', async ({ deterministic }) => {
@@ -204,7 +204,7 @@ test.describe('desktop keys — shortcuts', () => {
     await page.waitForTimeout(250);
 
     expect(new URL(page.url()).pathname).toBe('/');
-    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
+    await expect(page.locator('html')).not.toHaveClass(/nx-nav-compact/);
     await expect(page.locator('.nx-command-panel')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('.nx-command-panel')).toBeHidden();

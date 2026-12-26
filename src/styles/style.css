@@ -748,7 +748,7 @@ html[data-theme] body .day-tab.active .day-tab-label {
   color: var(--pill-tc) !important;
 }
 html[data-theme] body :is(.btn-primary, .log-add-btn, .log-save-btn, .weight-save-btn, .logger-save-btn, .sched-save-btn, .pr-save-btn, .modal-btn.primary, .set-level-btn:not(.is-current), .done-btn:not(.is-done), #logAddBtn, #slLogBtn, #recSaveBtn, #jSaveBtn, #dreamLogBtn, [onclick="saveLog()"], [onclick="saveWeight()"], [onclick="saveMeasurement()"], [onclick="logSession()"]) {
-  background: var(--ag) !important;
+  background: var(--pill-on) !important;
   color: var(--pill-tc) !important;
   border-color: transparent !important;
   box-shadow: none !important;

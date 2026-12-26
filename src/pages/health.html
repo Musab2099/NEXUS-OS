@@ -352,6 +352,9 @@
   <script src="/scripts/animations.js" defer></script>
   <script src="/scripts/desktop-keys.js" defer></script>
   <script src="/scripts/mobile-nav.js" defer></script>
+  <link rel="stylesheet" href="/styles/body-insights.css">
+  <script src="/scripts/body-data.js" defer></script>
+  <script src="/scripts/body-insights.js" defer></script>
 </head>
 <body>
   <!-- PRIMARY HEADER: the single shared navigation on every page -->
@@ -380,9 +383,9 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
-          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">Carbon Ember</button>
           <button type="button" data-theme-option="midnight" role="menuitemradio">Alpine Blue</button>
-          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Sandstone</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Lavender Mist</button>
         </div>
       </div>
     </div>
@@ -492,6 +495,7 @@
 
   <!-- RECOVERY -->
   <div id="tab-recovery" class="tab-panel">
+    <section class="body-insights" data-body-insights="recovery" aria-label="Muscle recovery insights"></section>
     <section class="card" id="recoveryCard" aria-labelledby="recoveryTitle">
       <h2 class="card-title" id="recoveryTitle">Readiness Score</h2>
       <div class="readiness-top">
@@ -874,6 +878,7 @@
     const score=calcScore();const logs=get('wellness:recovery')||[];
     const filtered=logs.filter(l=>l&&l.date!==today());filtered.unshift({date:today(),soreness:{...rec.soreness},energy:rec.energy,stress:rec.stress,score});
     set('wellness:recovery',filtered);renderRecHist();
+    window.dispatchEvent(new Event('nexus:body-data-change'));
     btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent="Save Today's Recovery";},1500);
   });
   function renderRecHist(){

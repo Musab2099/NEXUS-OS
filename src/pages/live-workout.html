@@ -70,20 +70,20 @@
       --bdr-hov: #9ccfff; --topbar-bg: #102840; --green: #80e3ba;
     }
     [data-theme="arctic"] {
-      --bg: #f4ede3; --bg2: #eee2d2;
-      --a1: #825021; --a2: #a66c34;
-      --glass: #fffaf2; --glass-hover: #eee2d2;
-      --border: rgba(112, 78, 47, .18); --border-hi: #907452;
-      --text: #30251d; --muted: #55412e; --muted2: #67523e;
-      --glow1: rgba(146, 100, 55, .12); --glow2: rgba(195, 141, 86, .10);
-      --core-tint: rgba(146, 100, 55, .10); --core-border: rgba(146, 100, 55, .30);
-      --skill-tint: rgba(146, 100, 55, .08); --skill-border: rgba(146, 100, 55, .25);
-      --btn-fg: #fffaf2; --overlay-bg: rgba(238, 226, 210, .85);
-      --ring-c1: #825021; --ring-c2: #a66c34;
-      --t1: #30251d; --t2: #55412e; --t3: #67523e;
-      --sbg: #eee2d2; --card: #fffaf2; --card-2: #eee2d2;
-      --accent-soft: rgba(146, 100, 55, .12); --border-strong: #907452;
-      --bdr-hov: #a47e50; --topbar-bg: #f4ede3; --green: #137656;
+      --bg: #f1edf8; --bg2: #e6dff2;
+      --a1: #65418b; --a2: #79569c;
+      --glass: #fbf8ff; --glass-hover: #e6dff2;
+      --border: rgba(91, 65, 127, .18); --border-hi: #806a99;
+      --text: #30243e; --muted: #514263; --muted2: #604d70;
+      --glow1: rgba(112, 74, 147, .12); --glow2: rgba(158, 128, 188, .10);
+      --core-tint: rgba(112, 74, 147, .10); --core-border: rgba(112, 74, 147, .30);
+      --skill-tint: rgba(112, 74, 147, .08); --skill-border: rgba(112, 74, 147, .25);
+      --btn-fg: #fbf8ff; --overlay-bg: rgba(230, 223, 242, .85);
+      --ring-c1: #65418b; --ring-c2: #79569c;
+      --t1: #30243e; --t2: #514263; --t3: #604d70;
+      --sbg: #e6dff2; --card: #fbf8ff; --card-2: #e6dff2;
+      --accent-soft: rgba(112, 74, 147, .12); --border-strong: #806a99;
+      --bdr-hov: #9479ad; --topbar-bg: #f1edf8; --green: #137656;
     }
 
     /* ============================================================
@@ -1414,9 +1414,9 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
-          <button type="button" data-theme-option="lock-in" role="menuitemradio" onclick="applyTheme('lock-in')">LOCK IN</button>
+          <button type="button" data-theme-option="lock-in" role="menuitemradio" onclick="applyTheme('lock-in')">Carbon Ember</button>
           <button type="button" data-theme-option="midnight" role="menuitemradio" onclick="applyTheme('midnight')">Alpine Blue</button>
-          <button type="button" data-theme-option="arctic-white" role="menuitemradio" onclick="applyTheme('arctic')">Sandstone</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio" onclick="applyTheme('arctic')">Lavender Mist</button>
         </div>
       </div>
     </div>
@@ -1671,9 +1671,9 @@
      THEME PICKER
      ============================================================ -->
   <div id="theme-picker">
-    <button type="button" class="t-dot" data-t="lock-in" title="LOCK IN" aria-label="LOCK IN" onclick="applyTheme('lock-in')"></button>
+    <button type="button" class="t-dot" data-t="lock-in" title="Carbon Ember" aria-label="Carbon Ember" onclick="applyTheme('lock-in')"></button>
     <button type="button" class="t-dot on" data-t="midnight" title="Alpine Blue" aria-label="Alpine Blue" onclick="applyTheme('midnight')"></button>
-    <button type="button" class="t-dot" data-t="arctic" title="Sandstone" aria-label="Sandstone" onclick="applyTheme('arctic')"></button>
+    <button type="button" class="t-dot" data-t="arctic" title="Lavender Mist" aria-label="Lavender Mist" onclick="applyTheme('arctic')"></button>
   </div>
 
 
@@ -1801,8 +1801,8 @@
       // Update SVG gradient stops (CSS vars don't work in SVG stop-color in all browsers)
       localStorage.setItem('nexus_lock_in_migration_v1', '1');
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = t === 'lock-in' ? '#080808' : t === 'arctic' ? '#f4ede3' : '#102840';
-      const map = { 'lock-in': ['#F5F5F5', '#E5E5E5'], midnight: ['#C7A66B', '#D8BC83'], arctic: ['#89642E', '#C29454'] };
+      if (meta) meta.content = t === 'lock-in' ? '#151110' : t === 'arctic' ? '#f1edf8' : '#102840';
+      const map = { 'lock-in': ['#F2A575', '#D98A60'], midnight: ['#C7A66B', '#D8BC83'], arctic: ['#65418B', '#8965AF'] };
       document.getElementById('rg-s1').setAttribute('stop-color', map[t][0]);
       document.getElementById('rg-s2').setAttribute('stop-color', map[t][1]);
     }

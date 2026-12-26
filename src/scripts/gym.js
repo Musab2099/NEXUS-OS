@@ -53,8 +53,11 @@
   function syncWorkout(session) {
     if (!window.NexusWorkoutStore) return;
     const slot = session.slot;
-    const loggedSets = Object.entries(session.sets || {}).filter(([, set]) => set.done).map(([id, set]) => ({ id, reps: Number(set.reps) || 0, weight: Number(set.weight) || 0, source: 'gym', muscles: SPLITS[slot].muscles.split(' · ') }));
-    window.NexusWorkoutStore.save(dateKey(), { source: 'gym', sessionId: `gym:${slot}`, dayIndex: slot, finished: session.status === 'finished', done: session.status === 'finished', startTs: session.startedAt, log: loggedSets }).catch(() => {});
+    const loggedSets = Object.entries(session.sets || {}).filter(([, set]) => set.done).map(([id, set]) => ({
+      id, reps: Number(set.reps) || 0, weight: Number(set.weight) || 0, source: 'gym', muscleScope: 'exercise',
+      muscles: (window.NexusTrainingPlan.muscleTargets[slot]?.[Number(id.split(':')[0])] || []).slice()
+    }));
+    window.NexusWorkoutStore.save(dateKey(), { source: 'gym', sessionId: `gym:${slot}`, dayIndex: slot, finished: session.status === 'finished', done: session.status === 'finished', startTs: session.startedAt, log: loggedSets }).then(() => window.dispatchEvent(new Event('nexus:body-data-change'))).catch(() => {});
   }
 
   function renderHeader() { $('#todayDate').textContent = fmt(new Date()); }

@@ -10,8 +10,8 @@
   const DEFAULT_THEME = 'midnight';
   const THEMES = {
     midnight: { label: 'Alpine Blue', color: '#102840' },
-    'arctic-white': { label: 'Sandstone', color: '#f4ede3' },
-    'lock-in': { label: 'LOCK IN', color: '#080808' },
+    'arctic-white': { label: 'Lavender Mist', color: '#f1edf8' },
+    'lock-in': { label: 'Carbon Ember', color: '#151110' },
   };
   const THEME_ALIASES = {
     'nexus-dark': 'midnight',

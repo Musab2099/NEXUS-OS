@@ -39,7 +39,7 @@ test.describe('Athlete dashboard layout', () => {
     });
     await openPage({ page }, '/');
     await expect(page.locator('#athleteTrainingTitle')).toContainText('Push');
-    await page.locator('#athleteWorkoutLink').click();
+    await page.locator('#athleteWorkoutLink').press('Enter');
     await expect(page).toHaveURL(/gym/);
   });
 

@@ -198,7 +198,7 @@ test.describe('desktop gym — active workout panel', () => {
       await expect(page.locator('#activeWorkout')).toBeHidden();
       const closed = await page.evaluate(() => {
         const right = document.querySelector('.gym-pane-right').getBoundingClientRect();
-        const sec = document.querySelector('.secondary-section').getBoundingClientRect();
+        const sec = document.querySelector('#bodyInsights').getBoundingClientRect();
         return { focused: document.activeElement?.id, gap: Math.round(sec.top - right.top) };
       });
       expect(closed.focused, 'focus returns to Start/Continue Workout on close').toBe('startWorkout');

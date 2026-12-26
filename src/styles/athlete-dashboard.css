@@ -41,12 +41,6 @@
 .athlete-skills { background: color-mix(in srgb, var(--a1) 9%, var(--card)); }
 .athlete-today { background: color-mix(in srgb, var(--push) 7%, var(--card)); }
 .athlete-consistency { background: color-mix(in srgb, var(--pull) 8%, var(--card)); }
-html[data-theme="lock-in"] .athlete-card,
-html[data-theme="lock-in"] .athlete-grid > .glass {
-  background: var(--card);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
 .athlete-eyebrow {
   font-size: 11px;
   font-weight: 750;
@@ -119,20 +113,20 @@ html[data-theme="lock-in"] .athlete-grid > .glass {
   .athlete-heatmap { grid-template-columns: repeat(14, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-theme="lock-in"]) .athlete-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  html .athlete-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
   @media (hover: hover) {
-    html:not([data-theme="lock-in"]) .athlete-card:hover {
+    html .athlete-card:hover {
       transform: translateY(-2px);
       border-color: var(--bdr-hov);
       box-shadow: 0 9px 22px color-mix(in srgb, var(--bg) 28%, transparent);
     }
   }
-  html:not([data-theme="lock-in"]) .athlete-grid > * { animation: athlete-enter .42s ease-out both; }
-  html:not([data-theme="lock-in"]) .athlete-grid > :nth-child(2) { animation-delay: .04s; }
-  html:not([data-theme="lock-in"]) .athlete-grid > :nth-child(3) { animation-delay: .08s; }
-  html:not([data-theme="lock-in"]) .athlete-track span { transition: width .55s ease; }
-  html:not([data-theme="lock-in"]) .athlete-action { transition: transform .15s ease, filter .15s ease; }
-  html:not([data-theme="lock-in"]) .athlete-action:hover { filter: brightness(1.08); }
-  html:not([data-theme="lock-in"]) .athlete-action:active { transform: scale(.97); }
+  html .athlete-grid > * { animation: athlete-enter .42s ease-out both; }
+  html .athlete-grid > :nth-child(2) { animation-delay: .04s; }
+  html .athlete-grid > :nth-child(3) { animation-delay: .08s; }
+  html .athlete-track span { transition: width .55s ease; }
+  html .athlete-action { transition: transform .15s ease, filter .15s ease; }
+  html .athlete-action:hover { filter: brightness(1.08); }
+  html .athlete-action:active { transform: scale(.97); }
 }
 @keyframes athlete-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }

@@ -11,5 +11,12 @@
     let days; try { days = JSON.parse(storage.getItem('gym_schedule_v1')); } catch {}
     return Array.isArray(days) && days.length === 4 && new Set(days).size === 4 && days.every(d => Number.isInteger(d) && d >= 0 && d <= 6) ? days : defaultSchedule.slice();
   }
-  window.NexusTrainingPlan = { splits, schedule };
+  // Exercise-level targets, in the same order as each split's exercises.
+  const muscleTargets = [
+    [['Chest','Triceps','Shoulders'],['Shoulders','Triceps'],['Triceps','Chest'],['Core']],
+    [['Back','Biceps'],['Back','Biceps'],['Biceps','Back'],['Core']],
+    [['Quads','Glutes'],['Hamstrings'],['Calves'],['Core']],
+    [['Triceps','Chest'],['Biceps'],['Shoulders'],['Core']]
+  ];
+  window.NexusTrainingPlan = { splits, schedule, muscleTargets };
 })();

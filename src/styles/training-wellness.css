@@ -79,13 +79,13 @@
   padding: clamp(16px, 2.2vw, 28px);
 }
 
-html:not([data-theme="lock-in"]) .wellness-main #sleepTracker,
-html:not([data-theme="lock-in"]) .wellness-main #recoveryCard {
+html .wellness-main #sleepTracker,
+html .wellness-main #recoveryCard {
   background: linear-gradient(135deg, color-mix(in srgb, var(--a1) 10%, var(--card)), var(--card) 70%);
 }
 
-html:not([data-theme="lock-in"]) .wellness-main #sleepLogs,
-html:not([data-theme="lock-in"]) .wellness-main #recHistCard {
+html .wellness-main #sleepLogs,
+html .wellness-main #recHistCard {
   background: linear-gradient(145deg, color-mix(in srgb, var(--core) 9%, var(--card)), var(--card) 80%);
 }
 
@@ -137,10 +137,10 @@ html:not([data-theme="lock-in"]) .wellness-main #recHistCard {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-theme="lock-in"]) :is(.gym-shell, .wellness-main) .insight-link {
+  html :is(.gym-shell, .wellness-main) .insight-link {
     transition: color .18s ease;
   }
-  html:not([data-theme="lock-in"]) :is(.gym-shell, .wellness-main) .insight-link:hover {
+  html :is(.gym-shell, .wellness-main) .insight-link:hover {
     color: var(--a2);
   }
 }

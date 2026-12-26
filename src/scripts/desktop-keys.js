@@ -28,9 +28,9 @@
   PAGES.forEach(function (page) { pageByKey[page.key] = page; });
 
   var THEME_ACTIONS = [
-    { theme: 'lock-in', label: 'LOCK IN', keys: 'lock in dark black' },
+    { theme: 'lock-in', label: 'Carbon Ember', keys: 'carbon ember lock in dark black' },
     { theme: 'midnight', label: 'Alpine Blue', keys: 'alpine blue midnight dark default' },
-    { theme: 'arctic-white', label: 'Sandstone', keys: 'sandstone warm ivory arctic white light ice' }
+    { theme: 'arctic-white', label: 'Lavender Mist', keys: 'lavender mist sandstone warm ivory arctic white light ice' }
   ];
 
   var html = document.documentElement;
@@ -111,8 +111,8 @@
     });
 
     extra.push({
-      label: 'Toggle Sidebar',
-      hint: 'Collapse or expand the navigation rail',
+      label: 'Toggle Navigation Labels',
+      hint: 'Show or hide desktop navigation labels',
       icon: '▤',
       keys: 'sidebar rail collapse expand navigation toggle',
       needsQuery: true,
@@ -122,7 +122,7 @@
           throw new Error('Desktop shell is unavailable.');
         }
         window.NexusDesktopShell.toggle();
-        return window.NexusDesktopShell.isCollapsed() ? 'Sidebar collapsed' : 'Sidebar expanded';
+        return window.NexusDesktopShell.isCollapsed() ? 'Navigation labels hidden' : 'Navigation labels shown';
       }
     });
 
@@ -171,7 +171,7 @@
     }).join('');
     var actionRows = [
       shortcutRow('Open command palette', ['Ctrl', 'K']),
-      shortcutRow('Toggle sidebar', ['[']),
+      shortcutRow('Toggle navigation labels', ['[']),
       shortcutRow('Show shortcuts', ['?']),
       shortcutRow('Close dialogs', ['Esc'])
     ].join('');

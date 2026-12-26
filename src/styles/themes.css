@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    NEXUS — Theme System
    ─────────────────────────────────────────────────────────────────────
-   3 themes: Alpine Blue (default), Sandstone, LOCK IN
+   3 themes: Alpine Blue (default), Lavender Mist, Carbon Ember
    Uses data-theme attribute on <html> to switch.
 
    Load AFTER liquid-amethyst.css so these canonical tokens win the cascade.
@@ -225,57 +225,57 @@
 
 /* ─── 3. SANDSTONE ───────────────────────────────────────────────── */
 [data-theme="arctic-white"] {
-  --bg: #f4ede3;
+  --bg: #f1edf8;
   --card: rgba(255, 250, 242, .94);
-  --card-2: #eee2d2;
-  --border: rgba(112, 78, 47, .18);
-  --border-strong: #907452;
-  --bdr-hov: #a47e50;
-  --shadow: 0 8px 24px rgba(91, 61, 35, .10);
+  --card-2: #e6dff2;
+  --border: rgba(91, 65, 127, .18);
+  --border-strong: #806a99;
+  --bdr-hov: #9479ad;
+  --shadow: 0 8px 24px rgba(65, 44, 91, .10);
   --card-hi: inset 0 1px 0 transparent;
 
-  --t1: #30251d;
-  --t2: #55412e;
+  --t1: #30243e;
+  --t2: #514263;
   /* Navigation text must remain readable on the light pill/header surfaces. */
-  --t3: #67523e;
+  --t3: #604d70;
 
-  --a1: #825021;
-  --a2: #915b2b;
-  --a3: #a56a34;
-  --ag: linear-gradient(135deg, #825021, #b77b43);
+  --a1: #65418b;
+  --a2: #704a93;
+  --a3: #79549a;
+  --ag: linear-gradient(135deg, #65418b, #8965af);
 
-  --bar: linear-gradient(90deg, #825021, #b77b43, #d39e64);
-  --bar2: #a66c34;
-  --bar3: #c48b53;
-  --bar4: #846646;
+  --bar: linear-gradient(90deg, #65418b, #8965af, #b49bcf);
+  --bar2: #79569c;
+  --bar3: #9e80bc;
+  --bar4: #735b89;
 
-  --sbg: rgba(146, 100, 55, .08);
-  --sbdr: rgba(146, 100, 55, .18);
-  --pill-on: #825021;
-  --pill-tc: #fffaf2;
-  --logo-c: #825021;
-  --logo-g: linear-gradient(90deg, #825021, #b77b43);
+  --sbg: rgba(112, 74, 147, .08);
+  --sbdr: rgba(112, 74, 147, .18);
+  --pill-on: #65418b;
+  --pill-tc: #fbf8ff;
+  --logo-c: #65418b;
+  --logo-g: linear-gradient(90deg, #65418b, #8965af);
   --green:   #16A34A;
-  --ring-s:  #78521E;
+  --ring-s:  #65418b;
 
-  --dot-on: #825021;
-  --hm0: rgba(146, 100, 55, .08);
-  --hm1: rgba(146, 100, 55, .18);
-  --hm2: rgba(146, 100, 55, .38);
-  --hm3: rgba(146, 100, 55, .65);
-  --hm4: #825021;
+  --dot-on: #65418b;
+  --hm0: rgba(112, 74, 147, .08);
+  --hm1: rgba(112, 74, 147, .18);
+  --hm2: rgba(112, 74, 147, .38);
+  --hm3: rgba(112, 74, 147, .65);
+  --hm4: #65418b;
 
-  --o1c: #b77b43; --o1o: .14;
+  --o1c: #8965af; --o1o: .14;
   --o2c: #c58f68; --o2o: .10;
   --o3c: #a07d60; --o3o: .08;
 
   --push: #E11D48;
   --pull: #4F46E5;
   --legs: #7C3AED;
-  --core: #896B42;
+  --core: #735b89;
 
   /* Grind category tokens — graphics only (>= 3:1 UI on all surfaces). */
-  --cat-code: #89642E;
+  --cat-code: #704a93;
   --cat-study: #5B5BD6;
   --cat-fitness: #C2185B;
   --cat-content: #A16207;
@@ -283,118 +283,117 @@
   --cat-other: #475569;
 
   /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
-  --chart-1: #825021;
-  --chart-2: #a66c34;
+  --chart-1: #65418b;
+  --chart-2: #79569c;
   --chart-3: #137656;
   --chart-4: #95600D;
   --chart-5: #BC3158;
-  --chart-zero: rgba(137, 100, 46, 0.08);
-  --chart-grid: rgba(137, 100, 46, 0.12);
-  --chart-fill-top: rgba(137, 100, 46, 0.22);
-  --chart-fill-mid: rgba(137, 100, 46, 0.08);
-  --chart-fill-bottom: rgba(137, 100, 46, 0);
-  --chart-tooltip-bg: #fffaf2;
-  --chart-tooltip-fg: #30251d;
-  --chart-tooltip-border: #907452;
+  --chart-zero: rgba(112, 74, 147, 0.08);
+  --chart-grid: rgba(112, 74, 147, 0.12);
+  --chart-fill-top: rgba(112, 74, 147, 0.22);
+  --chart-fill-mid: rgba(112, 74, 147, 0.08);
+  --chart-fill-bottom: rgba(112, 74, 147, 0);
+  --chart-tooltip-bg: #fbf8ff;
+  --chart-tooltip-fg: #30243e;
+  --chart-tooltip-border: #806a99;
   --mood-fire: #BC3158;
-  --mood-good: #89642E;
-  --mood-meh: #92784D;
+  --mood-good: #704a93;
+  --mood-meh: #806a99;
   --mood-low: #475569;
   --mood-frustrated: #95600D;
-  --mood-tired: #896B42;
+  --mood-tired: #735b89;
   --mood-flow: #137656;
   --mood-unknown: #64748B;
 
-  --nav-bg: rgba(244, 237, 227, .92);
-  --topbar-bg: rgba(244, 237, 227, .92);
-  --topbar-border: rgba(112, 78, 47, .18);
+  --nav-bg: rgba(241, 237, 248, .92);
+  --topbar-bg: rgba(241, 237, 248, .92);
+  --topbar-border: rgba(91, 65, 127, .18);
 
   color-scheme: light;
 }
 
-/* LOCK IN — opaque neutral surfaces, clear contrast, no decorative glow.
-   Legacy gradient consumers retain a solid-color gradient for compatibility. */
+/* Carbon Ember uses warm dark surfaces and copper accents. */
 [data-theme="lock-in"] {
-  --bg: #080808;
-  --card: #1B1B1B;
-  --card-2: #202020;
-  --border: #383838;
-  --border-strong: #888888;
-  --bdr-hov: #888888;
+  --bg: #151110;
+  --card: #231c19;
+  --card-2: #30241f;
+  --border: #49342c;
+  --border-strong: #977363;
+  --bdr-hov: #977363;
   --shadow: 0 0 0 0 transparent;
   --card-hi: inset 0 1px 0 color-mix(in srgb, var(--t1) 6%, transparent);
-  --t1: #F5F5F5;
-  --t2: #C2C2C2;
-  --t3: #A0A0A0;
-  --a1: #F5F5F5;
-  --a2: #E5E5E5;
-  --a3: #BDBDBD;
-  --ag: linear-gradient(#F5F5F5, #F5F5F5);
-  --bar: linear-gradient(#E5E5E5, #E5E5E5);
-  --bar2: #E5E5E5;
-  --bar3: #C2C2C2;
-  --bar4: #888888;
-  --sbg: #262626;
-  --sbdr: #383838;
-  --pill-on: #F5F5F5;
-  --pill-tc: #080808;
-  --logo-c: #F5F5F5;
-  --logo-g: linear-gradient(#F5F5F5, #F5F5F5);
-  --green: #E5E5E5;
-  --amber: #C2C2C2;
-  --red: #F5F5F5;
-  --ring-s: #E5E5E5;
-  --dot-on: #F5F5F5;
-  --hm0: #202020;
-  --hm1: #454545;
-  --hm2: #707070;
-  --hm3: #A0A0A0;
-  --hm4: #E5E5E5;
-  --o1c: #F5F5F5; --o1o: 0;
-  --o2c: #C2C2C2; --o2o: 0;
-  --o3c: #888888; --o3o: 0;
-  --push: #E5E5E5;
-  --pull: #C2C2C2;
-  --legs: #A0A0A0;
-  --core: #888888;
+  --t1: #fff0e6;
+  --t2: #dbc0ae;
+  --t3: #ba9b88;
+  --a1: #f2a575;
+  --a2: #e89464;
+  --a3: #d98a60;
+  --ag: linear-gradient(135deg, #f2a575, #d98a60);
+  --bar: linear-gradient(#f2a575, #f2a575);
+  --bar2: #f2a575;
+  --bar3: #dbc0ae;
+  --bar4: #977363;
+  --sbg: #35251e;
+  --sbdr: #49342c;
+  --pill-on: #f2a575;
+  --pill-tc: #151110;
+  --logo-c: #fff0e6;
+  --logo-g: linear-gradient(#fff0e6, #fff0e6);
+  --green: #f2a575;
+  --amber: #dbc0ae;
+  --red: #fff0e6;
+  --ring-s: #f2a575;
+  --dot-on: #fff0e6;
+  --hm0: #30241f;
+  --hm1: #563428;
+  --hm2: #87543c;
+  --hm3: #ba9b88;
+  --hm4: #f2a575;
+  --o1c: #fff0e6; --o1o: .08;
+  --o2c: #dbc0ae; --o2o: .05;
+  --o3c: #977363; --o3o: 0;
+  --push: #f2a575;
+  --pull: #dbc0ae;
+  --legs: #ba9b88;
+  --core: #977363;
 
-  /* Grind category tokens — neutral greys; patterns + labels carry identity. */
-  --cat-code: #F5F5F5;
-  --cat-study: #D0D0D0;
-  --cat-fitness: #B0B0B0;
-  --cat-content: #EAEAEA;
-  --cat-focus: #C2C2C2;
-  --cat-other: #9A9A9A;
+  /* Grind category tokens — warm tonal graphics. */
+  --cat-code: #fff0e6;
+  --cat-study: #e5a47e;
+  --cat-fitness: #cb865d;
+  --cat-content: #efbd9d;
+  --cat-focus: #dbc0ae;
+  --cat-other: #b48368;
 
   /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
-  --chart-1: #E5E5E5;
-  --chart-2: #C2C2C2;
-  --chart-3: #D0D0D0;
-  --chart-4: #B0B0B0;
-  --chart-5: #A0A0A0;
+  --chart-1: #f2a575;
+  --chart-2: #dbc0ae;
+  --chart-3: #e5a47e;
+  --chart-4: #cb865d;
+  --chart-5: #ba9b88;
   --chart-zero: rgba(245, 245, 245, 0.06);
-  --chart-grid: #383838;
+  --chart-grid: #49342c;
   --chart-fill-top: rgba(229, 229, 229, 0.22);
   --chart-fill-mid: rgba(229, 229, 229, 0.08);
   --chart-fill-bottom: rgba(229, 229, 229, 0);
-  --chart-tooltip-bg: #1B1B1B;
-  --chart-tooltip-fg: #F5F5F5;
-  --chart-tooltip-border: #888888;
-  --mood-fire: #F5F5F5;
-  --mood-good: #D0D0D0;
-  --mood-meh: #A0A0A0;
-  --mood-low: #888888;
-  --mood-frustrated: #C2C2C2;
-  --mood-tired: #707070;
-  --mood-flow: #EAEAEA;
-  --mood-unknown: #9A9A9A;
-  --nav-bg: #080808;
-  --topbar-bg: #080808;
-  --topbar-border: #383838;
-  --status-blue: #C2C2C2;
-  --gym-heat: #E5E5E5;
+  --chart-tooltip-bg: #231c19;
+  --chart-tooltip-fg: #fff0e6;
+  --chart-tooltip-border: #977363;
+  --mood-fire: #fff0e6;
+  --mood-good: #e5a47e;
+  --mood-meh: #ba9b88;
+  --mood-low: #977363;
+  --mood-frustrated: #dbc0ae;
+  --mood-tired: #87543c;
+  --mood-flow: #efbd9d;
+  --mood-unknown: #b48368;
+  --nav-bg: #151110;
+  --topbar-bg: #151110;
+  --topbar-border: #49342c;
+  --status-blue: #dbc0ae;
+  --gym-heat: #f2a575;
   --star-color: transparent;
-  --accent-soft: #242424;
+  --accent-soft: #35251e;
   --accent-glow: none;
   --glass-blur: none;
   --r-card: 12px;
@@ -420,7 +419,7 @@
 }
 
 /* ─── 5. LIGHT THEME OVERRIDES ──────────────────────────────────────── */
-/* Override hardcoded dark-theme component styles for Warm Ivory. */
+/* Override hardcoded dark-theme component styles for Lavender Mist. */
 
 [data-theme="arctic-white"] body,
 [data-theme="arctic-white"] body {
@@ -755,17 +754,17 @@
   --star-color: color-mix(in srgb, var(--a1) 12%, transparent);
 }
 
-/* Reassert neutral semantics after the shared alias layer. */
+/* Carbon Ember semantic accents. */
 [data-theme="lock-in"] {
-  --status-blue: var(--t2);
+  --status-blue: var(--a2);
   --gym-heat: var(--a2);
   --star-color: transparent;
   --accent-soft: var(--card-2);
-  --accent-glow: none;
+  --accent-glow: 0 0 20px color-mix(in srgb, var(--a2) 12%, transparent);
 }
 
 
-/* Scenic wallpaper stays local and available offline. LOCK IN retains its flat surfaces. */
+/* Scenic wallpaper stays local and available offline. */
 html[data-theme="midnight"] body {
   background-color: #102840 !important;
   background-image: linear-gradient(180deg, rgba(22, 65, 105, .52) 0%, rgba(13, 39, 66, .56) 45%, rgba(8, 23, 40, .82) 100%), url("/alpine-landscape.jpg") !important;

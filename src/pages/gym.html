@@ -29,6 +29,9 @@
   <script src="/scripts/animations.js" defer></script>
   <script src="/scripts/desktop-keys.js" defer></script>
   <script src="/scripts/mobile-nav.js" defer></script>
+  <link rel="stylesheet" href="/styles/body-insights.css">
+  <script src="/scripts/body-data.js" defer></script>
+  <script src="/scripts/body-insights.js" defer></script>
 </head>
 <body>
   <header class="navbar" data-navbar>
@@ -52,7 +55,7 @@
       </div>
       <button type="button" class="nav-more-btn" data-nav-more aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-more-sheet"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-more"></use></svg><span class="nx-nav-label">More</span></button>
     </nav>
-    <div class="header-right"><div class="theme-dropdown" data-theme-control><button class="theme-toggle" type="button" data-theme-button>THEME</button><div class="dropdown-menu" data-theme-menu role="menu"><button data-theme-option="lock-in">LOCK IN</button><button data-theme-option="midnight">Alpine Blue</button><button data-theme-option="arctic-white">Sandstone</button></div></div></div>
+    <div class="header-right"><div class="theme-dropdown" data-theme-control><button class="theme-toggle" type="button" data-theme-button>THEME</button><div class="dropdown-menu" data-theme-menu role="menu"><button data-theme-option="lock-in">Carbon Ember</button><button data-theme-option="midnight">Alpine Blue</button><button data-theme-option="arctic-white">Lavender Mist</button></div></div></div>
   </header>
   <!-- Ambient orb layer -->
   <div class="orbs" aria-hidden="true">
@@ -80,11 +83,12 @@
         <div class="sticky-workout-bar"><div><span class="eyebrow">Rest timer</span><strong id="restTimer">Ready</strong></div><button class="finish-button" id="finishWorkout" type="button">Finish Workout</button></div>
       </section>
 
+      <section class="body-insights" id="bodyInsights" data-body-insights="training" aria-label="Body and training insights"></section>
       <section class="secondary-section" aria-label="Training insights">
         <div class="section-heading"><h2>Training insights</h2><span>History &amp; consistency</span></div>
         <div class="insight-grid">
           <article class="insight-card"><h3>PR history</h3><div id="prHistory" class="compact-list"></div></article>
-          <article class="insight-card"><h3>Training consistency</h3><div id="heatmap" class="heatmap" aria-label="Workout consistency heatmap"></div><a class="insight-link" href="/grind-log.html#training-activity">Explore muscle activity <span aria-hidden="true">↗</span></a></article>
+          <article class="insight-card"><h3>Training consistency</h3><div id="heatmap" class="heatmap" aria-label="Workout consistency heatmap"></div><a class="insight-link" href="#bodyInsights">Explore muscle activity <span aria-hidden="true">↗</span></a></article>
         </div>
         <article class="insight-card"><h3>Recent sessions</h3><div id="recentSessions" class="compact-list"></div></article>
       </section>

@@ -24,8 +24,8 @@ export const NAV_PAGES = APP_PAGES.filter((p) => p.route !== null);
 // ─── Themes ──────────────────────────────────────────────────────────────────
 export const THEMES = [
   { key: 'midnight', label: 'Alpine Blue' },
-  { key: 'arctic-white', label: 'Sandstone' },
-  { key: 'lock-in', label: 'LOCK IN' },
+  { key: 'arctic-white', label: 'Lavender Mist' },
+  { key: 'lock-in', label: 'Carbon Ember' },
 ];
 
 export const THEME_STORAGE_KEY = 'nexus-theme';

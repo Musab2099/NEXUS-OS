@@ -609,22 +609,6 @@
     };
   }
 
-  function initNavigation() {
-    document.addEventListener('click', function (event) {
-      var link = event.target.closest('a[href]');
-      if (!link || reduced() || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
-      var url;
-      try { url = new URL(link.href, window.location.href); } catch (e) { return; }
-      if (url.origin !== window.location.origin ||
-        (url.pathname === window.location.pathname && url.hash) ||
-        link.hasAttribute('download') || link.getAttribute('aria-disabled') === 'true' ||
-        link.target === '_self' && link.closest('form')) return;
-      event.preventDefault();
-      document.body.classList.add('nx-page-exit');
-      window.setTimeout(function () { window.location.href = link.href; }, 210);
-    }, true);
-  }
-
   window.nxAnimateSuccess = function (button, label) {
     if (!button) return;
     button.classList.add('nx-success-state');
@@ -647,7 +631,6 @@
     initNumbers();
     initRestTimer();
     initCommandPalette();
-    initNavigation();
   }
 
   if (document.readyState === 'loading') {
