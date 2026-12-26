@@ -90,8 +90,15 @@ export const test = base.extend({
 export async function openPage({ page }, url) {
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // Some WebKit contexts suspend animation frames during navigation.
+    // Keep the paint wait bounded so a background page can still be inspected.
+    await Promise.race([
+      (async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      })(),
+      new Promise((resolve) => setTimeout(resolve, 500)),
+    ]);
   });
 }
 

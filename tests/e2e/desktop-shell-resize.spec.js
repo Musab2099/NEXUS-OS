@@ -209,11 +209,11 @@ test('desktop shell restores after repeated resize cycles on every shell page', 
   }
 
   await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
-  await expect(page.locator('html')).not.toHaveClass(/nx-rail-collapsed/);
-  await page.keyboard.press('BracketLeft');
   await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
   await page.keyboard.press('BracketLeft');
   await expect(page.locator('html')).not.toHaveClass(/nx-rail-collapsed/);
+  await page.keyboard.press('BracketLeft');
+  await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
 
   await page.keyboard.press('Shift+Slash');
   await expect(page.locator('.nx-shortcuts-panel')).toBeVisible();

@@ -19,6 +19,10 @@
 /* No-JS desktop fallback: without the shell class, show a compact wrapped nav
    without group labels instead of stacked group columns. */
 @media (min-width: 1024px) {
+  /* Only animate the rail after an explicit toggle. */
+  html:not(.nx-rail-interactive) body,
+  html:not(.nx-rail-interactive) body .navbar,
+  html:not(.nx-rail-interactive) .page { transition: none !important; }
   html[data-theme]:not(.nx-desktop-shell) .nav-pill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   html[data-theme]:not(.nx-desktop-shell) .nav-pill .nav-group { display: contents; }
   html[data-theme]:not(.nx-desktop-shell) .nav-pill .nav-group-label { display: none; }

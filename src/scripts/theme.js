@@ -9,8 +9,8 @@
   const LEGACY_THEME_KEY = 'nexus_theme';
   const DEFAULT_THEME = 'midnight';
   const THEMES = {
-    midnight: { label: 'Midnight', color: '#0B0D17' },
-    'arctic-white': { label: 'Arctic White', color: '#E6EFFF' },
+    midnight: { label: 'Alpine Blue', color: '#102840' },
+    'arctic-white': { label: 'Sandstone', color: '#f4ede3' },
     'lock-in': { label: 'LOCK IN', color: '#080808' },
   };
   const THEME_ALIASES = {
@@ -99,7 +99,7 @@
 
   // ─── BOOT ────────────────────────────────────────────────────────
   // Keep the legacy rollout marker for compatibility. Stored user choices are
-  // never overwritten; new users get Midnight, legacy dark values normalize to it.
+  // never overwritten; new users get Alpine Blue, legacy dark values normalize to it.
   try {
     if (window.localStorage.getItem('nexus_lock_in_migration_v1') !== '1') {
       window.localStorage.setItem('nexus_lock_in_migration_v1', '1');

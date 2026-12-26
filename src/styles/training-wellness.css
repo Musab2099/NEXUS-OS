@@ -1,0 +1,146 @@
+/* Training and wellness layouts share the app's theme surfaces. */
+.gym-shell .gym-header h1,
+.wellness-main .wellness-title {
+  font-family: var(--font);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.06;
+}
+
+.gym-shell .gym-header,
+.wellness-main .wellness-hero {
+  margin-bottom: clamp(18px, 2.5vw, 32px);
+}
+
+.gym-shell .week-card,
+.gym-shell .today-card,
+.gym-shell .insight-card,
+.wellness-main .tab-panel > .card {
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.gym-shell .today-card {
+  padding: clamp(18px, 2.5vw, 30px);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--a1) 12%, var(--card)), var(--card) 72%);
+}
+
+.gym-shell .today-card h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+  letter-spacing: -.045em;
+}
+
+.gym-shell .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gym-shell .insight-card {
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.gym-shell .insight-card h3,
+.wellness-main .card-title {
+  letter-spacing: -.035em;
+}
+
+.gym-shell .insight-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--a1);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.wellness-main .wellness-sub {
+  font-size: clamp(14px, 1.4vw, 17px);
+  color: var(--t2);
+}
+
+.wellness-main .tab-nav {
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.wellness-main .tab-panel > .card {
+  padding: clamp(16px, 2.2vw, 28px);
+}
+
+html:not([data-theme="lock-in"]) .wellness-main #sleepTracker,
+html:not([data-theme="lock-in"]) .wellness-main #recoveryCard {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--a1) 10%, var(--card)), var(--card) 70%);
+}
+
+html:not([data-theme="lock-in"]) .wellness-main #sleepLogs,
+html:not([data-theme="lock-in"]) .wellness-main #recHistCard {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--core) 9%, var(--card)), var(--card) 80%);
+}
+
+@media (min-width: 1024px) {
+  html.nx-desktop-shell .gym-shell {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(18px, 2vw, 30px);
+  }
+  html.nx-desktop-shell .gym-shell .gym-pane-left,
+  html.nx-desktop-shell .gym-shell .gym-pane-right {
+    gap: clamp(14px, 1.4vw, 22px);
+  }
+  html.nx-desktop-shell .gym-shell .gym-header {
+    margin-bottom: 4px;
+  }
+  html.nx-desktop-shell .gym-shell #todayCard {
+    min-height: 0;
+  }
+  html.nx-desktop-shell .gym-shell .secondary-section {
+    min-height: 0;
+  }
+  html.nx-desktop-shell .gym-shell .insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wellness-main .tab-panel.active {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 22px);
+  }
+  .wellness-main .tab-panel > :is(#sleepTracker, #habitTracker, #recoveryCard, #journalMood, #dreamLogCard) {
+    grid-column: span 7;
+  }
+  .wellness-main .tab-panel > :is(#sleepLogs, #habitAddCard, #recHistCard, #journalToday, #dreamStats) {
+    grid-column: span 5;
+  }
+  .wellness-main .tab-panel > :is(#realityChecks, #dreamJournalCard, #journalPast),
+  .wellness-main #tab-intel > * {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .wellness-main .tab-nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .wellness-main .tab-nav .tab-btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-theme="lock-in"]) :is(.gym-shell, .wellness-main) .insight-link {
+    transition: color .18s ease;
+  }
+  html:not([data-theme="lock-in"]) :is(.gym-shell, .wellness-main) .insight-link:hover {
+    color: var(--a2);
+  }
+}

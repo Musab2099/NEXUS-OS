@@ -62,7 +62,7 @@ for (const info of APP_PAGES) {
 
 test.describe('legacy theme migration', () => {
   for (const stored of ['nexus-dark', 'amethyst', 'periwinkle', 'peri', 'focus']) {
-    test(`stored "${stored}" normalizes to Midnight`, async ({ deterministic }) => {
+    test(`stored "${stored}" normalizes to Alpine Blue`, async ({ deterministic }) => {
       const { page, problems } = deterministic;
       await page.addInitScript((value) => {
         if (sessionStorage.getItem('theme-migration-prepared')) return;
@@ -96,7 +96,7 @@ test.describe('legacy theme migration', () => {
   }
 });
 
-test('new user defaults to Midnight', async ({ deterministic }) => {
+test('new user defaults to Alpine Blue', async ({ deterministic }) => {
   const { page, problems } = deterministic;
   await page.addInitScript(() => {
     if (sessionStorage.getItem('theme-new-user-prepared')) return;
@@ -114,7 +114,7 @@ test('new user defaults to Midnight', async ({ deterministic }) => {
 });
 
 for (const stored of ['not-a-theme', '__proto__', 'constructor', '"quoted"']) {
-  test(`garbage stored value "${stored}" falls back to Midnight without console errors`, async ({ deterministic }) => {
+  test(`garbage stored value "${stored}" falls back to Alpine Blue without console errors`, async ({ deterministic }) => {
     const { page, problems } = deterministic;
     await page.addInitScript((value) => {
       if (sessionStorage.getItem('theme-garbage-prepared')) return;

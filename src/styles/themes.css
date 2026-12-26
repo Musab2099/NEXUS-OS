@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    NEXUS — Theme System
    ─────────────────────────────────────────────────────────────────────
-   3 themes: Midnight (default), Arctic White, LOCK IN
+   3 themes: Alpine Blue (default), Sandstone, LOCK IN
    Uses data-theme attribute on <html> to switch.
 
    Load AFTER liquid-amethyst.css so these canonical tokens win the cascade.
@@ -132,150 +132,150 @@
   }
 }
 
-/* ─── 2. MIDNIGHT (default) ─────────────────────────────────────────── */
+/* ─── 2. ALPINE BLUE (default) ─────────────────────────────────────────── */
 :root,
 [data-theme="midnight"] {
-  --bg:      #0B0D17;
-  --card:    #1B1F35;
-  --card-2:  #252A45;
-  --border:  #2A2F4D;
-  --border-strong: #7A84B5;
-  --bdr-hov: #9B8CFF;
-  --shadow:  0 4px 16px rgba(2, 4, 15, 0.16);
+  --bg: #102840;
+  --card: rgba(19, 43, 68, .84);
+  --card-2: rgba(31, 61, 88, .88);
+  --border: rgba(177, 210, 239, .19);
+  --border-strong: #7999b6;
+  --bdr-hov: #9ccfff;
+  --shadow: 0 8px 26px rgba(5, 19, 35, .18);
   --card-hi: inset 0 1px 0 color-mix(in srgb, var(--t1) 7%, transparent);
 
-  --t1:  #F3F4FB;
-  --t2:  #C2C7E0;
-  --t3:  #9AA2C0;
+  --t1: #f4f8ff;
+  --t2: #d2e1f0;
+  --t3: #b5c9dd;
 
-  --a1:  #A294FF;
-  --a2:  #B3A6FF;
-  --a3:  #C9BFFF;
-  --ag:  linear-gradient(135deg, #6A58E0 0%, #8B7BF5 55%, #B3A6FF 100%);
+  --a1: #8fc6ff;
+  --a2: #a6d3ff;
+  --a3: #d3e9ff;
+  --ag: linear-gradient(135deg, #589cf1, #a6d3ff);
 
-  --bar:  linear-gradient(90deg, #9B8CFF, #C9BFFF, #B3A6FF);
-  --bar2: #B3A6FF;
-  --bar3: #C9BFFF;
-  --bar4: #6C7399;
+  --bar: linear-gradient(90deg, #559cf0, #9bceff, #c3e4ff);
+  --bar2: #9bceff;
+  --bar3: #c3e4ff;
+  --bar4: #7691ac;
 
-  --sbg:  #2F3457;
-  --sbdr: #3A4066;
-  --pill-on: #6A58E0;
+  --sbg: rgba(63, 102, 137, .35);
+  --sbdr: rgba(161, 196, 225, .22);
+  --pill-on: #31649c;
   --pill-tc: #ffffff;
-  --logo-c:  #B3A6FF;
-  --logo-g:  linear-gradient(90deg, #9B8CFF, #C9BFFF);
-  --green:   #4FD1A1;
-  --amber:   #F2B84B;
-  --red:     #FF8096;
-  --ring-s:  #9B8CFF;
+  --logo-c: #a6d3ff;
+  --logo-g: linear-gradient(90deg, #6aabff, #c3e4ff);
+  --green: #80e3ba;
+  --amber: #f4bf75;
+  --red: #ff8fa6;
+  --ring-s: #8fc6ff;
 
-  --dot-on:  #9B8CFF;
-  --hm0: #252A45;
-  --hm1: rgba(155, 140, 255, 0.22);
-  --hm2: rgba(155, 140, 255, 0.45);
-  --hm3: rgba(155, 140, 255, 0.72);
-  --hm4: #B3A6FF;
+  --dot-on: #9bceff;
+  --hm0: rgba(122, 154, 181, .20);
+  --hm1: rgba(116, 181, 255, .28);
+  --hm2: rgba(116, 181, 255, .48);
+  --hm3: rgba(116, 181, 255, .72);
+  --hm4: #a6d3ff;
 
-  --o1c: #9B8CFF; --o1o: .08;
-  --o2c: #6A58E0; --o2o: .05;
-  --o3c: #B3A6FF; --o3o: .04;
+  --o1c: #72b3ff; --o1o: .08;
+  --o2c: #8bbcff; --o2o: .05;
+  --o3c: #8fd7ff; --o3o: .04;
 
-  --push: #FF8096;
-  --pull: #B3A6FF;
-  --legs: #9B8CFF;
-  --core: #9AA2C0;
+  --push: #ff8fa6;
+  --pull: #8fc6ff;
+  --legs: #b6a4ff;
+  --core: #80e3ba;
 
   /* Grind category tokens — graphics only (>= 3:1 UI on all surfaces). */
-  --cat-code: #A294FF;
-  --cat-study: #C9BFFF;
-  --cat-fitness: #FF8096;
-  --cat-content: #F2B84B;
-  --cat-focus: #4FD1A1;
-  --cat-other: #9AA2C0;
+  --cat-code: #8fc6ff;
+  --cat-study: #b6a4ff;
+  --cat-fitness: #ff8fa6;
+  --cat-content: #f4bf75;
+  --cat-focus: #80e3ba;
+  --cat-other: #b5c9dd;
 
   /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
-  --chart-1: #C9BFFF;
-  --chart-2: #B3A6FF;
-  --chart-3: #4FD1A1;
-  --chart-4: #F2B84B;
-  --chart-5: #FF8096;
-  --chart-zero: rgba(155, 140, 255, 0.10);
-  --chart-grid: rgba(155, 140, 255, 0.12);
-  --chart-fill-top: rgba(179, 166, 255, 0.30);
-  --chart-fill-mid: rgba(155, 140, 255, 0.10);
-  --chart-fill-bottom: rgba(155, 140, 255, 0);
-  --chart-tooltip-bg: #1B1F35;
-  --chart-tooltip-fg: #F3F4FB;
-  --chart-tooltip-border: #7A84B5;
-  --mood-fire: #FF8096;
-  --mood-good: #B3A6FF;
-  --mood-meh: #9AA2C0;
-  --mood-low: #6C7399;
-  --mood-frustrated: #F2B84B;
-  --mood-tired: #7A84B5;
-  --mood-flow: #4FD1A1;
-  --mood-unknown: #9AA2C0;
+  --chart-1: #8fc6ff;
+  --chart-2: #b6a4ff;
+  --chart-3: #80e3ba;
+  --chart-4: #f4bf75;
+  --chart-5: #ff8fa6;
+  --chart-zero: rgba(143, 198, 255, .12);
+  --chart-grid: rgba(143, 198, 255, .16);
+  --chart-fill-top: rgba(143, 198, 255, .30);
+  --chart-fill-mid: rgba(143, 198, 255, .10);
+  --chart-fill-bottom: rgba(143, 198, 255, 0);
+  --chart-tooltip-bg: #19334e;
+  --chart-tooltip-fg: #f4f8ff;
+  --chart-tooltip-border: #7999b6;
+  --mood-fire: #ff8fa6;
+  --mood-good: #80e3ba;
+  --mood-meh: #b5c9dd;
+  --mood-low: #b6a4ff;
+  --mood-frustrated: #f4bf75;
+  --mood-tired: #a6d3ff;
+  --mood-flow: #80e3ba;
+  --mood-unknown: #b5c9dd;
 
-  --nav-bg: #0B0D17;
-  --topbar-bg: #0B0D17;
-  --topbar-border: #2A2F4D;
+  --nav-bg: rgba(17, 39, 63, .88);
+  --topbar-bg: rgba(17, 39, 63, .88);
+  --topbar-border: rgba(177, 210, 239, .19);
 
   color-scheme: dark;
 }
 
-/* ─── 3. ARCTIC WHITE ───────────────────────────────────────────────── */
+/* ─── 3. SANDSTONE ───────────────────────────────────────────────── */
 [data-theme="arctic-white"] {
-  --bg:      #E6EFFF;
-  --card:    #FFFFFF;
-  --card-2:  #E5EDFC;
-  --border:  rgba(37, 99, 235, 0.11);
-  --border-strong: #5B7CC7;
-  --bdr-hov: rgba(37, 99, 235, 0.28);
-  --shadow:  0 6px 20px rgba(30, 58, 138, 0.08);
+  --bg: #f4ede3;
+  --card: rgba(255, 250, 242, .94);
+  --card-2: #eee2d2;
+  --border: rgba(112, 78, 47, .18);
+  --border-strong: #907452;
+  --bdr-hov: #a47e50;
+  --shadow: 0 8px 24px rgba(91, 61, 35, .10);
   --card-hi: inset 0 1px 0 transparent;
 
-  --t1:  #0C1A3A;
-  --t2:  rgba(30, 58, 138, 0.82);
+  --t1: #30251d;
+  --t2: #55412e;
   /* Navigation text must remain readable on the light pill/header surfaces. */
-  --t3:  #334155;
+  --t3: #67523e;
 
-  --a1:  #225FE8;
-  --a2:  #3B82F6;
-  --a3:  #6366D9;
-  --ag:  linear-gradient(135deg, #1D4ED8 0%, #3B82F6 50%, #38BDF8 100%);
+  --a1: #825021;
+  --a2: #915b2b;
+  --a3: #a56a34;
+  --ag: linear-gradient(135deg, #825021, #b77b43);
 
-  --bar:  linear-gradient(90deg, #1D4ED8, #3B82F6, #38BDF8);
-  --bar2: #38BDF8;
-  --bar3: #7DD3FC;
-  --bar4: #6366F1;
+  --bar: linear-gradient(90deg, #825021, #b77b43, #d39e64);
+  --bar2: #a66c34;
+  --bar3: #c48b53;
+  --bar4: #846646;
 
-  --sbg:  rgba(37, 99, 235, 0.06);
-  --sbdr: rgba(37, 99, 235, 0.14);
-  --pill-on: #2563EB;
-  --pill-tc: #ffffff;
-  --logo-c:  #1D4ED8;
-  --logo-g:  linear-gradient(90deg, #1D4ED8, #2563EB);
+  --sbg: rgba(146, 100, 55, .08);
+  --sbdr: rgba(146, 100, 55, .18);
+  --pill-on: #825021;
+  --pill-tc: #fffaf2;
+  --logo-c: #825021;
+  --logo-g: linear-gradient(90deg, #825021, #b77b43);
   --green:   #16A34A;
-  --ring-s:  #1D4ED8;
+  --ring-s:  #78521E;
 
-  --dot-on:  #2563EB;
-  --hm0: rgba(37, 99, 235, 0.06);
-  --hm1: rgba(37, 99, 235, 0.18);
-  --hm2: rgba(37, 99, 235, 0.38);
-  --hm3: rgba(37, 99, 235, 0.65);
-  --hm4: #2563EB;
+  --dot-on: #825021;
+  --hm0: rgba(146, 100, 55, .08);
+  --hm1: rgba(146, 100, 55, .18);
+  --hm2: rgba(146, 100, 55, .38);
+  --hm3: rgba(146, 100, 55, .65);
+  --hm4: #825021;
 
-  --o1c: #3B82F6; --o1o: .14;
-  --o2c: #0EA5E9; --o2o: .10;
-  --o3c: #6366F1; --o3o: .08;
+  --o1c: #b77b43; --o1o: .14;
+  --o2c: #c58f68; --o2o: .10;
+  --o3c: #a07d60; --o3o: .08;
 
   --push: #E11D48;
   --pull: #4F46E5;
   --legs: #7C3AED;
-  --core: #6366F1;
+  --core: #896B42;
 
   /* Grind category tokens — graphics only (>= 3:1 UI on all surfaces). */
-  --cat-code: #225FE8;
+  --cat-code: #89642E;
   --cat-study: #5B5BD6;
   --cat-fitness: #C2185B;
   --cat-content: #A16207;
@@ -283,31 +283,31 @@
   --cat-other: #475569;
 
   /* Chart tokens — plain colors; canvas charts resolve them at draw time. */
-  --chart-1: #2563EB;
-  --chart-2: #3B82F6;
+  --chart-1: #825021;
+  --chart-2: #a66c34;
   --chart-3: #137656;
   --chart-4: #95600D;
   --chart-5: #BC3158;
-  --chart-zero: rgba(37, 99, 235, 0.08);
-  --chart-grid: rgba(37, 99, 235, 0.12);
-  --chart-fill-top: rgba(37, 99, 235, 0.22);
-  --chart-fill-mid: rgba(37, 99, 235, 0.08);
-  --chart-fill-bottom: rgba(37, 99, 235, 0);
-  --chart-tooltip-bg: #FFFFFF;
-  --chart-tooltip-fg: #0C1A3A;
-  --chart-tooltip-border: #5B7CC7;
+  --chart-zero: rgba(137, 100, 46, 0.08);
+  --chart-grid: rgba(137, 100, 46, 0.12);
+  --chart-fill-top: rgba(137, 100, 46, 0.22);
+  --chart-fill-mid: rgba(137, 100, 46, 0.08);
+  --chart-fill-bottom: rgba(137, 100, 46, 0);
+  --chart-tooltip-bg: #fffaf2;
+  --chart-tooltip-fg: #30251d;
+  --chart-tooltip-border: #907452;
   --mood-fire: #BC3158;
-  --mood-good: #2563EB;
-  --mood-meh: #5B7CC7;
+  --mood-good: #89642E;
+  --mood-meh: #92784D;
   --mood-low: #475569;
   --mood-frustrated: #95600D;
-  --mood-tired: #6366F1;
+  --mood-tired: #896B42;
   --mood-flow: #137656;
   --mood-unknown: #64748B;
 
-  --nav-bg: rgba(230, 239, 255, 0.88);
-  --topbar-bg: rgba(230, 239, 255, 0.88);
-  --topbar-border: rgba(37, 99, 235, 0.11);
+  --nav-bg: rgba(244, 237, 227, .92);
+  --topbar-bg: rgba(244, 237, 227, .92);
+  --topbar-border: rgba(112, 78, 47, .18);
 
   color-scheme: light;
 }
@@ -420,7 +420,7 @@
 }
 
 /* ─── 5. LIGHT THEME OVERRIDES ──────────────────────────────────────── */
-/* Override hardcoded dark-theme component styles for Arctic White. */
+/* Override hardcoded dark-theme component styles for Warm Ivory. */
 
 [data-theme="arctic-white"] body,
 [data-theme="arctic-white"] body {
@@ -430,18 +430,18 @@
 /* Aurora background — subtle for light themes */
 [data-theme="arctic-white"] body::before {
   background:
-    radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(37, 99, 235, 0.12) 0%, transparent 54%),
-    radial-gradient(ellipse 50% 45% at -10% 102%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(99, 102, 241, 0.06) 0%, transparent 48%),
-    #E6EFFF !important;
+    radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(137, 100, 46, 0.12) 0%, transparent 54%),
+    radial-gradient(ellipse 50% 45% at -10% 102%, rgba(194, 148, 84, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(167, 122, 62, 0.06) 0%, transparent 48%),
+    #F3EEE5 !important;
   filter: blur(80px) !important;
 }
 [data-theme="arctic-white"] body::before {
   background:
-    radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(7, 89, 133, 0.10) 0%, transparent 54%),
-    radial-gradient(ellipse 50% 45% at -10% 102%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(14, 165, 233, 0.06) 0%, transparent 48%),
-    #E6EFFF !important;
+    radial-gradient(ellipse 62% 52% at 84% -8%,  rgba(121, 90, 52, 0.10) 0%, transparent 54%),
+    radial-gradient(ellipse 50% 45% at -10% 102%, rgba(194, 148, 84, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 38% 30% at 52%  54%,  rgba(182, 139, 80, 0.06) 0%, transparent 48%),
+    #F3EEE5 !important;
   filter: blur(80px) !important;
 }
 
@@ -527,9 +527,9 @@
 }
 [data-theme="arctic-white"] .pill-item.active,
 [data-theme="arctic-white"] .pill-item[aria-selected="true"] {
-  background: var(--pill-on, #2563EB) !important;
+  background: var(--pill-on, #89642E) !important;
   color: var(--pill-tc, #FFFFFF) !important;
-  box-shadow: 0 0 18px rgba(37, 99, 235, 0.24) !important;
+  box-shadow: 0 0 18px rgba(137, 100, 46, 0.24) !important;
 }
 
 /* Light theme ghost buttons */
@@ -764,3 +764,20 @@
   --accent-glow: none;
 }
 
+
+/* Scenic wallpaper stays local and available offline. LOCK IN retains its flat surfaces. */
+html[data-theme="midnight"] body {
+  background-color: #102840 !important;
+  background-image: linear-gradient(180deg, rgba(22, 65, 105, .52) 0%, rgba(13, 39, 66, .56) 45%, rgba(8, 23, 40, .82) 100%), url("/alpine-landscape.jpg") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+html[data-theme="midnight"] :is(.glass, .athlete-card, .card, .today-card, .gym-details, .pulse-card, .week-strip, .athlete-details) {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+@media (max-width: 760px) {
+  html[data-theme="midnight"] body { background-attachment: scroll !important; background-position: center top !important; }
+}

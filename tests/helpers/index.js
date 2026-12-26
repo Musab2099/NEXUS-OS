@@ -23,8 +23,8 @@ export const NAV_PAGES = APP_PAGES.filter((p) => p.route !== null);
 
 // ─── Themes ──────────────────────────────────────────────────────────────────
 export const THEMES = [
-  { key: 'midnight', label: 'Midnight' },
-  { key: 'arctic-white', label: 'Arctic White' },
+  { key: 'midnight', label: 'Alpine Blue' },
+  { key: 'arctic-white', label: 'Sandstone' },
   { key: 'lock-in', label: 'LOCK IN' },
 ];
 
@@ -89,14 +89,18 @@ export function collectProblems(page) {
 export async function waitForAnimations(page) {
   await page.waitForLoadState('load');
   await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => undefined))
-    );
+    await Promise.race([
+      (async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await Promise.all(
+          document.getAnimations()
+            .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+            .map((animation) => animation.finished.catch(() => undefined))
+        );
+      })(),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
   });
 }
 

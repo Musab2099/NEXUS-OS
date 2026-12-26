@@ -9,12 +9,7 @@
   const DEFAULT_SCHEDULE = [1, 2, 4, 5];
   const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const SHORT_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const SPLITS = [
-    { name: 'Push + Core', muscles: 'Chest · Shoulders · Triceps · Core', color: 'var(--push)', exercises: [['Push-ups', '4 × 8–15', '75s'], ['Pike Push-ups', '3 × 6–10', '90s'], ['Dips', '3 × 6–12', '90s'], ['Hollow Hold', '3 × 30s', '60s']] },
-    { name: 'Pull + Core', muscles: 'Back · Biceps · Core', color: 'var(--pull)', exercises: [['Pull-ups', '4 × 5–10', '90s'], ['Inverted Rows', '3 × 8–12', '75s'], ['Chin-ups', '3 × 6–10', '90s'], ['Hanging Knee Raises', '3 × 10–15', '60s']] },
-    { name: 'Legs + Core', muscles: 'Quads · Glutes · Hamstrings · Core', color: 'var(--legs)', exercises: [['Bulgarian Split Squats', '3 × 8–12', '90s'], ['Nordic Curls', '3 × 5–8', '120s'], ['Calf Raises', '4 × 12–20', '60s'], ['Plank', '3 × 45s', '60s']] },
-    { name: 'Arms + Aesthetics', muscles: 'Biceps · Triceps · Delts · Core', color: 'var(--core)', exercises: [['Diamond Push-ups', '3 × 8–15', '75s'], ['Bodyweight Curls', '3 × 10–15', '75s'], ['Lateral Raises', '3 × 12–15', '60s'], ['L-Sit Tucks', '4 × 15–30s', '60s']] },
-  ];
+  const SPLITS = window.NexusTrainingPlan.splits;
 
   const $ = (selector) => document.querySelector(selector);
   const safe = (value, fallback) => { try { const parsed = JSON.parse(localStorage.getItem(value)); return parsed == null ? fallback : parsed; } catch { return fallback; } };
@@ -165,4 +160,11 @@
   // immediately instead of waiting for deferred scripts. Rendering before first
   // paint keeps the week card / today card space stable (no late CLS).
   if (document.readyState === 'loading') init(); else init();
+  if (new URLSearchParams(window.location.search).get('start') === 'today') {
+    const slot = todaySlot();
+    if (activeSession()) openWorkout(activeSession().slot);
+    else if (slot >= 0 && !doneFor(dateKey(), slot)) openWorkout(slot);
+    // Remove the launch flag so refreshing does not reopen the logger.
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }
 })();

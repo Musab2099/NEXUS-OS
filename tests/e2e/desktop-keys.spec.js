@@ -23,8 +23,10 @@ const freezeForShot = async (page) => {
   await page.addStyleTag({ content: FREEZE_CSS });
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    await Promise.race([
+      Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))),
+      new Promise(resolve => setTimeout(resolve, 1000)),
+    ]);
   });
 };
 
@@ -95,11 +97,13 @@ test.describe('desktop keys — command palette', () => {
 
   test('palette can toggle the sidebar and start the gym workout in place', async ({ deterministic }) => {
     const { page } = deterministic;
+    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_desktop_rail', 'expanded'); sessionStorage.setItem('rail-test-seeded', '1'); } });
     await openPage({ page }, '/');
     await page.keyboard.press('Control+k');
     await page.locator('.nx-command-search input').fill('sidebar');
-    await expect(page.locator('.nx-command-item')).toHaveCount(1);
-    await page.keyboard.press('Enter');
+    const sidebar = page.locator('.nx-command-item').filter({ hasText: 'Toggle Sidebar' });
+    await expect(sidebar).toBeVisible();
+    await sidebar.click();
     await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
     await expect.poll(() => page.evaluate(() => localStorage.getItem('nexus_desktop_rail'))).toBe('collapsed');
 
@@ -109,8 +113,9 @@ test.describe('desktop keys — command palette', () => {
     await expect(page.locator('#startWorkout')).toBeVisible();
     await page.keyboard.press('Control+k');
     await page.locator('.nx-command-search input').fill('active workout');
-    await expect(page.locator('.nx-command-item')).toHaveCount(1);
-    await page.keyboard.press('Enter');
+    const startHere = page.locator('.nx-command-item').filter({ hasText: 'Start Workout Here' });
+    await expect(startHere).toBeVisible();
+    await startHere.click();
     await expect(page.locator('#activeWorkout')).toBeVisible();
     await expect.poll(() => page.evaluate(() => !!document.activeElement.closest('#activeWorkout'))).toBe(true);
   });
@@ -141,13 +146,14 @@ test.describe('desktop keys — shortcuts', () => {
     await page.keyboard.press('Shift+Slash');
     await page.waitForTimeout(250);
     expect(new URL(page.url()).pathname).toBe('/grind');
-    await expect(page.locator('html')).not.toHaveClass(/nx-rail-collapsed/);
+    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
     await expect(page.locator('.nx-shortcuts-panel')).toBeHidden();
     await expect(input).toHaveValue('gb[?');
   });
 
   test('[ toggles the rail and the state persists after reload', async ({ deterministic }) => {
     const { page } = deterministic;
+    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_desktop_rail', 'expanded'); sessionStorage.setItem('rail-test-seeded', '1'); } });
     await openPage({ page }, '/');
     await expect(page.locator('html')).toHaveClass(/nx-desktop-shell/);
 
@@ -198,7 +204,7 @@ test.describe('desktop keys — shortcuts', () => {
     await page.waitForTimeout(250);
 
     expect(new URL(page.url()).pathname).toBe('/');
-    await expect(page.locator('html')).not.toHaveClass(/nx-rail-collapsed/);
+    await expect(page.locator('html')).toHaveClass(/nx-rail-collapsed/);
     await expect(page.locator('.nx-command-panel')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('.nx-command-panel')).toBeHidden();

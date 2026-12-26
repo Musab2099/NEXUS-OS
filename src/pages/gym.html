@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
   <link rel="stylesheet" href="/styles/desktop.css">
   <link rel="stylesheet" href="/styles/gym-desktop.css">
+  <link rel="stylesheet" href="/styles/training-wellness.css">
   <script src="/scripts/app.js"></script>
 <script src="/scripts/desktop-shell.js"></script>
   <script src="/scripts/theme.js" defer></script>
@@ -51,7 +52,7 @@
       </div>
       <button type="button" class="nav-more-btn" data-nav-more aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-more-sheet"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-more"></use></svg><span class="nx-nav-label">More</span></button>
     </nav>
-    <div class="header-right"><div class="theme-dropdown" data-theme-control><button class="theme-toggle" type="button" data-theme-button>THEME</button><div class="dropdown-menu" data-theme-menu role="menu"><button data-theme-option="lock-in">LOCK IN</button><button data-theme-option="midnight">Midnight</button><button data-theme-option="arctic-white">Arctic White</button></div></div></div>
+    <div class="header-right"><div class="theme-dropdown" data-theme-control><button class="theme-toggle" type="button" data-theme-button>THEME</button><div class="dropdown-menu" data-theme-menu role="menu"><button data-theme-option="lock-in">LOCK IN</button><button data-theme-option="midnight">Alpine Blue</button><button data-theme-option="arctic-white">Sandstone</button></div></div></div>
   </header>
   <!-- Ambient orb layer -->
   <div class="orbs" aria-hidden="true">
@@ -80,10 +81,10 @@
       </section>
 
       <section class="secondary-section" aria-label="Training insights">
-        <div class="section-heading"><h2>Progress</h2><span>History & consistency</span></div>
+        <div class="section-heading"><h2>Training insights</h2><span>History &amp; consistency</span></div>
         <div class="insight-grid">
           <article class="insight-card"><h3>PR history</h3><div id="prHistory" class="compact-list"></div></article>
-          <article class="insight-card"><h3>Consistency & volume</h3><div id="heatmap" class="heatmap" aria-label="Workout consistency heatmap"></div></article>
+          <article class="insight-card"><h3>Training consistency</h3><div id="heatmap" class="heatmap" aria-label="Workout consistency heatmap"></div><a class="insight-link" href="/grind-log.html#training-activity">Explore muscle activity <span aria-hidden="true">↗</span></a></article>
         </div>
         <article class="insight-card"><h3>Recent sessions</h3><div id="recentSessions" class="compact-list"></div></article>
       </section>
@@ -94,6 +95,7 @@
   </main>
 
   <dialog class="settings-modal" id="settingsModal" aria-labelledby="settingsTitle"><form method="dialog"><header><div><span class="eyebrow">Training plan</span><h2 id="settingsTitle">4-day split</h2></div><button class="icon-button" value="cancel" aria-label="Close settings">×</button></header><p>Choose four training days in split order. Your saved schedule updates the week immediately.</p><div id="splitPicker" class="split-picker"></div><div class="modal-actions"><button class="quiet-button" value="cancel">Cancel</button><button class="primary-button" type="button" id="saveSchedule">Save split</button></div></form>  </dialog>
+  <script src="/scripts/training-plan.js"></script>
   <script src="/scripts/gym.js"></script>
 </body>
 </html>

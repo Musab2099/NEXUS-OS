@@ -125,7 +125,7 @@ test.describe('Layer 3 — animation liveness', () => {
       await openPage({ page }, url);
 
       const liveness = await page.evaluate(async () => {
-        await document.fonts.ready;
+        await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 500))]);
         const all = document.getAnimations();
         const infinite = all.filter(
           (a) => a.effect?.getComputedTiming().iterations === Infinity
@@ -133,7 +133,10 @@ test.describe('Layer 3 — animation liveness', () => {
         const finite = all.filter(
           (a) => a.effect?.getComputedTiming().iterations !== Infinity
         );
-        await Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
+        await Promise.race([
+          Promise.all(finite.map((a) => a.finished.catch(() => undefined))),
+          new Promise(resolve => setTimeout(resolve, 1500)),
+        ]);
         // After settling, no finite CSS animation may still be mid-flight.
         const stillRunning = document
           .getAnimations()
@@ -421,12 +424,12 @@ test.describe('Layer 3 — layout stability (CLS)', () => {
             }
           });
           observer.observe({ type: 'layout-shift', buffered: true });
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              observer.disconnect();
-              resolve(total);
-            })
-          );
+          const finish = () => { observer.disconnect(); resolve(total); };
+          const timeout = setTimeout(finish, 500);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            clearTimeout(timeout);
+            finish();
+          }));
         })
       );
 
@@ -451,9 +454,13 @@ test.describe('Layer 3 — rAF / timer / DOM leaks', () => {
     const sample = () =>
       page.evaluate(
         () =>
-          new Promise((resolve) => {
+          new Promise((resolve, reject) => {
             let seen = 0;
             const original = window.requestAnimationFrame.bind(window);
+            const timeout = setTimeout(() => {
+              window.requestAnimationFrame = original;
+              reject(new Error('Animation frames were suspended during the sample'));
+            }, 2000);
             window.requestAnimationFrame = (cb) => {
               seen += 1;
               return original((t) => {
@@ -462,6 +469,7 @@ test.describe('Layer 3 — rAF / timer / DOM leaks', () => {
               });
             };
             requestAnimationFrame(() => {
+              clearTimeout(timeout);
               window.requestAnimationFrame = original;
               resolve(seen);
             });

@@ -636,8 +636,8 @@ html[data-theme] body :is(.glass, .card, .ov-card):hover {
 }
 html[data-theme] body :is(.greeting-h1, .hero-title, .page-title, .face-title) {
   font-size: clamp(30px, 4.6vw, 44px);
-  font-weight: 900;
-  font-style: italic;
+  font-weight: 650;
+  font-style: normal;
   letter-spacing: -.045em;
   line-height: 1.1;
   padding-right: .08em;

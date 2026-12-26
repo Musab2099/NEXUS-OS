@@ -180,7 +180,7 @@ const RAIL_BOOTSTRAP = `<script id="nx-rail-bootstrap">
     if (!m || !m('(min-width: 1024px)').matches) return;
     var s = null;
     try { s = window.localStorage.getItem('nexus_desktop_rail'); } catch (e) {}
-    var state = (s === 'collapsed' || s === 'expanded') ? s : (m('(min-width: 1280px)').matches ? 'expanded' : 'collapsed');
+    var state = (s === 'collapsed' || s === 'expanded') ? s : 'collapsed';
     h.classList.add('nx-desktop-shell');
     h.classList.toggle('nx-rail-collapsed', state === 'collapsed');
     h.classList.toggle('nx-rail-expanded', state === 'expanded');

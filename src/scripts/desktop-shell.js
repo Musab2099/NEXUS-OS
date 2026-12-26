@@ -4,7 +4,7 @@
 // remembers that choice. Nothing here runs below 1024px, where the header
 // uses the slim top bar + bottom tab bar instead.
 //
-// Rail width default: 1024–1279px starts collapsed, >= 1280px starts expanded.
+// The compact icon rail is the default on desktop.
 // A stored nexus_desktop_rail value ('collapsed' | 'expanded') always wins.
 (function initializeDesktopShell() {
   'use strict';
@@ -14,10 +14,8 @@
 
   var RAIL_KEY = 'nexus_desktop_rail';
   var DESKTOP_QUERY = '(min-width: 1024px)';
-  var WIDE_QUERY = '(min-width: 1280px)';
   var html = document.documentElement;
   var media = typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP_QUERY) : null;
-  var wideMedia = typeof window.matchMedia === 'function' ? window.matchMedia(WIDE_QUERY) : null;
   var toggleButton = null;
   var initialized = false;
   var listenersBound = false;
@@ -32,7 +30,7 @@
   }
 
   function defaultRailState() {
-    return wideMedia && wideMedia.matches ? 'expanded' : 'collapsed';
+    return 'collapsed';
   }
 
   function resolvedRailState() {
@@ -66,6 +64,7 @@
   }
 
   function setRailState(state) {
+    html.classList.add('nx-rail-interactive');
     applyRailState(state);
     writeRailState(state);
   }
@@ -140,13 +139,6 @@
         media.addEventListener('change', handleViewportChange);
       } else if (typeof media.addListener === 'function') {
         media.addListener(handleViewportChange);
-      }
-    }
-    if (wideMedia) {
-      if (typeof wideMedia.addEventListener === 'function') {
-        wideMedia.addEventListener('change', handleViewportChange);
-      } else if (typeof wideMedia.addListener === 'function') {
-        wideMedia.addListener(handleViewportChange);
       }
     }
     // Cross-tab sync of the rail preference.

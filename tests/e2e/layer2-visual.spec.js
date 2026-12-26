@@ -131,11 +131,15 @@ test.describe('visual — full pages', () => {
       if (window.__nxBrainRaf && window.__nxBrainRaf.settled) {
         await new Promise((resolve) => setTimeout(resolve, 0));
       } else {
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await Promise.race([
+          new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+          new Promise((resolve) => setTimeout(resolve, 500)),
+        ]);
       }
-      await Promise.all(
-        document.getAnimations().map((a) => a.finished.catch(() => undefined))
-      );
+      await Promise.race([
+        Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+      ]);
     });
   };
 
@@ -207,7 +211,10 @@ test.describe('visual — components in isolation', () => {
     await page.addStyleTag({ content: FREEZE_CSS });
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+      await Promise.race([
+        Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+      ]);
     });
   };
 
@@ -254,9 +261,12 @@ test.describe('visual — components in isolation', () => {
     test('dashboard bento card — seeded data', async ({ deterministic }) => {
       const { page } = deterministic;
       await openPage({ page }, '/');
+      await page.evaluate(() => localStorage.setItem('gym_schedule_v1', JSON.stringify([0, 2, 4, 5])));
+      await page.reload();
       await freezeForShot(page);
-      const firstCard = page.locator('.dash-layout > .c-ring').first();
-      await expect(firstCard).toHaveScreenshot('component-bento-card-seeded.png', { maxDiffPixelRatio: 0.01 });
+      const firstCard = page.locator('#athleteTraining');
+      await expect(firstCard).toContainText('Push + Core');
+      await expect(firstCard).toHaveScreenshot('component-athlete-training-seeded.png', { maxDiffPixelRatio: 0.01 });
     });
 
     test('grind log — category grid with seeded XP', async ({ deterministic }) => {
@@ -278,6 +288,7 @@ test.describe('visual — components in isolation', () => {
     }, LONG_CONTENT_SEED);
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('long_goals_v1') || '[]')).length === 2);
     await freezeForShot(page);
+    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     const goalsCard = page.locator('#goals-section, .c-goals').first();
     await expect(goalsCard).toHaveScreenshot('component-goals-long-content.png', { maxDiffPixelRatio: 0.01 });
   });

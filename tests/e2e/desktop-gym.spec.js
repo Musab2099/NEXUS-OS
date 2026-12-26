@@ -24,8 +24,10 @@ const freezeForShot = async (page) => {
   await page.addStyleTag({ content: FREEZE_CSS });
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    await Promise.race([
+      Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))),
+      new Promise(resolve => setTimeout(resolve, 1000)),
+    ]);
   });
 };
 

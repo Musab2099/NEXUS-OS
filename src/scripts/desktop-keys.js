@@ -29,8 +29,8 @@
 
   var THEME_ACTIONS = [
     { theme: 'lock-in', label: 'LOCK IN', keys: 'lock in dark black' },
-    { theme: 'midnight', label: 'Midnight', keys: 'midnight dark default' },
-    { theme: 'arctic-white', label: 'Arctic White', keys: 'arctic white light ice' }
+    { theme: 'midnight', label: 'Alpine Blue', keys: 'alpine blue midnight dark default' },
+    { theme: 'arctic-white', label: 'Sandstone', keys: 'sandstone warm ivory arctic white light ice' }
   ];
 
   var html = document.documentElement;

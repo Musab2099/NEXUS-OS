@@ -1050,6 +1050,8 @@ body{
 </style>
 <link rel="stylesheet" href="/styles/desktop.css">
 <link rel="stylesheet" href="/styles/dashboard-desktop.css">
+<link rel="stylesheet" href="/styles/athlete-dashboard.css">
+<script src="/scripts/training-plan.js" defer></script>
 <script src="/scripts/app.js"></script>
 <script src="/scripts/desktop-shell.js"></script>
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
@@ -1104,8 +1106,8 @@ body{
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
           <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
-          <button type="button" data-theme-option="midnight" role="menuitemradio">Midnight</button>
-          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Arctic White</button>
+          <button type="button" data-theme-option="midnight" role="menuitemradio">Alpine Blue</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Sandstone</button>
         </div>
       </div>
     </div>
@@ -1122,16 +1124,73 @@ body{
   <main class="dash-layout" aria-label="NEXUS dashboard">
   <!-- ── GREETING ── -->
   <header class="greeting reveal d0">
-    <p class="greeting-time" id="greeting-time">Good morning</p>
-    <h1 class="greeting-h1">Welcome back, <span class="name">Ibrahim.</span></h1>
+    <p class="greeting-time"><span id="greeting-time">Good morning</span> <time id="athleteDate"></time></p>
+    <h1 class="greeting-h1">Athlete <span class="name">overview.</span></h1>
     <p class="greeting-sub" id="greetingSub"><span id="greetingGoals">—</span></p>
   </header>
 
-  <section class="week-strip glass reveal d0" aria-label="Current week activity">
+  <div class="athlete-grid">
+    <section class="athlete-card athlete-training" id="athleteTraining" aria-labelledby="athleteTrainingTitle">
+      <p class="athlete-eyebrow">Today’s training</p>
+      <h2 id="athleteTrainingTitle">Training plan</h2>
+      <p class="athlete-muted" id="athleteTrainingMeta">Loading your split…</p>
+      <div class="athlete-exercises" id="athleteExercises"></div>
+      <a class="athlete-action" id="athleteWorkoutLink" href="/gym.html">Open training →</a>
+    </section>
+    <!-- ── NEXUS PULSE ── -->
+    <article class="glass card pulse-card c-pulse reveal d1" aria-label="NEXUS composite progress score">
+      <div class="card-top">
+        <span class="card-eyebrow">NEXUS Rating</span>
+      </div>
+      <div class="pulse-layout">
+        <div class="pulse-ring">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Composite progress score out of 100">
+            <defs><linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="var(--a1)"/><stop offset="100%" stop-color="var(--a3)"/></linearGradient></defs>
+            <circle cx="60" cy="60" r="54" stroke="color-mix(in srgb,var(--text-primary) 9%,transparent)" stroke-width="7"/>
+            <circle id="pulseRingFill" cx="60" cy="60" r="54" stroke="url(#pulseGrad)" stroke-width="7" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+          </svg>
+          <div class="pulse-center"><span id="ovrGem" aria-hidden="true"></span><span class="pulse-score" id="pulseScore">0</span><span class="pulse-unit">OVR</span></div>
+        </div>
+        <div class="pulse-copy"><h2 class="card-h">Overall rating</h2><p id="pulseSummary">Your rating grows with the work you log.</p><details class="athlete-rating-details"><summary>Rating breakdown</summary><div class="pulse-breakdown" id="pulseBreakdown"></div></details>
+          <div class="ovr-progression" aria-label="XP and rank progression">
+            <div class="ovr-rank-row"><span class="ovr-level" id="ovrLevel">LEVEL 1</span><span class="ovr-rank" id="ovrRank">Opal III</span></div>
+            <div class="ovr-xp-label"><span>Next level</span><strong id="ovrLevelProgress">0 / 500 XP</strong></div>
+            <div class="ovr-xp-track" role="progressbar" id="ovrXpBar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><div class="ovr-xp-fill" id="ovrXpFill"></div></div>
+            <div class="ovr-xp-foot"><span id="ovrTotalXp">0 XP earned</span><span id="ovrNextRank">Starting rank</span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  <section class="week-strip glass reveal d0" id="athleteWeek" aria-label="Current week training">
     <div class="week-strip-heading"><div><p class="card-eyebrow">Your week</p><h2 class="week-strip-title" id="weekStripTitle">This week</h2></div><span class="week-strip-summary" id="weekStripSummary">Loading activity…</span></div>
     <div class="week-days" id="weekDays" role="list" aria-label="Activity by day this week"></div>
   </section>
 
+
+    <article class="athlete-card athlete-skills" id="athleteSkills">
+      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Calisthenics</p><h2>Skill progression</h2></div><a href="/skills">View all ↗</a></div>
+      <div id="athleteSkillRows"></div>
+    </article>
+    <article class="athlete-card athlete-today" id="athleteToday">
+      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Daily support</p><h2>Today</h2></div><a href="/health">Wellness ↗</a></div>
+      <div id="athleteTodayRows"></div>
+      <a class="athlete-text-link" href="/grind-log.html">Open Grind Log ↗</a>
+    </article>
+    <article class="athlete-card athlete-consistency" id="athleteConsistency">
+      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Training history</p><h2>Consistency</h2></div>
+        <div class="athlete-range" role="group" aria-label="Consistency range">
+          <button type="button" data-weeks="4" aria-pressed="false">4 weeks</button>
+          <button type="button" data-weeks="8" aria-pressed="true">8 weeks</button>
+        </div>
+      </div>
+      <p class="athlete-muted" id="athleteHeatSummary"></p>
+      <div id="athleteHeatmap" class="athlete-heatmap" role="img" aria-label="Recent training days"></div>
+      <a class="athlete-text-link" href="/gym">Open Gym ↗</a>
+      <div id="athleteRecent"></div>
+    </article>
+  </div>
+  <details id="dashboardDetails" class="athlete-details"><summary>More dashboard tools</summary><div class="athlete-legacy">
   <section class="quick-actions reveal d0" aria-label="Quick log actions">
     <div class="quick-actions-heading">
       <div><p class="quick-actions-eyebrow">Your next move</p><h2 class="quick-actions-title">Lock in.</h2></div>
@@ -1176,31 +1235,6 @@ body{
         </div>
         <div class="ring-remaining" id="dayRingRemaining">—</div>
         <div class="ring-hours" id="ringHoursLabel">8:00 AM – 12:00 AM window</div>
-      </div>
-    </article>
-
-    <!-- ── NEXUS PULSE ── -->
-    <article class="glass card pulse-card c-pulse reveal d1" aria-label="NEXUS composite progress score">
-      <div class="card-top">
-        <span class="card-eyebrow">NEXUS Rating</span>
-      </div>
-      <div class="pulse-layout">
-        <div class="pulse-ring">
-          <svg viewBox="0 0 120 120" role="img" aria-label="Composite progress score out of 100">
-            <defs><linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="var(--a1)"/><stop offset="100%" stop-color="var(--a3)"/></linearGradient></defs>
-            <circle cx="60" cy="60" r="54" stroke="color-mix(in srgb,var(--text-primary) 9%,transparent)" stroke-width="7"/>
-            <circle id="pulseRingFill" cx="60" cy="60" r="54" stroke="url(#pulseGrad)" stroke-width="7" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
-          </svg>
-          <div class="pulse-center"><span id="ovrGem" aria-hidden="true"></span><span class="pulse-score" id="pulseScore">0</span><span class="pulse-unit">OVR</span></div>
-        </div>
-        <div class="pulse-copy"><h2 class="card-h">Overall rating</h2><p id="pulseSummary">Your rating grows with the work you log.</p><div class="pulse-breakdown" id="pulseBreakdown"></div>
-          <div class="ovr-progression" aria-label="XP and rank progression">
-            <div class="ovr-rank-row"><span class="ovr-level" id="ovrLevel">LEVEL 1</span><span class="ovr-rank" id="ovrRank">Opal III</span></div>
-            <div class="ovr-xp-label"><span>Next level</span><strong id="ovrLevelProgress">0 / 500 XP</strong></div>
-            <div class="ovr-xp-track" role="progressbar" id="ovrXpBar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><div class="ovr-xp-fill" id="ovrXpFill"></div></div>
-            <div class="ovr-xp-foot"><span id="ovrTotalXp">0 XP earned</span><span id="ovrNextRank">Starting rank</span></div>
-          </div>
-        </div>
       </div>
     </article>
 
@@ -1385,6 +1419,7 @@ body{
       </div>
     </details>
 
+  </div></details>
   </main>
 
   <!-- WAKE/SLEEP MODAL -->
@@ -1529,7 +1564,7 @@ body{
   }
   function renderDashboardWidgets() {
     loadWorkoutLogsFromLocalStorage();
-    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGrindCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks();
+    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGrindCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
   }
 
   // ──────────────────────────────────────────────
@@ -1542,6 +1577,9 @@ body{
       h >= 12 && h < 17 ? 'Good afternoon' :
         h >= 17 && h < 21 ? 'Good evening' : 'Good night';
     document.getElementById('greeting-time').textContent = sal;
+    const dateLabel = document.getElementById('athleteDate');
+    dateLabel.dateTime = dateToKey(now);
+    dateLabel.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     document.getElementById('greetingGoals').textContent = formatLongGoalsSummary();
   }
 
@@ -2555,6 +2593,9 @@ body{
       await Promise.all(recentWorkoutDays.map(day => window.NexusWorkoutStore.load(day).catch(error => { console.warn('[NEXUS dashboard] workout load failed for ' + day, error); return null; })));
     }
     loadWorkoutLogsFromLocalStorage();
+    if (window.NexusEvents?.pullRemote) {
+      try { await window.NexusEvents.pullRemote(); } catch { /* Keep local history available offline. */ }
+    }
     renderDashboardWidgets();
     })().finally(() => {
       dashboardHydration = null;
@@ -2594,5 +2635,6 @@ body{
   brainStore.subscribe(renderBrainCard);
   renderBrainCard();
 </script>
+<script src="/scripts/athlete-dashboard.js" defer></script>
 </body>
 </html>

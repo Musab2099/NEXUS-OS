@@ -58,6 +58,7 @@ test.describe('desktop matrix — shell on every page theme and width', () => {
             }).length;
             return {
               desktopClass: html.classList.contains('nx-desktop-shell'),
+              collapsed: html.classList.contains('nx-rail-collapsed'),
               shellActive: !!(window.NexusDesktopShell && window.NexusDesktopShell.isActive?.()),
               header: hr ? {
                 x: hr.x, y: hr.y, width: hr.width, height: hr.height,
@@ -81,7 +82,8 @@ test.describe('desktop matrix — shell on every page theme and width', () => {
           expect(state.header.visible, 'sidebar rail is visible').toBe(true);
           expect(state.header.position, 'sidebar rail is fixed').toBe('fixed');
           expect(state.header.x, 'sidebar rail starts at the left edge').toBeLessThanOrEqual(1);
-          expect(state.header.width, 'sidebar rail has a rail width').toBeGreaterThanOrEqual(200);
+          if (state.collapsed) expect(state.header.width, 'compact rail width').toBeLessThanOrEqual(120);
+          else expect(state.header.width, 'expanded rail width').toBeGreaterThanOrEqual(200);
           expect(Math.abs(state.header.height - state.viewport.height), 'sidebar rail spans the viewport height').toBeLessThanOrEqual(2);
           expect(state.toggleVisible, 'rail collapse toggle is visible').toBe(true);
           expect(state.nav, 'navigation list exists').not.toBeNull();
@@ -156,6 +158,7 @@ test.describe('desktop matrix — PWA manifest', () => {
 test.describe('desktop matrix — rail persistence', () => {
   test('rail collapse state persists across reload and across pages', async ({ deterministic }) => {
     const { page } = deterministic;
+    await page.addInitScript(() => { if (!sessionStorage.getItem('rail-test-seeded')) { localStorage.setItem('nexus_desktop_rail', 'expanded'); sessionStorage.setItem('rail-test-seeded', '1'); } });
     await page.setViewportSize(viewportFor());
     await openPage({ page }, '/');
     await expect(page.locator('html')).toHaveClass(/nx-desktop-shell/);
@@ -230,7 +233,7 @@ test.describe('desktop matrix — live-workout rail', () => {
 
     expect(state.desktopClass, 'desktop shell is active').toBe(true);
     expect(state.headerPosition, 'live-workout header becomes the fixed rail').toBe('fixed');
-    expect(state.headerWidth, 'rail has a rail width').toBeGreaterThanOrEqual(200);
+    expect(state.headerWidth, 'compact rail width').toBeLessThanOrEqual(120);
     expect(state.linkCount, 'all navigation links are present').toBe(7);
     expect(state.linkDisplay, 'nav links use the rail flex layout').toBe('flex');
     expect(state.linkDecoration, 'nav links have no underline').toBe('none');
