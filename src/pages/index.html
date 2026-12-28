@@ -2599,7 +2599,7 @@ body{
     const nx = window.NexusSync;
     if (!nx) return Promise.resolve();
     dashboardHydration = (async function () {
-    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'gym_measurements_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:journal', 'facescan_last_scan', 'facescan_history_v1'];
+    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'gym_measurements_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:journal', 'facescan_history_v1', 'nexus_health_github_cache_v1'];
     await Promise.all(KEYS.map(async key => {
       try { await nx.load(key); }
       catch (error) { console.warn('[NEXUS dashboard] load failed for ' + key, error); }

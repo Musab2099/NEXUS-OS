@@ -1,4 +1,5 @@
 import { test, expect, openPage } from '../helpers/deterministic.js';
+import { waitForAnimations } from '../helpers/index.js';
 
 test.use({ actionTimeout: 30_000 });
 test.beforeEach(async () => { test.setTimeout(60_000); });
@@ -91,6 +92,90 @@ test.describe('Phase 1 athlete dashboard — pure helpers', () => {
     expect(result.latestWeight.weightKg).toBe(82.1);
     expect(result.lowError).toBe('Enter a weight between 20 and 400 kg.');
   });
+
+  test('maps every old gym split by exercise id and reads explicit exercise-level muscles', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/');
+    const result = await page.evaluate(() => {
+      const D = window.NexusAthleteDashboard;
+      const old = {
+        push: ['0:0', '1:0', '2:0', '3:0'].map((id) => D.oldGymMuscles(0, { id })),
+        pull: ['0:1', '3:2'].map((id) => D.oldGymMuscles(1, { id })),
+        legs: ['0:0', '1:0', '2:0', '3:0'].map((id) => D.oldGymMuscles(2, { id })),
+        arms: ['0:0', '1:0', '2:0', '3:0'].map((id) => D.oldGymMuscles(3, { id })),
+        invalid: [D.oldGymMuscles(4, { id: '0:0' }), D.oldGymMuscles(-1, { id: '0:0' }), D.oldGymMuscles(0, { id: 'bad' }), D.oldGymMuscles(0, { id: '9:0' }), D.oldGymMuscles(0, null)],
+      };
+      const records = {
+        'nexus_workout_2026-03-15': {
+          data: {
+            sessions: [
+              // An old quick log mislabels muscles; the read-time map must use the exercise id.
+              { source: 'gym', dayIndex: 0, sessionId: 'gym:old', finished: true, log: [
+                { id: '0:0', reps: 8, muscles: ['Back'] },
+              ] },
+              // A schema-2 log keeps its explicit exercise-level muscles.
+              { source: 'gym', dayIndex: 0, sessionId: 'gym:new', muscleSchema: 2, finished: true, log: [
+                { id: '0:0', reps: 8, muscles: ['Lats', 'Biceps'] },
+              ] },
+            ],
+          },
+        },
+      };
+      const keys = Object.keys(records);
+      const storage = { length: keys.length, key: (i) => keys[i], getItem: (k) => records[k] ? JSON.stringify(records[k]) : null };
+      const summary = D.trainingSummary(storage, new Date('2026-03-15T10:30:00'));
+      return {
+        old,
+        oldGymUsesExerciseMap: summary.groups.Chest.sets,
+        oldGymIgnoresWrongBackLabel: summary.groups.Back.sets,
+        explicitBack: summary.groups.Back.sets,
+        explicitBiceps: summary.groups.Biceps.sets,
+      };
+    });
+    expect(result.old).toEqual({
+      push: [['Chest', 'Triceps', 'Shoulders'], ['Shoulders', 'Triceps'], ['Triceps', 'Chest', 'Shoulders'], ['Core']],
+      pull: [['Back', 'Biceps'], ['Core']],
+      legs: [['Quads', 'Glutes'], ['Hamstrings'], ['Calves'], ['Core']],
+      arms: [['Triceps', 'Chest', 'Shoulders'], ['Biceps'], ['Shoulders'], ['Core']],
+      invalid: [[], [], [], [], []],
+    });
+    // The old session maps to Chest, not the wrong Back label. The schema-2
+    // session adds Back and Biceps, so Back is 1 (not 2).
+    expect(result.oldGymUsesExerciseMap).toBe(1);
+    expect(result.explicitBack).toBe(1);
+    expect(result.oldGymIgnoresWrongBackLabel).toBe(1);
+    expect(result.explicitBiceps).toBe(1);
+  });
+
+  test('validates weight input and dates with clear errors', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/');
+    const result = await page.evaluate(() => {
+      const D = window.NexusAthleteDashboard;
+      const now = new Date('2026-03-15T10:00:00');
+      const check = (input, date) => D.validateWeight(input, date, now);
+      return {
+        empty: check('', '2026-03-15'),
+        twoDecimals: check('82.45', '2026-03-15'),
+        text: check('abc', '2026-03-15'),
+        high: check('401', '2026-03-15'),
+        badDate: check('82.4', '2026-02-30'),
+        future: check('82.4', '2026-03-16'),
+        lowEdge: check('20', '2026-03-15'),
+        highEdge: check('400', '2026-03-15'),
+        oneDecimal: check('82.4', '2026-03-15'),
+      };
+    });
+    expect(result.empty).toEqual({ ok: false, error: 'Enter a weight in kilograms.' });
+    expect(result.twoDecimals).toEqual({ ok: false, error: 'Use at most one decimal place.' });
+    expect(result.text).toEqual({ ok: false, error: 'Enter a number between 20 and 400 kg.' });
+    expect(result.high).toEqual({ ok: false, error: 'Enter a weight between 20 and 400 kg.' });
+    expect(result.badDate).toEqual({ ok: false, error: 'Choose a valid date.' });
+    expect(result.future).toEqual({ ok: false, error: 'Date cannot be in the future.' });
+    expect(result.lowEdge).toEqual({ ok: true, weightKg: 20, date: '2026-03-15' });
+    expect(result.highEdge).toEqual({ ok: true, weightKg: 400, date: '2026-03-15' });
+    expect(result.oneDecimal).toEqual({ ok: true, weightKg: 82.4, date: '2026-03-15' });
+  });
 });
 
 test.describe('Phase 1 athlete dashboard — populated UI', () => {
@@ -148,6 +233,73 @@ test.describe('Phase 1 athlete dashboard — empty UI', () => {
   });
 });
 
+test.describe('Phase 1 athlete dashboard — muscle map selection and intensity', () => {
+  test.use({
+    det: {
+      storage: {
+        'nexus_workout_2026-03-15': {
+          data: {
+            source: 'live', sessionId: 'back-volume', finished: true,
+            log: Array.from({ length: 16 }, (_, i) => ({ exId: 'row', set: i + 1, reps: 8, ts: i + 1, muscles: ['Lats'] })),
+          },
+        },
+      },
+    },
+  });
+
+  test('shows heat level 2 for 16 sets and updates selection from legend and map', async ({ deterministic }) => {
+    const { page, problems } = deterministic;
+    await openPage({ page }, '/');
+    await expect(page.locator('#muscleLegend .ad-muscle-row', { hasText: 'Back' })).toContainText('16 sets');
+    await expect(page.locator('#muscleLegend .ad-muscle-row[data-muscle="Back"]')).toHaveAttribute('data-level', '2');
+    await expect(page.locator('.ad-map-svg .muscle-region[data-muscle="Back"]').first()).toHaveClass(/level-2/);
+    await expect(page.locator('.ad-map-svg .muscle-region[data-muscle="Back"]').first()).toHaveAttribute('data-level', '2');
+    await expect(page.locator('.ad-map-svg .muscle-region[data-muscle="Chest"]').first()).toHaveAttribute('data-level', '0');
+    await page.locator('#muscleLegend .ad-muscle-btn[data-muscle="Back"]').click();
+    await expect(page.locator('#muscleDetail')).toHaveText('Back · 16 working sets · Last trained Mar 15');
+    await expect(page.locator('#muscleLegend .ad-muscle-btn[data-muscle="Back"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#muscleLegend .ad-muscle-btn[data-muscle="Chest"]')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('.ad-map-svg .muscle-region[data-muscle="Chest"]').first().click();
+    await expect(page.locator('#muscleDetail')).toHaveText('Chest · 0 working sets · Not trained in 28 days');
+    await expect(page.locator('#muscleLegend .ad-muscle-btn[data-muscle="Chest"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#muscleLegend .ad-muscle-btn[data-muscle="Back"]')).toHaveAttribute('aria-pressed', 'false');
+    expect(problems()).toEqual([]);
+  });
+});
+
+test.describe('Phase 1 athlete dashboard — fresh device health hydration', () => {
+  test.use({ det: { storage: {} } });
+
+  test('loads the health import cache from the cloud and shows HRV and resting HR', async ({ deterministic }) => {
+    const { page, gateway, problems } = deterministic;
+    gateway.seed('nexus_health_github_cache_v1', {
+      ts: 1773500000000,
+      data: { hrv: [{ date: TODAY, value: 68 }], rhr: [{ date: TODAY, value: 56 }] },
+    });
+    await openPage({ page }, '/');
+    await expect(page.locator('#bodyHrv')).toHaveText('68');
+    await expect(page.locator('#bodyRhr')).toHaveText('56');
+    await expect(page.locator('#bodyHrvMeta')).toHaveText('Import cache · Mar 15');
+    await expect(page.locator('#bodyRhrMeta')).toHaveText('Import cache · Mar 15');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_health_github_cache_v1')).data.hrv[0].value)).toBe(68);
+    expect(problems()).toEqual([]);
+  });
+
+  test('fresh device dashboard hydration stays under the 80 RPC budget', async ({ deterministic }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-desktop', 'performance budget is measured on chromium-desktop');
+    const { page, gateway } = deterministic;
+    gateway.seed('nexus_health_github_cache_v1', {
+      ts: 1773500000000,
+      data: { hrv: [{ date: TODAY, value: 68 }], rhr: [{ date: TODAY, value: 56 }] },
+    });
+    await openPage({ page }, '/');
+    await expect(page.locator('#bodyHrv')).toHaveText('68');
+    await page.waitForTimeout(500);
+    expect(gateway.reads.length).toBeGreaterThan(0);
+    expect(gateway.reads.length).toBeLessThan(80);
+  });
+});
+
 test.describe('Phase 1 athlete dashboard — weight sheet', () => {
   test.use({ det: { storage: { gym_measurements_v1: [{ date: '2026-03-10', ts: 1773100000000, weightKg: 80.1, note: 'keep' }] } } });
 
@@ -162,6 +314,43 @@ test.describe('Phase 1 athlete dashboard — weight sheet', () => {
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gym_measurements_v1')));
     expect(stored).toHaveLength(2);
     expect(stored[0]).toMatchObject({ date: '2026-03-10', weightKg: 80.1, note: 'keep' });
+    expect(problems()).toEqual([]);
+  });
+
+  test('blocks bad weight input, closes on cancel and Escape, and shows the trend bar', async ({ deterministic }) => {
+    const { page, gateway, problems } = deterministic;
+    await openPage({ page }, '/');
+    await waitForAnimations(page);
+    await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+    const weightWritesBefore = gateway.writes.filter((w) => w.key === 'gym_measurements_v1').length;
+    await expect(page.locator('#weightTrend .ad-trend-bar')).toHaveCount(1);
+    await expect(page.locator('#weightTrend')).toHaveAttribute('aria-label', /80\.1 kg on Mar 10/);
+    // DOM clicks skip WebKit's slow smooth-scroll actionability wait on this page.
+    await page.locator('#weightSheetOpen').evaluate((el) => el.click());
+    await expect(page.locator('#weightSheetBg')).toBeVisible();
+    await expect(page.locator('#weightDateInput')).toHaveValue(TODAY);
+    await expect(page.locator('#weightSheetOpen')).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('#weightSaveBtn').evaluate((el) => el.click());
+    await expect(page.locator('#weightError')).toBeVisible();
+    await expect(page.locator('#weightError')).toHaveText('Enter a weight in kilograms.');
+    await page.locator('#weightInput').fill('500');
+    await page.locator('#weightSaveBtn').evaluate((el) => el.click());
+    await expect(page.locator('#weightError')).toHaveText('Enter a weight between 20 and 400 kg.');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gym_measurements_v1')))).toHaveLength(1);
+    await page.waitForTimeout(150);
+    expect(gateway.writes.filter((w) => w.key === 'gym_measurements_v1')).toHaveLength(weightWritesBefore);
+    await page.locator('#weightSheetCancel').evaluate((el) => el.click());
+    await expect(page.locator('#weightSheetBg')).toBeHidden();
+    await expect(page.locator('#weightSheetOpen')).toHaveAttribute('aria-expanded', 'false');
+    await page.locator('#weightSheetOpen').evaluate((el) => el.click());
+    await expect(page.locator('#weightInput')).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#weightSheetBg')).toBeHidden();
+    await expect(page.locator('#weightSheetOpen')).toBeFocused();
+    await page.locator('#weightSheetOpen').evaluate((el) => el.click());
+    await page.locator('#weightSheetDismiss').evaluate((el) => el.click());
+    await expect(page.locator('#weightSheetBg')).toBeHidden();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gym_measurements_v1')))).toHaveLength(1);
     expect(problems()).toEqual([]);
   });
 });

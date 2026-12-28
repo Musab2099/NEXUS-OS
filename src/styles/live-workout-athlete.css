@@ -86,7 +86,14 @@ html[data-theme] body.lw-body .btn-grad:not(:disabled):hover {
   box-shadow: 0 10px 26px color-mix(in srgb, var(--a1) 32%, transparent);
 }
 html[data-theme] body.lw-body .btn-grad:not(:disabled):active { transform: scale(.985); }
-html[data-theme] body.lw-body .btn-grad:disabled { opacity: .42; }
+html[data-theme] body.lw-body .btn-grad:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--t1) 8%, transparent);
+  color: var(--t2);
+  border-color: var(--border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
 html[data-theme] body.lw-body .btn-ghost {
   min-height: 44px;
   padding: 0 16px;
