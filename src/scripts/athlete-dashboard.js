@@ -629,7 +629,6 @@
     if (className) node.className = className;
     return node;
   }
-  const skillNames = [['planche', 'Planche', 5], ['frontlever', 'Front lever', 6], ['handstand', 'Handstand', 6], ['muscleup', 'Muscle-up', 5]];
   let heatWeeks = 8;
   function renderTrainingPlan(now) {
     if (!$('athleteTraining')) return;
@@ -667,30 +666,6 @@
       link.textContent = active ? 'Continue workout →' : complete ? 'View workout →' : 'Start workout →';
       link.href = complete && !active ? '/gym.html' : '/gym.html?start=today';
     }
-  }
-  function renderSkills() {
-    const host = $('athleteSkillRows');
-    if (!host) return;
-    const skills = read('cali_skills_v1', {});
-    host.replaceChildren();
-    skillNames.forEach(([key, name, max]) => {
-      const value = Number(skills[key] && skills[key].level);
-      const level = Number.isInteger(value) ? Math.max(0, Math.min(max, value)) : 0;
-      const started = level > 0 || (Array.isArray(skills[key] && skills[key].sessions) && skills[key].sessions.length > 0);
-      const row = textNode('div', '', 'athlete-skill');
-      const label = textNode('div', '', 'athlete-skill-label');
-      label.append(textNode('strong', name), textNode('small', started ? level + ' / ' + max + ' stages completed' : 'Not started'));
-      const track = textNode('div', '', 'athlete-track'), fill = textNode('span', '');
-      track.setAttribute('role', 'progressbar');
-      track.setAttribute('aria-label', name);
-      track.setAttribute('aria-valuemin', '0');
-      track.setAttribute('aria-valuemax', String(max));
-      track.setAttribute('aria-valuenow', String(level));
-      fill.style.width = (level / max * 100) + '%';
-      track.append(fill);
-      row.append(label, track);
-      host.append(row);
-    });
   }
   function renderToday(now) {
     const host = $('athleteTodayRows');
@@ -826,7 +801,6 @@
     renderMix(training);
     renderRecent(recentTrainingSessions(localStorage, now, 28));
     renderTrainingPlan(now);
-    renderSkills();
     renderToday(now);
     renderConsistency(now);
   }

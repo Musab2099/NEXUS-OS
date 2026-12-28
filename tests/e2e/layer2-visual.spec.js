@@ -282,7 +282,6 @@ test.describe('visual — components in isolation', () => {
     }, LONG_CONTENT_SEED);
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('long_goals_v1') || '[]')).length === 2);
     await freezeForShot(page);
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     const goalsCard = page.locator('#goals-section, .c-goals').first();
     await expect(goalsCard).toHaveScreenshot('component-goals-long-content.png', { maxDiffPixelRatio: 0.01 });
   });

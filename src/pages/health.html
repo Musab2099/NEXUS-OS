@@ -93,6 +93,12 @@
     .sleep-date{font-family:var(--mono);font-size:12px;color:var(--t2);margin-bottom:10px;}
     .sleep-chart-wrap{position:relative;height:170px;margin:2px 0 14px;}
     .sleep-chart-wrap canvas{display:block;width:100%!important;height:100%!important;}
+    .chart-empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:16px;border:1px dashed var(--border-strong);border-radius:14px;background:var(--sbg);text-align:center;pointer-events:none;}
+    .chart-empty-state[hidden]{display:none;}
+    .chart-empty-icon{font-size:20px;line-height:1;}
+    .chart-empty-title{font-size:13px;font-weight:700;color:var(--t1);}
+    .chart-empty-hint{max-width:28ch;font-size:12px;line-height:1.45;color:var(--t2);}
+    .sleep-chart-wrap canvas[hidden],.mood-chart-wrap canvas[hidden]{display:none!important;}
     .star-row{display:flex;gap:6px;}
     .star{font-size:22px;cursor:pointer;opacity:.28;transition:opacity .14s,transform .14s;user-select:none;-webkit-user-select:none;}
     .star.lit{opacity:1;}
@@ -451,7 +457,7 @@
         <div class="stat-pill"><div class="stat-val" id="slWeekAvg">—</div><div class="stat-label">7-day avg</div></div>
         <div class="stat-pill"><div class="stat-val" id="slStreak">—</div><div class="stat-label">7h+ streak</div></div>
       </div>
-      <div class="sleep-chart-wrap"><canvas id="sleepChart" role="img" aria-label="Sleep hours for the last 7 days"></canvas></div>
+      <div class="sleep-chart-wrap"><canvas id="sleepChart" role="img" aria-label="Sleep hours for the last 7 days"></canvas><div class="chart-empty-state" id="sleepChartEmpty" hidden><span class="chart-empty-icon" aria-hidden="true">🌙</span><span class="chart-empty-title">No sleep logged yet</span><span class="chart-empty-hint">Log last night's sleep to start your 7-day chart.</span></div></div>
       <ul class="sr-only" id="sleepSrList" aria-label="Sleep hours, last 7 days"></ul>
       <div class="divider"></div>
       <div class="card-eyebrow" style="margin-bottom:12px">Log last night</div>
@@ -629,7 +635,7 @@
           <div class="mood-chart-stat-label">Entries (30d)</div>
         </div>
       </div>
-      <div class="mood-chart-wrap"><canvas id="moodTrendChart" role="img" aria-label="30-day mood trend"></canvas></div>
+      <div class="mood-chart-wrap"><canvas id="moodTrendChart" role="img" aria-label="30-day mood trend"></canvas><div class="chart-empty-state" id="moodChartEmpty" hidden><span class="chart-empty-icon" aria-hidden="true">📝</span><span class="chart-empty-title">No journal entries yet</span><span class="chart-empty-hint">Write an entry with a mood to see your 30-day trend.</span></div></div>
       <ul class="sr-only" id="moodSrList" aria-label="Journal entries, last 30 days"></ul>
       <div class="mood-legend" aria-label="Mood legend">
         <div class="mood-legend-item" data-mood="fire"><span class="mood-legend-symbol shape-triangle"></span>On fire</div>
@@ -806,8 +812,12 @@
     const colors=data.map(h=>h===0?t.zero:h>=8?t.chart3:h>=7?t.chart2:t.chart4);
     const sr=$('sleepSrList');
     if(sr)sr.innerHTML=days.map((d,i)=>`<li>${esc(fmtDate(d))}: ${data[i]>0?esc(fmtHrs(data[i])):'No sleep logged'}</li>`).join('');
+    const hasSleep=data.some(h=>h>0);
+    const emptyEl=$('sleepChartEmpty');
+    if(emptyEl)emptyEl.hidden=hasSleep;
+    canvas.hidden=!hasSleep;
     if(sleepChart){sleepChart.destroy();sleepChart=null;}
-    if(typeof Chart==='undefined')return;
+    if(!hasSleep||typeof Chart==='undefined')return;
     sleepChart=new Chart(canvas,{type:'bar',data:{labels:days.map(fmtDate),datasets:[{label:'Sleep hours',data,backgroundColor:colors,borderColor:colors,borderWidth:0,borderRadius:5,borderSkipped:false,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,animation:chartAnim(),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw===0?'No data':fmtHrs(ctx.raw)},backgroundColor:t.tipBg,titleColor:t.tipFg,bodyColor:t.tipFg,borderColor:t.tipBorder,borderWidth:1,cornerRadius:8,titleFont:{family:t.font},bodyFont:{family:t.font}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{color:t.axis,font:{size:11,family:t.font}}},y:{grid:{color:t.grid},border:{display:false},min:0,max:10,ticks:{color:t.axis,font:{size:11,family:t.font},callback:v=>v?`${v}h`:'',maxTicksLimit:5}}}}});
   }
 
@@ -1093,6 +1103,11 @@
       sr.innerHTML=rows.length?rows.join(''):'<li>No journal entries in the last 30 days.</li>';
     }
     canvas.setAttribute('aria-label',`30-day mood trend. ${entries30.length?entries30.length+' journal '+(entries30.length===1?'entry':'entries'):'No entries'} in range.`);
+    const hasMood=entries30.length>0;
+    const moodEmptyEl=$('moodChartEmpty');
+    if(moodEmptyEl)moodEmptyEl.hidden=hasMood;
+    canvas.hidden=!hasMood;
+    if(!hasMood){if(moodChartInst){moodChartInst.destroy();moodChartInst=null;}return;}
 
     // Build chart data
     const chartData=days.map(d=>{const m=metaFor(byDate[d.key]);return m?m.score:null;});

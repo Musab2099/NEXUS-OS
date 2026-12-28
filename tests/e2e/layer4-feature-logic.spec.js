@@ -200,7 +200,6 @@ test.describe('Layer 4 — grind log removed', () => {
     await expect(page.locator('a.nav-link[data-route="grind"]')).toHaveCount(0);
     await expect(page.locator('#grindTotalXP')).toHaveCount(0);
 
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#ovrTotalXp')).toHaveText('9,000 XP earned');
     await expect(page.locator('#ovrNextRank')).toHaveText('Top rank reached');
   });
@@ -212,7 +211,6 @@ test.describe('Layer 4 — command palette actions', () => {
   test('removed Grind Log and Deep Work commands are gone; chime engine stays', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     expect(await page.evaluate(() => typeof window.nexusChime)).toBe('function');
 
     await page.keyboard.press('Control+k');
@@ -231,7 +229,6 @@ test.describe('Layer 4 — command palette actions', () => {
       { id: 'g1', title: 'Deterministic goal', current: 1, target: 10, unit: 'reps', direction: 'up' },
     ])));
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -264,7 +261,6 @@ test.describe('Layer 4 — command palette actions', () => {
       Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => sessionStorage.getItem('test-offline') !== 'yes' });
     });
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('long_goals_v1') || '[]')[0]?.title)).toBe('Old cloud goal');
     await page.evaluate(() => sessionStorage.setItem('test-offline', 'yes'));
     const result = await page.evaluate(() => window.NEXUS_BACKUP.importJSON(JSON.stringify({ app: 'NEXUS', data: {
@@ -283,7 +279,6 @@ test.describe('Layer 4 — command palette actions', () => {
   test('palette import accepts a backup file and reloads into restored state', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await page.keyboard.press('Control+k');
     await page.locator('.nx-command-search input').fill('import backup');
     const [chooser] = await Promise.all([
@@ -465,6 +460,26 @@ test.describe('Layer 4 — wellness stored data and local Chart.js', () => {
     await expect(page.locator('.mood-legend')).toContainText('Other logged');
     // Past entries map the legacy value to the safe fallback label, not raw markup.
     await expect(page.locator('#jHist')).toContainText('Logged');
+  });
+
+  test('empty sleep and mood charts show designed empty states instead of bare axes', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/health');
+    await expect(page.locator('#sleepChartEmpty')).toBeVisible();
+    await expect(page.locator('#sleepChartEmpty')).toContainText('No sleep logged yet');
+    await expect(page.locator('#sleepChart')).toBeHidden();
+    await page.locator('.tab-btn[data-tab="journal"]').click();
+    await expect(page.locator('#moodChartEmpty')).toBeVisible();
+    await expect(page.locator('#moodChartEmpty')).toContainText('No journal entries yet');
+    await expect(page.locator('#moodTrendChart')).toBeHidden();
+    await page.locator('.tab-btn[data-tab="sleep"]').click();
+    await page.evaluate(() => {
+      localStorage.setItem('wellness:sleep', JSON.stringify([{ id: 1, date: '2026-03-15', bed: '23:00', wake: '07:00', dur: 8, q: 4 }]));
+      window.dispatchEvent(new Event('storage'));
+    });
+    await page.waitForFunction(() => window.Chart && Chart.getChart(document.getElementById('sleepChart')));
+    await expect(page.locator('#sleepChartEmpty')).toBeHidden();
+    await expect(page.locator('#sleepChart')).toBeVisible();
   });
 
   test('charts recolor on theme switch and keep one instance per canvas', async ({ deterministic }) => {
@@ -669,7 +684,6 @@ test.describe('Layer 4 — dashboard NaN scan', () => {
     test('no NaN, undefined, Infinity or [object renders anywhere', async ({ deterministic }) => {
       const { page } = deterministic;
       await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
 
       // Scan the visible text of the whole document — includes bento cards,
       // goals, progress score, energy ring labels.
@@ -708,8 +722,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
       ]));
     });
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
-    await page.locator('#moreStats summary').click();
 
     await expect(page.locator('#wellnessRingVal')).toHaveText('7.8');
     await expect(page.locator('#wellnessBadges')).toContainText('Journaled');
@@ -724,8 +736,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     gateway.seed('long_goals_v1', [{ title: 'Cloud goal', current: 2, target: 10, unit: 'reps', direction: 'up' }]);
     gateway.seed('day_window_v1', { wake: '05:00', sleep: '23:00' });
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
-    await page.locator('#moreStats summary').click();
     await expect(page.locator('#ltgList')).toContainText('Cloud goal');
     await expect(page.locator('#ringHoursLabel')).toContainText('5:00 AM');
     await page.locator('.ltg-update-input').fill('10');
@@ -742,7 +752,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     const { page, gateway } = deterministic;
     gateway.seed('long_goals_v1', [{ title: 'Original goal', current: 1, target: 5, direction: 'up' }]);
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#ltgList')).toContainText('Original goal');
     gateway.seed('long_goals_v1', [{ title: 'Changed on another device', current: 2, target: 5, direction: 'up' }]);
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -772,7 +781,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     });
     gateway.seed('long_goals_v1', [{ title: 'Original goal', current: 1, target: 5, direction: 'up' }]);
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await held;
     await expect.poll(() => page.evaluate(() => localStorage.getItem('long_goals_v1'))).toContain('Original goal');
     gateway.seed('long_goals_v1', [{ title: 'Changed during hydration', current: 2, target: 5, direction: 'up' }]);
@@ -794,7 +802,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
       localStorage.setItem('nexus_workout_2026-03-15', JSON.stringify({ data: { source: 'live', finished: false, sessions: [{ source: 'gym', done: true }] } }));
     });
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#gymDayName')).toHaveText('Arms + Aesthetics');
     await expect(page.locator('#grindTotalXP')).toHaveCount(0);
     await expect(page.locator('#caliSkills')).toContainText('Planche Lean');
@@ -826,7 +833,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
       localStorage.setItem('wellness:journal', JSON.stringify([{ date: '2026-03-14', content: 'Yesterday' }]));
     });
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#wellnessRingVal')).toHaveText('—');
     await expect(page.locator('#wellnessBadges')).toBeEmpty();
     await page.locator('#qaSleep').click();
@@ -885,7 +891,6 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     await page.reload({ waitUntil: 'load' });
     await expect(page.locator('#faceResultText')).toHaveText('No check-in saved yet.');
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#facescanStatus')).toHaveText('No scan logged yet');
   });
 
@@ -924,7 +929,6 @@ test.describe('Layer 4 — deletions from another device', () => {
       localStorage.setItem('long_goals_v1', JSON.stringify([{ title: 'Deleted elsewhere', current: 1, target: 5, direction: 'up' }]));
     });
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#ltgList')).toContainText('Deleted elsewhere');
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
 
@@ -995,7 +999,6 @@ test.describe('Layer 4 — navigation and routing', () => {
   test('navbar link navigates with the exit-transition and lands intact', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await page.locator('a.nav-link[data-route="gym"]').click();
     await expect(page).toHaveURL(/\/gym$/);
     await expect(page.locator('header.navbar[data-navbar]')).toBeVisible();
@@ -1041,7 +1044,6 @@ test.describe('Layer 4 — brain neural tracker', () => {
 
     // Dashboard card reflects stored brain activity
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#brainCardBars')).toContainText('Create');
     await expect(page.locator('.c-brain')).toBeVisible();
 

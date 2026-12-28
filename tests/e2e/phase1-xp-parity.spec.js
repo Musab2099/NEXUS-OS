@@ -93,7 +93,6 @@ test.describe('Phase 1 — XP parity: a dashboard quick-log', () => {
   test('a dashboard quick-log', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate((el) => { el.open = true; });
     // Wait for the dashboard reveal animations to finish, then bring the
     // quick-log row into view with an instant scroll. Smooth scrolling makes
     // Playwright restart its own scroll on each click retry.
@@ -134,7 +133,6 @@ test.describe('Phase 1 — XP parity: removed Deep Work action', () => {
   test('removed Deep Work palette action is gone and adds no XP', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate((el) => { el.open = true; });
     await page.keyboard.press('Control+k');
     await page.locator('.nx-command-search input').fill('deep work');
     await expect(page.locator('.nx-command-item:has-text("Log 30 XP Deep Work")')).toHaveCount(0);

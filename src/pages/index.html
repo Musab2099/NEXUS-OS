@@ -987,6 +987,216 @@ body{
 .d6{animation-delay:.41s}
 .d7{animation-delay:.47s}
 
+/* ─── CONSOLIDATED DASHBOARD CARDS ──────────────────── */
+.ad-mini-label {
+  margin: 0 0 8px;
+  color: var(--a1);
+  font: 700 10px/1.2 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.ad-today-card {
+  grid-column: 1 / -1;
+  margin-bottom: var(--sp-4, 16px);
+  padding: clamp(16px, 2vw, 22px);
+}
+.ad-today-card:hover { transform: none; border-color: var(--ad-card-border); }
+.ad-today-head { align-items: center; margin-bottom: 14px; }
+.ad-today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(250px, 1fr) minmax(0, .95fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.ad-today-grid > * { grid-column: auto; min-width: 0; }
+.ad-today-slot {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 48%, transparent);
+}
+.ad-today-card .quick-actions { margin: 0; gap: 0; }
+.ad-today-card .quick-actions-grid { gap: 8px; }
+.ad-today-card .quick-actions-grid .qa-btn {
+  min-height: 64px;
+  padding: 10px;
+  gap: 8px;
+  border-radius: 14px;
+}
+.ad-today-card .qa-icon { width: 32px; height: 32px; padding: 7px; border-radius: 9px; }
+.ad-today-card .qa-copy strong { font-size: 12px; }
+.ad-today-card .qa-copy small { display: none; }
+.ad-today-card .qa-arrow { font-size: 13px; }
+.ad-today-card .ring-hero-card {
+  padding: 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 48%, transparent);
+  box-shadow: none;
+  gap: 12px;
+  min-height: 0;
+  align-items: center;
+}
+.ad-today-card .ring-hero-svg { width: 78px; height: 78px; }
+.ad-today-card .ring-pct { font-size: 17px; }
+.ad-today-card .ring-phase { font-size: 9px; letter-spacing: .08em; }
+.ad-today-card .ring-clock { font-size: 11px; }
+.ad-today-card .ring-status { font-size: 12px; }
+.ad-today-card .ring-remaining,
+.ad-today-card .ring-hours { font-size: 11px; }
+.ad-today-sleep .card-h { margin: 0 0 2px; font-size: 16px; }
+.ad-today-sleep .card-sub { margin: 0 0 8px; font-size: 12px; }
+.ad-today-sleep .ring-wrap { gap: 12px; margin: 0 0 8px; }
+.ad-today-sleep .ring { width: 56px; height: 56px; }
+.ad-today-sleep .ring svg { width: 100%; height: 100%; }
+.ad-today-sleep .ring-val { font-size: 13px; }
+.ad-today-sleep .ring-unit { font-size: 10px; }
+.ad-today-sleep .sleep-label { margin-bottom: 2px; font-size: 12px; }
+.ad-today-sleep .sleep-detail { font-size: 11px; line-height: 1.4; }
+.ad-today-sleep .wellness-badges { margin-top: auto; }
+.ad-today-card #athleteToday {
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--ad-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ad-today-card #athleteToday .athlete-card-head { margin-bottom: 2px; }
+.ad-today-card #athleteToday .athlete-eyebrow { margin-bottom: 2px; font-size: 10px; }
+.ad-today-card #athleteToday h2 { font-size: 14px; letter-spacing: -.02em; }
+.ad-today-card #athleteToday .athlete-card-head a { display: inline-flex; align-items: center; min-height: 44px; }
+.ad-today-card #athleteTodayRows { display: flex; flex-direction: column; }
+.ad-today-card #athleteToday .athlete-today-line { padding: 8px 0 0; border-bottom: 0; font-size: 12px; }
+
+/* Gym summary moved into Training plan. */
+.ad-gym-today {
+  margin: 0 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ad-hairline);
+}
+.ad-gym-today-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ad-gym-today-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; }
+.ad-gym-today-copy { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ad-gym-today-copy strong { color: var(--t1); font-size: 14px; font-weight: 750; }
+.ad-gym-today-copy span { color: var(--t2); font-size: 12px; }
+.ad-gym-today .gym-stats { margin-top: 0; gap: 16px; }
+.ad-gym-today .stat-k { font-size: 10px; }
+
+/* Pulse now carries XP, rank, workout streak and goals on track. */
+.pulse-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  clear: both;
+}
+.pulse-mini {
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--t1) 3%, transparent);
+}
+.pulse-mini-k {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--t2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.pulse-mini-v { display: block; color: var(--t1); font-size: 14px; font-weight: 750; line-height: 1.2; }
+.pulse-mini .meta-row { gap: 8px; padding: 0; }
+.pulse-mini .meta-k { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.pulse-mini .meta-v { font-size: 14px; font-weight: 750; white-space: nowrap; }
+
+/* Consistency carries streaks and the 16-week activity heatmap. */
+.ad-subsection { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ad-hairline); }
+.ad-subsection-title { margin: 0; color: var(--t1); font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+.ad-subsection-sub { margin: 3px 0 10px; color: var(--t2); font-size: 12px; }
+.ad-streak-block .streak-list { margin-top: 2px; }
+.ad-consistency-activity .heatmap { margin-top: 2px; }
+
+/* Skills carries the skill average and the full six-skill list. */
+.ad-skill-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.ad-skill-summary .athlete-muted { margin: 0; }
+.ad-skill-avg {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--sbg);
+  color: var(--t1);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.athlete-skills .skill-list { margin-top: 0; }
+
+/* Brain and FaceScan share one compact row. */
+.ad-support-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4, 16px);
+  margin-top: var(--sp-4, 16px);
+}
+.ad-support-row > * { grid-column: auto; min-width: 0; }
+.ad-support-row .card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 18px;
+}
+.ad-support-row .card-top { margin-bottom: 8px; }
+.ad-support-row .card-h { margin-bottom: 2px; font-size: 18px; }
+.ad-support-row .card-sub { margin-bottom: 10px; font-size: 12px; }
+.ad-support-row .brain-card-bars {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 14px;
+  margin: 4px 0 12px;
+}
+.ad-support-row .brain-card-foot { margin-top: auto; }
+.ad-support-row .facescan-status { margin: 0 0 10px; }
+.ad-support-row .facescan-trend { margin: 0 0 10px; }
+.ad-support-row .facescan-action { margin-top: auto; width: fit-content; }
+
+@media (max-width: 1180px) {
+  .ad-today-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ad-today-sleep { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .ad-today-grid { grid-template-columns: minmax(0, 1fr); }
+  .ad-support-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .ad-today-card { padding: 16px; }
+  .ad-today-card .quick-actions-grid .qa-btn { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; min-height: 70px; text-align: center; }
+  .ad-today-card .qa-icon { width: 28px; height: 28px; padding: 6px; }
+  .ad-today-card .qa-arrow { display: none; }
+  .ad-today-card .qa-copy strong { font-size: 11px; }
+  .ad-today-card .ring-hero-card { padding: 10px 2px; gap: 10px; }
+  .ad-today-card .ring-hero-svg { width: 84px; height: 84px; }
+  .ad-today-card .ring-pct { font-size: 19px; }
+  .ad-today-card .ring-phase { font-size: 7px; letter-spacing: .04em; }
+  .ad-today-card .ring-clock { font-size: 9.5px; }
+  .ad-today-card .ring-status { font-size: 11px; }
+  .ad-today-card .ring-remaining, .ad-today-card .ring-hours { font-size: 10px; }
+}
+
 /* ─── RESPONSIVE ─────────────────────────────────────── */
 @media(min-width:521px) and (max-width:1023px){
   .dash-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1152,6 +1362,86 @@ body{
     <p class="ad-context" id="adContext">Loading your last 28 days…</p>
   </header>
 
+  <!-- ── TODAY: quick log actions, day ring and sleep summary ── -->
+  <section class="ad-card glass ad-today-card reveal d0" id="dashboardToday" aria-labelledby="todayCardTitle">
+    <div class="ad-card-head ad-today-head">
+      <div><p class="ad-eyebrow">Daily control</p><h2 class="ad-card-title" id="todayCardTitle">Today</h2></div>
+      <a class="ad-inline-link" href="/health">Open Wellness ↗</a>
+    </div>
+    <div class="ad-today-grid">
+      <section class="ad-today-slot quick-actions" aria-label="Quick log actions">
+        <p class="ad-mini-label">Quick log</p>
+        <div class="quick-actions-grid">
+          <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-workout"></use></svg></span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+          <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+          <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-facescan"></use></svg></span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <article class="ad-today-slot ad-today-ring ring-hero-card c-ring" aria-label="Day ring module">
+        <div class="ring-hero-svg">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--a1)"/>
+                <stop offset="50%" stop-color="var(--a2)"/>
+                <stop offset="100%" stop-color="var(--a3)"/>
+              </linearGradient>
+              <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="6"
+                    id="dayRingFill" filter="url(#ringGlow)" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="dayRingPercent">—</div>
+            <div class="ring-phase" id="dayRingPhase">—</div>
+            <div class="ring-clock" id="dayRingClock">—</div>
+          </div>
+        </div>
+        <div class="ring-info">
+          <div class="ring-status-row">
+            <div class="ring-status" id="dayRingStatus">Loading…</div>
+            <button type="button" class="ring-settings-btn" id="ringSettingsBtn" aria-label="Edit wake and sleep time">⚙</button>
+          </div>
+          <div class="ring-remaining" id="dayRingRemaining">—</div>
+          <div class="ring-hours" id="ringHoursLabel">8:00 AM – 12:00 AM window</div>
+        </div>
+      </article>
+      <section class="ad-today-slot ad-today-sleep" aria-labelledby="wellnessTitle">
+        <p class="ad-mini-label">Sleep</p>
+        <h3 class="card-h" id="wellnessTitle">Recovery</h3>
+        <p class="card-sub" id="wellnessSub">—</p>
+        <div class="ring-wrap">
+          <div class="ring" aria-label="Sleep quality">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle cx="36" cy="36" r="29" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
+              <circle cx="36" cy="36" r="29" fill="none" stroke="var(--a1)" stroke-width="6"
+                      id="wellnessRingFill" stroke-dasharray="182.2" stroke-dashoffset="182.2"
+                      stroke-linecap="round"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-val" id="wellnessRingVal">—</span>
+              <span class="ring-unit">hrs</span>
+            </div>
+          </div>
+          <div>
+            <p class="sleep-label">Sleep</p>
+            <p class="sleep-detail" id="wellnessSleepTime">—</p>
+            <p class="sleep-detail sleep-quality" id="wellnessSleepQuality">—</p>
+          </div>
+        </div>
+        <div class="wellness-badges" id="wellnessBadges"></div>
+      </section>
+    </div>
+    <article class="athlete-card athlete-today" id="athleteToday">
+      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Daily support</p><h2>Habits</h2></div><a href="/health">Wellness ↗</a></div>
+      <div id="athleteTodayRows"></div>
+    </article>
+  </section>
+
   <div class="ad-grid">
     <section class="ad-card glass ad-map-card" data-widget="muscle-map" aria-labelledby="muscleMapTitle">
       <div class="ad-card-head">
@@ -1254,6 +1544,13 @@ body{
       <h2 id="athleteTrainingTitle">Training plan</h2>
       <p class="athlete-muted" id="athleteTrainingMeta">Loading your split…</p>
       <div class="athlete-exercises" id="athleteExercises"></div>
+      <div class="ad-gym-today" aria-label="Gym tracker today">
+        <div class="ad-gym-today-head"><span class="ad-mini-label">Gym tracker</span><a class="ad-inline-link" href="/gym">Open Gym ↗</a></div>
+        <div class="ad-gym-today-row">
+          <div class="ad-gym-today-copy"><strong id="gymDayName">—</strong><span id="gymDaySub">—</span></div>
+          <div class="stats gym-stats" id="gymStats"></div>
+        </div>
+      </div>
       <a class="athlete-action" id="athleteWorkoutLink" href="/gym.html">Open training →</a>
     </section>
     <!-- ── NEXUS PULSE ── -->
@@ -1277,6 +1574,10 @@ body{
             <div class="ovr-xp-track" role="progressbar" id="ovrXpBar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><div class="ovr-xp-fill" id="ovrXpFill"></div></div>
             <div class="ovr-xp-foot"><span id="ovrTotalXp">0 XP earned</span><span id="ovrNextRank">Starting rank</span></div>
           </div>
+          <div class="pulse-mini-grid">
+            <div class="pulse-mini"><span class="pulse-mini-k">Workout streak</span><strong class="pulse-mini-v" id="nexusStreak">—</strong></div>
+            <div class="pulse-mini pulse-mini-goals"><div class="meta-list" id="nexusStats"></div></div>
+          </div>
         </div>
       </div>
     </article>
@@ -1289,11 +1590,8 @@ body{
 
     <article class="athlete-card athlete-skills" id="athleteSkills">
       <div class="athlete-card-head"><div><p class="athlete-eyebrow">Calisthenics</p><h2>Skill progression</h2></div><a href="/skills">View all ↗</a></div>
-      <div id="athleteSkillRows"></div>
-    </article>
-    <article class="athlete-card athlete-today" id="athleteToday">
-      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Daily support</p><h2>Today</h2></div><a href="/health">Wellness ↗</a></div>
-      <div id="athleteTodayRows"></div>
+      <div class="ad-skill-summary"><span class="ad-skill-avg" id="skillAvg">Skill avg 0%</span><span class="athlete-muted" id="caliSub">—</span></div>
+      <div class="skill-list" id="caliSkills"></div>
     </article>
     <article class="athlete-card athlete-consistency" id="athleteConsistency">
       <div class="athlete-card-head"><div><p class="athlete-eyebrow">Training history</p><h2>Consistency</h2></div>
@@ -1304,126 +1602,22 @@ body{
       </div>
       <p class="athlete-muted" id="athleteHeatSummary"></p>
       <div id="athleteHeatmap" class="athlete-heatmap" role="img" aria-label="Recent training days"></div>
-      <a class="athlete-text-link" href="/gym">Open Gym ↗</a>
-      <a class="athlete-text-link" href="/gym.html#bodyInsights">Body insights ↗</a>
+      <div class="ad-subsection ad-streak-block">
+        <h3 class="ad-subsection-title">Current streaks</h3>
+        <p class="ad-subsection-sub" id="streakCardSub">From your logged days</p>
+        <div class="streak-list" id="streakList" aria-live="polite"></div>
+      </div>
+      <div class="ad-subsection ad-consistency-activity">
+        <p class="ad-mini-label">16-week activity</p>
+        <div class="heatmap" id="heatmap" aria-label="Workout activity heatmap"></div>
+      </div>
+      <div class="ad-consistency-links"><a class="athlete-text-link" href="/gym">Open Gym ↗</a><a class="athlete-text-link" href="/gym.html#bodyInsights">Body insights ↗</a></div>
       <div id="athleteRecent"></div>
     </article>
   </div>
-  <details id="dashboardDetails" class="athlete-details"><summary>More dashboard tools</summary><div class="athlete-legacy">
-  <section class="quick-actions reveal d0" aria-label="Quick log actions">
-    <div class="quick-actions-heading">
-      <div><p class="quick-actions-eyebrow">Your next move</p><h2 class="quick-actions-title">Lock in.</h2></div>
-      <p class="quick-actions-note">Small actions. Real momentum. Log one and keep your day moving.</p>
-    </div>
-    <div class="quick-actions-grid">
-      <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-workout"></use></svg></span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-      <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-      <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-facescan"></use></svg></span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-    </div>
-  </section>
-
-  <!-- ── DAY RING ── -->
-    <article class="glass card ring-hero-card c-ring reveal d1" aria-label="Day ring module">
-      <div class="ring-hero-svg">
-        <svg viewBox="0 0 120 120">
-          <defs>
-            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="var(--a1)"/>
-              <stop offset="50%" stop-color="var(--a2)"/>
-              <stop offset="100%" stop-color="var(--a3)"/>
-            </linearGradient>
-            <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="6"
-                  id="dayRingFill" filter="url(#ringGlow)" stroke-linecap="round"/>
-        </svg>
-        <div class="ring-center">
-          <div class="ring-pct" id="dayRingPercent">—</div>
-          <div class="ring-phase" id="dayRingPhase">—</div>
-          <div class="ring-clock" id="dayRingClock">—</div>
-        </div>
-      </div>
-      <div class="ring-info">
-        <div class="ring-status-row">
-          <div class="ring-status" id="dayRingStatus">Loading…</div>
-          <button type="button" class="ring-settings-btn" id="ringSettingsBtn" aria-label="Edit wake and sleep time">⚙</button>
-        </div>
-        <div class="ring-remaining" id="dayRingRemaining">—</div>
-        <div class="ring-hours" id="ringHoursLabel">8:00 AM – 12:00 AM window</div>
-      </div>
-    </article>
-
-    <!-- ── WELLNESS ── -->
-    <!-- WELLNESS — 1 col -->
-    <article class="glass card c-wellness reveal d4" aria-label="Wellness hub module" onclick="window.location='/health'">
-      <div class="card-top">
-        <span class="card-eyebrow">Wellness Hub</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span>
-      </div>
-      <h2 class="card-h" id="wellnessTitle">Recovery</h2>
-      <p class="card-sub" id="wellnessSub">—</p>
-
-      <div class="ring-wrap">
-        <div class="ring" aria-label="Sleep quality">
-          <svg width="72" height="72" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="29" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
-            <circle cx="36" cy="36" r="29" fill="none" stroke="var(--a1)" stroke-width="6"
-                    id="wellnessRingFill" stroke-dasharray="182.2" stroke-dashoffset="182.2"
-                    stroke-linecap="round"/>
-          </svg>
-          <div class="ring-label">
-            <span class="ring-val" id="wellnessRingVal">—</span>
-            <span class="ring-unit">hrs</span>
-          </div>
-        </div>
-        <div>
-          <p class="sleep-label">Sleep</p>
-          <p class="sleep-detail" id="wellnessSleepTime">—</p>
-          <p class="sleep-detail sleep-quality" id="wellnessSleepQuality">—</p>
-        </div>
-      </div>
-
-      <div class="wellness-badges" id="wellnessBadges"></div>
-    </article>
-
-    <!-- ── GYM ── -->
-    <!-- GYM — 2 col -->
-    <article class="glass card c-gym reveal d5" aria-label="Gym tracker module" onclick="window.location='/gym'">
-      <div class="card-top">
-        <span class="card-eyebrow">Gym Tracker</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-gym"></use></svg></span>
-      </div>
-      <div class="gym-card-layout">
-        <div>
-          <h2 class="card-h" id="gymDayName">—</h2>
-          <p class="card-sub" id="gymDaySub">—</p>
-          <div class="stats gym-stats" id="gymStats"></div>
-        </div>
-        <div>
-          <p class="heatmap-label">16-week activity</p>
-          <div class="heatmap" id="heatmap" aria-label="Workout activity heatmap"></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- ── CALISTHENICS ── -->
-    <!-- CALISTHENICS — 1 col -->
-    <article class="glass card c-calisthenics reveal d6" aria-label="Calisthenics module" onclick="window.location='/skills'">
-      <div class="card-top">
-        <span class="card-eyebrow">Calisthenics</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-calisthenics"></use></svg></span>
-      </div>
-      <h2 class="card-h">Skills</h2>
-      <p class="card-sub" id="caliSub">—</p>
-      <div class="skill-list" id="caliSkills"></div>
-    </article>
-
+  <div class="ad-support-row reveal d7" aria-label="Brain and FaceScan">
     <!-- ── BRAIN ── -->
-    <article class="glass card c-brain reveal d7" aria-label="Brain neural tracker module" onclick="window.location='/brain'">
+    <article class="glass card c-brain" aria-label="Brain neural tracker module" onclick="window.location='/brain'">
       <div class="card-top">
         <span class="card-eyebrow">Neural System</span>
         <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-brain"></use></svg></span>
@@ -1437,56 +1631,16 @@ body{
       </div>
     </article>
 
-    <!-- ── MORE STATS (tertiary, collapsed by default) ── -->
-    <details class="more-stats reveal d7" id="moreStats">
-      <summary class="more-stats-summary">
-        <span class="more-stats-copy"><span class="card-eyebrow">More stats</span><span class="more-stats-title">Streaks, FaceScan, highlights, NEXUS stats and long-term goals</span></span>
-        <span class="more-stats-cue" aria-hidden="true"></span>
-      </summary>
-      <div class="more-stats-grid">
-        <!-- ── HABIT & ACTIVITY STREAKS ── -->
-        <article class="glass card c-streak reveal d7" aria-label="Habit and activity streaks">
-          <div class="card-top"><span class="card-eyebrow">Consistency</span></div>
-          <h2 class="card-h">Current streaks</h2>
-          <p class="card-sub" id="streakCardSub">From your logged days</p>
-          <div class="streak-list" id="streakList" aria-live="polite"></div>
-        </article>
-
-        <!-- ── FACESCAN ── -->
-        <article class="glass card facescan-card c-facescan reveal d7" aria-label="FaceScan weekly check-in" onclick="window.location='/facescan'">
-          <div class="card-top"><span class="card-eyebrow">Weekly Check-in</span></div>
-          <h2 class="card-h">FaceScan AI</h2>
-          <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
-          <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
-          <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
-          <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
-        </article>
-
-        <!-- ── HIGHLIGHTS ── -->
-        <article class="glass card c-skills reveal d7" aria-label="Weekly highlights">
-          <div class="card-top">
-            <span class="card-eyebrow">This week</span>
-          </div>
-          <h2 class="card-h">Highlights</h2>
-          <p class="card-sub">7-day snapshot</p>
-          <div class="meta-list" id="weeklyHighlights"></div>
-        </article>
-
-        <!-- ── NEXUS STATS ── -->
-        <article class="glass card c-stat reveal d7" aria-label="NEXUS system stats">
-          <div class="card-top">
-            <span class="card-eyebrow">NEXUS</span>
-          </div>
-          <div class="big-n" id="nexusStreak">—</div>
-          <p class="card-caption streak-caption">Day streak</p>
-          <div class="div"></div>
-          <div class="meta-list" id="nexusStats"></div>
-        </article>
-
-      </div>
-    </details>
-
-  </div></details>
+    <!-- ── FACESCAN ── -->
+    <article class="glass card facescan-card c-facescan" aria-label="FaceScan weekly check-in" onclick="window.location='/facescan'">
+      <div class="card-top"><span class="card-eyebrow">Weekly Check-in</span></div>
+      <h2 class="card-h">FaceScan AI</h2>
+      <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
+      <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
+      <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
+      <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
+    </article>
+  </div>
 
   <!-- ── GOALS FOOTER ── -->
   <section class="ad-card glass ad-goals c-goals" id="goals-section" aria-labelledby="goalsCardTitle">
@@ -1663,7 +1817,7 @@ body{
   }
   function renderDashboardWidgets() {
     loadWorkoutLogsFromLocalStorage();
-    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
+    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGymCard(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
   }
 
   // ──────────────────────────────────────────────
@@ -1831,6 +1985,14 @@ body{
     const subEl = document.getElementById('caliSub');
     if (subEl) subEl.textContent = (started ?? 0) + ' progressions active';
 
+    const totalPct = SKILLS.reduce((sum, sk) => {
+      const value = Number(S[sk.key] && S[sk.key].level);
+      const lvl = Number.isInteger(value) ? Math.max(0, Math.min(value, sk.levels.length)) : 0;
+      return sum + (lvl / sk.levels.length) * 100;
+    }, 0);
+    const avgEl = document.getElementById('skillAvg');
+    if (avgEl) avgEl.textContent = 'Skill avg ' + Math.round(totalPct / SKILLS.length) + '%';
+
     const listEl = document.getElementById('caliSkills');
     if (!listEl) return;
     listEl.innerHTML = '';
@@ -1853,34 +2015,6 @@ body{
           <div class="skill-dots">${dots}</div>
         </div>`;
     });
-  }
-
-  // ──────────────────────────────────────────────
-  // WEEKLY HIGHLIGHTS
-  // ──────────────────────────────────────────────
-  function updateHighlights() {
-    const progress = window.NexusProgression ? window.NexusProgression.calculate() : null;
-    const totalXP = progress ? progress.totalXP : 0;
-
-    let cali = {}; try { cali = JSON.parse(localStorage.getItem('cali_skills_v1')) || {}; } catch { }
-    const skillLengths = { planche: 5, handstand: 6, frontlever: 6, muscleup: 5, lsit: 5, backlever: 5 };
-    const totalPct = Object.entries(skillLengths).reduce((sum, [key, length]) => {
-      const level = Number(cali[key] && cali[key].level);
-      return sum + (Number.isFinite(level) ? Math.max(0, Math.min(level, length)) / length * 100 : 0);
-    }, 0);
-    const avgPct = Math.round(totalPct / Object.keys(skillLengths).length);
-
-    const el = document.getElementById('weeklyHighlights');
-    if (!el) return;
-    const rows = [
-      ['Total XP', (totalXP ?? 0).toLocaleString(), 'v-v'],
-      ['Skill avg', (avgPct ?? 0) + '%', 'v-c'],
-    ];
-    el.innerHTML = rows.map(r => `
-      <div class="meta-row">
-        <span class="meta-k">${r[0]}</span>
-        <span class="meta-v ${r[2]}">${r[1]}</span>
-      </div>`).join('');
   }
 
   // ──────────────────────────────────────────────
@@ -2492,23 +2626,9 @@ body{
   document.getElementById('qaWorkout').addEventListener('click', quickLogWorkout);
   document.getElementById('qaSleep').addEventListener('click', quickLogSleep);
   document.getElementById('qaMood').addEventListener('click', quickLogMood);
-  // More stats: native <details>, closed by default. Only the user's own
-  // toggle writes nexus_dashboard_more_v1; programmatic opens stay unsaved.
-  const MORE_STATS_KEY = 'nexus_dashboard_more_v1';
-  const moreStatsEl = document.getElementById('moreStats');
-  if (moreStatsEl) {
-    try { if (localStorage.getItem(MORE_STATS_KEY) === 'open') moreStatsEl.open = true; } catch { }
-    const summary = moreStatsEl.querySelector('summary');
-    if (summary) summary.addEventListener('click', () => {
-      setTimeout(() => {
-        try { localStorage.setItem(MORE_STATS_KEY, moreStatsEl.open ? 'open' : 'closed'); } catch { }
-      }, 0);
-    });
-  }
   function revealLongGoals() {
     const ltg = document.getElementById('ltgCard');
     if (!ltg) return;
-    if (moreStatsEl && !moreStatsEl.open) moreStatsEl.open = true;
     ltg.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   const goalsSubEl = document.getElementById('goalsCardSub');
@@ -2535,7 +2655,6 @@ body{
   updateWellnessCard();
   updateGymCard();
   updateCaliCard();
-  updateHighlights();
   updateNexusStats();
   updatePulse();
   updateOvrProgress();
@@ -2572,7 +2691,7 @@ body{
     updateWellnessCard();
     updateGymCard();
     updateCaliCard();
-    updateHighlights();     updateNexusStats();
+    updateNexusStats();
      updatePulse();
      updateOvrProgress();
      updateFaceScanCard();

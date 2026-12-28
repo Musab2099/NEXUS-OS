@@ -228,7 +228,7 @@
   --bg: #f1edf8;
   --card: rgba(255, 250, 242, .94);
   --card-2: #e6dff2;
-  --border: rgba(91, 65, 127, .18);
+  --border: rgba(91, 65, 127, .26);
   --border-strong: #806a99;
   --bdr-hov: #9479ad;
   --shadow: 0 8px 24px rgba(65, 44, 91, .10);
@@ -819,6 +819,8 @@ html[data-theme="midnight"] :is(.glass, .athlete-card, .card, .today-card, .gym-
 [data-theme="arctic-white"] {
   --ad-backdrop-opacity: .56;
   --ad-backdrop-filter: saturate(1.02);
+  --ad-card-border: color-mix(in srgb, var(--a1) 34%, var(--border));
+  --ad-hairline: color-mix(in srgb, var(--a1) 22%, var(--border));
   --ad-sky-1: color-mix(in srgb, var(--a1) 20%, var(--bg));
   --ad-sky-2: color-mix(in srgb, var(--a3) 16%, var(--bg));
   --ad-sky-3: color-mix(in srgb, var(--bg) 90%, white);

@@ -43,14 +43,40 @@ test.describe('Athlete dashboard layout', () => {
     await expect(page).toHaveURL(/gym/);
   });
 
-  test('legacy dashboard features remain accessible', async ({ deterministic }) => {
+  test('dashboard consolidation keeps every tool and removes the old wrapper', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    const details = page.locator('#dashboardDetails');
-    await expect(details).toBeVisible();
-    await details.locator('summary').first().focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.c-brain')).toBeVisible();
+    await expect(page.locator('#dashboardDetails')).toHaveCount(0);
+    await expect(page.locator('#moreStats')).toHaveCount(0);
+    await expect(page.locator('.athlete-legacy')).toHaveCount(0);
+    for (const selector of ['.c-wellness', '.c-gym', '.c-calisthenics', '.c-streak', '.c-stat', '.c-skills']) {
+      await expect(page.locator(selector)).toHaveCount(0);
+    }
+    const today = page.locator('#dashboardToday');
+    await expect(today).toBeVisible();
+    await expect(today.locator('#qaWorkout')).toBeVisible();
+    await expect(today.locator('#qaSleep')).toBeVisible();
+    await expect(today.locator('#qaMood')).toBeVisible();
+    await expect(today.locator('.ring-hero-card')).toBeVisible();
+    await expect(today.locator('#wellnessRingVal')).toBeVisible();
+    await expect(page.locator('.c-pulse #nexusStreak')).toBeVisible();
+    await expect(page.locator('.c-pulse #nexusStats')).toBeVisible();
+    await expect(page.locator('#athleteSkills #skillAvg')).toBeVisible();
+    await expect(page.locator('#athleteSkills #caliSkills')).toBeVisible();
+    await expect(page.locator('#athleteConsistency #streakList')).toBeVisible();
+    await expect(page.locator('#athleteConsistency #heatmap')).toBeVisible();
+    await expect(page.locator('#athleteTraining #gymDayName')).toBeVisible();
+    const support = page.locator('.ad-support-row');
+    await expect(support.locator('.c-brain')).toBeVisible();
+    await expect(support.locator('.c-facescan')).toBeVisible();
+    const viewport = page.viewportSize();
+    if (viewport && viewport.width >= 1024) {
+      const [brainBox, faceBox] = await Promise.all([
+        support.locator('.c-brain').boundingBox(),
+        support.locator('.c-facescan').boundingBox(),
+      ]);
+      expect(Math.abs(brainBox.y - faceBox.y)).toBeLessThanOrEqual(2);
+    }
     await expect(page.locator('#goals-section')).toBeVisible();
   });
 

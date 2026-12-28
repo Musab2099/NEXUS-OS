@@ -59,7 +59,6 @@ test.describe('Phase 1 — dashboard no longer shows Grind', () => {
     await expect(page.locator('#athleteTodayRows')).not.toContainText(/Grind/i);
 
     // Legacy data still drives the derived XP/rank card and stays untouched.
-    await page.locator('#dashboardDetails').evaluate((el) => { el.open = true; });
     await expect(page.locator('#ovrTotalXp')).toHaveText('100 XP earned');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('grind_log_v1')).logs)).toEqual([
       { name: 'Old work', xp: 100, cat: 'focus', date: '2026-03-15', ts: 1 },
@@ -96,7 +95,6 @@ test.describe('Phase 1 — no new Grind writes: dashboard quick-log', () => {
   test('dashboard quick-log does not write grind_log_v1', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
-    await page.locator('#dashboardDetails').evaluate((el) => { el.open = true; });
     await waitForAnimations(page);
     await page.locator('#qaWorkout').evaluate((el) => { el.scrollIntoView({ behavior: 'instant', block: 'center' }); });
     await expect(page.locator('#qaWorkout')).toBeInViewport();

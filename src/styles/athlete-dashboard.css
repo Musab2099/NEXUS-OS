@@ -403,9 +403,23 @@ html.nx-desktop-shell .athlete-page > main.athlete-dash {
 .athlete-grid > * { min-width: 0; }
 .athlete-grid > .athlete-training { grid-column: span 7; }
 .athlete-grid > .c-pulse { grid-column: span 5; }
-.athlete-grid > .athlete-skills { grid-column: span 4; }
-.athlete-grid > .athlete-today { grid-column: span 3; }
-.athlete-grid > .athlete-consistency { grid-column: span 5; }
+.athlete-grid > .athlete-skills { grid-column: span 5; }
+.athlete-grid > .athlete-consistency { grid-column: span 7; }
+.athlete-consistency {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  align-items: start;
+}
+.athlete-consistency > .athlete-card-head,
+.athlete-consistency > .athlete-muted,
+.athlete-consistency > .athlete-heatmap,
+.athlete-consistency > .ad-consistency-links,
+.athlete-consistency > #athleteRecent { grid-column: 1 / -1; }
+.athlete-consistency > .ad-streak-block { grid-column: 1; min-width: 0; }
+.athlete-consistency > .ad-consistency-activity { grid-column: 2; min-width: 0; }
+.ad-consistency-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; }
+.ad-consistency-links .athlete-text-link { margin-top: 10px; }
 .athlete-grid > .c-pulse .pulse-layout { display: block; }
 .athlete-grid > .c-pulse .pulse-ring { float: left; width: 82px; height: 82px; margin: 0 12px 8px 0; }
 .athlete-grid > .c-pulse .pulse-score { font-size: 24px; }
@@ -591,7 +605,7 @@ html.nx-desktop-shell .athlete-page > main.athlete-dash {
 }
 @container (max-width: 920px) {
   .athlete-grid > .athlete-training, .athlete-grid > .c-pulse { grid-column: span 6; }
-  .athlete-grid > .athlete-skills, .athlete-grid > .athlete-today { grid-column: span 6; }
+  .athlete-grid > .athlete-skills { grid-column: 1 / -1; }
   .athlete-grid > .athlete-consistency { grid-column: 1 / -1; }
 }
 @media (max-width: 800px) {
@@ -609,8 +623,9 @@ html.nx-desktop-shell .athlete-page > main.athlete-dash {
   .ad-donut::after { inset: 20px; }
   .ad-session-list { grid-template-columns: minmax(0, 1fr); }
   .athlete-grid > .athlete-training, .athlete-grid > .c-pulse,
-  .athlete-grid > .athlete-skills, .athlete-grid > .athlete-today,
-  .athlete-grid > .athlete-consistency { grid-column: 1 / -1; }
+  .athlete-grid > .athlete-skills, .athlete-grid > .athlete-consistency { grid-column: 1 / -1; }
+  .athlete-consistency { grid-template-columns: minmax(0, 1fr); }
+  .athlete-consistency > .ad-consistency-activity { grid-column: 1; }
   .athlete-range button { min-height: 44px; }
   .athlete-card-head a, .athlete-text-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   .athlete-grid .week-days { gap: 4px; }
