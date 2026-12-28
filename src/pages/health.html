@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0D17">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles/liquid-amethyst.css">
 <link rel="stylesheet" href="/styles/themes.css">
 <link rel="stylesheet" href="/styles/style.css">
@@ -12,7 +11,6 @@
 <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -338,6 +336,7 @@
 </style>
 <link rel="stylesheet" href="/styles/desktop.css">
 <link rel="stylesheet" href="/styles/training-wellness.css">
+<link rel="stylesheet" href="/styles/wellness.css">
 <script src="/scripts/app.js"></script>
 <script src="/scripts/desktop-shell.js"></script>
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
@@ -356,7 +355,33 @@
   <script src="/scripts/body-data.js" defer></script>
   <script src="/scripts/body-insights.js" defer></script>
 </head>
-<body>
+<body class="wellness-body">
+  <div class="wellness-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="wlSky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+        <radialGradient id="wlSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.55"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.22"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+        <radialGradient id="wlSunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.95"/><stop offset="0.72" class="ad-sun" stop-opacity="0.72"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+        <linearGradient id="wlBeam" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" class="ad-sun-glow" stop-opacity="0.24"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></linearGradient>
+        <linearGradient id="wlMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.35"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+        <linearGradient id="wlForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#wlSky)"/>
+      <g class="ad-stars"><circle cx="180" cy="120" r="1.6"/><circle cx="330" cy="80" r="1.2"/><circle cx="520" cy="170" r="1.8"/><circle cx="700" cy="96" r="1.3"/><circle cx="860" cy="190" r="1.1"/><circle cx="1040" cy="110" r="1.5"/><circle cx="1420" cy="150" r="1.4"/><circle cx="1510" cy="320" r="1.2"/><circle cx="90" cy="310" r="1.2"/></g>
+      <circle cx="1210" cy="300" r="330" fill="url(#wlSunGlow)"/>
+      <circle cx="1210" cy="300" r="132" fill="url(#wlSunDisc)"/>
+      <polygon points="1210,300 1620,1000 880,1000" fill="url(#wlBeam)"/>
+      <path d="M0 560 C150 518 250 486 390 532 C520 575 610 512 760 468 C900 427 1010 476 1150 518 C1290 560 1440 498 1600 462 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-1)"/>
+      <path d="M0 646 C155 600 290 606 430 656 C570 706 690 640 842 608 C992 577 1110 628 1242 658 C1372 688 1492 650 1600 618 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-2)"/>
+      <rect y="520" width="1600" height="260" fill="url(#wlMistGrad)"/>
+      <g fill="none" stroke="var(--ad-track)" stroke-linecap="round"><path d="M-90 800 C280 718 620 792 940 762 C1210 738 1430 692 1690 724" stroke-width="8" opacity="0.48"/><path d="M-90 824 C280 742 620 816 940 786 C1210 762 1430 716 1690 748" stroke-width="2" opacity="0.34"/><path d="M-90 848 C280 766 620 840 940 810 C1210 786 1430 740 1690 772" stroke-width="2" opacity="0.28"/><path d="M-90 872 C280 790 620 864 940 834 C1210 810 1430 764 1690 796" stroke-width="2" opacity="0.2"/></g>
+      <path d="M0 852 C220 786 430 806 660 872 C900 941 1180 898 1600 792 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-3)"/>
+      <path d="M0 922 C270 862 520 902 800 950 C1080 998 1350 936 1600 884 L1600 1000 L0 1000 Z" fill="url(#wlForeGrad)"/>
+      <g fill="none" stroke="var(--ad-light)" stroke-width="2" opacity="0.34"><path d="M242 790 V598"/><path d="M204 610 H280"/><path d="M262 790 V598"/><path d="M224 610 H300"/><path d="M1368 760 V568"/><path d="M1330 580 H1406"/><path d="M1388 760 V568"/><path d="M1350 580 H1426"/></g>
+      <g fill="var(--ad-sun)" opacity="0.5"><circle cx="210" cy="610" r="4"/><circle cx="236" cy="610" r="4"/><circle cx="262" cy="610" r="4"/><circle cx="1336" cy="580" r="4"/><circle cx="1362" cy="580" r="4"/><circle cx="1388" cy="580" r="4"/></g>
+    </svg>
+    <div class="ad-backdrop-veil"></div>
+  </div>
   <!-- PRIMARY HEADER: the single shared navigation on every page -->
   <header class="navbar" data-navbar>
     <a class="logo" href="/" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt="NEXUS logo"></span><span class="logo-text">NEXUS</span></a>
@@ -403,7 +428,8 @@
   <div class="wellness-hero">
     <div class="eyebrow-row">Wellness Hub</div>
     <h1 class="wellness-title">Wellness</h1>
-    <p class="wellness-sub">Your daily view of sleep, habits and recovery.</p>
+    <p class="wellness-insight" id="wellnessInsight">Log sleep, habits and readiness to see your daily signal.</p>
+    <p class="wellness-sub">Sleep, habits, recovery and reflection in one place.</p>
   </div>
   <nav class="tab-nav" aria-label="Wellness sections">
     <button type="button" class="tab-btn" data-tab="sleep" aria-controls="tab-sleep">Sleep</button>
@@ -487,8 +513,10 @@
         </div>
       </div>
       <div class="divider"></div>
-      <div class="card-eyebrow" style="margin-bottom:12px">Muscle soreness <span class="form-hint" style="text-transform:none;letter-spacing:0">(0 = fresh · 5 = wrecked)</span></div>
-      <div class="muscle-grid" id="muscleGrid"></div>
+      <details class="wl-soreness-details">
+        <summary>Adjust soreness by muscle <span class="form-hint" style="text-transform:none;letter-spacing:0">(0 = fresh · 5 = wrecked)</span></summary>
+        <div class="muscle-grid" id="muscleGrid"></div>
+      </details>
       <div class="divider"></div>
       <div class="rating-row"><div class="rating-label">Energy</div><div class="pill-row" id="energyPills" role="group" aria-label="Energy, 1 to 5"></div></div>
       <div class="rating-row"><div class="rating-label">Stress</div><div class="pill-row" id="stressPills" role="group" aria-label="Stress, 1 to 5"></div></div>
@@ -1184,6 +1212,50 @@
     renderSleep();loadTodaySleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
   })();
   if(activeTab==='journal')renderMoodTrendChart();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+  const fmtHrs = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    const hh = Math.floor(n);
+    const mm = Math.round((n - hh) * 60);
+    return mm === 0 ? hh + ' h' : hh + ' h ' + pad2(mm) + ' m';
+  };
+  const latestByDate = (rows) => (Array.isArray(rows) ? rows.filter((r) => r && r.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).pop() : null);
+  function updateInsight() {
+    const host = $('wellnessInsight');
+    if (!host) return;
+    const sleep = latestByDate(read('wellness:sleep'));
+    const recovery = latestByDate(read('wellness:recovery'));
+    const habits = read('wellness:habits');
+    const done = read('wellness:done:' + todayKey());
+    const habitCount = Array.isArray(habits) ? habits.length : 0;
+    const doneCount = Array.isArray(done) && Array.isArray(habits) ? done.filter((id) => habits.some((h) => h && h.id === id)).length : 0;
+    const sleepText = sleep ? fmtHrs(sleep.dur) : '';
+    const score = recovery && Number.isFinite(Number(recovery.score)) ? Math.round(Number(recovery.score)) : null;
+    const age = sleep && sleep.date !== todayKey() ? ' · ' + new Date(sleep.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    let text = 'Log sleep, habits and readiness to see your daily signal.';
+    if (sleepText && score != null) text = sleepText + ' sleep' + age + ' · readiness ' + score + '/100';
+    else if (sleepText) text = sleepText + ' sleep' + age + ' · no recovery check-in yet';
+    else if (score != null) text = 'Readiness ' + score + '/100 · no sleep logged yet';
+    else if (habitCount && doneCount) text = doneCount + ' of ' + habitCount + ' habits done today · log sleep to start';
+    host.textContent = text;
+  }
+  updateInsight();
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('.wellness-main, #ghModal')) setTimeout(updateInsight, 80);
+  }, true);
+  window.addEventListener('storage', updateInsight);
+  window.addEventListener('nexus:sync-complete', updateInsight);
+  window.addEventListener('nexus:sync-deleted', updateInsight);
+  window.addEventListener('nexus:theme-change', updateInsight);
 })();
 </script>
 </body>
