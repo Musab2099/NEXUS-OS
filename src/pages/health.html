@@ -414,31 +414,6 @@
     <button type="button" class="tab-btn" data-tab="intel" aria-controls="tab-intel">Intel</button>
   </nav>
 
-  <div class="gh-modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
-    <div class="gh-modal-card">
-      <div class="gh-modal-head"><div><div class="card-eyebrow">Private source</div><div class="gh-modal-title" id="ghModalTitle">GitHub Health Connection</div><p class="gh-modal-sub">Create a <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noreferrer">fine-grained PAT</a> with <strong>Contents: Read-only</strong> for one private repository. The token stays in this browser and is sent directly to GitHub.</p></div><button class="gh-close" id="ghClose" type="button" aria-label="Close GitHub settings">×</button></div>
-      <div class="gh-status" id="ghModalStatus" hidden></div>
-      <div class="gh-form-grid">
-        <div class="gh-field full"><div class="form-label">Personal access token</div><input class="input" id="ghPat" type="password" autocomplete="off" placeholder="github_pat_…"></div>
-        <div class="gh-field"><div class="form-label">Repository <span class="form-hint">owner/repo</span></div><input class="input" id="ghRepo" placeholder="Musab2099/health-data"></div>
-        <div class="gh-field"><div class="form-label">Branch</div><input class="input" id="ghBranch" placeholder="main"></div>
-        <div class="gh-field full"><div class="form-label">File path</div><input class="input" id="ghPath" placeholder="data/health.json"></div>
-      </div>
-      <div class="divider"></div><div class="card-eyebrow" style="margin-bottom:10px">Field mapping · dot paths supported</div>
-      <div class="gh-form-grid">
-        <div class="gh-field"><div class="form-label">Date</div><input class="input" id="ghFieldDate" placeholder="date"></div>
-        <div class="gh-field"><div class="form-label">Sleep hours</div><input class="input" id="ghFieldSleep" placeholder="sleep_hours"></div>
-        <div class="gh-field"><div class="form-label">HRV</div><input class="input" id="ghFieldHrv" placeholder="hrv"></div>
-        <div class="gh-field"><div class="form-label">Resting HR</div><input class="input" id="ghFieldRhr" placeholder="resting_heart_rate"></div>
-        <div class="gh-field"><div class="form-label">Active calories</div><input class="input" id="ghFieldCalories" placeholder="active_calories"></div>
-        <div class="gh-field"><div class="form-label">Steps</div><input class="input" id="ghFieldSteps" placeholder="steps"></div>
-        <div class="gh-field"><div class="form-label">Cache minutes</div><input class="input" id="ghCache" type="number" min="0" max="10080" placeholder="360"></div>
-      </div>
-      <div class="gh-modal-actions"><button class="btn-primary" id="ghSave" type="button">Save &amp; Connect</button><button class="btn-ghost" id="ghTest" type="button">Test</button><button class="btn-ghost gh-danger" id="ghDisconnect" type="button">Disconnect</button></div>
-      <p class="gh-warning">LocalStorage is readable by scripts running on this origin. Use only a least-privilege read-only token, and disconnect it before sharing this browser profile.</p>
-    </div>
-  </div>
-
   <!-- SLEEP -->
   <div id="tab-sleep" class="tab-panel">
     <section class="card" id="sleepTracker" aria-labelledby="sleepHeadline">
@@ -465,6 +440,7 @@
         </div>
       </div>
       <div class="form-row" style="margin-bottom:14px"><div><div class="form-label">Notes (optional)</div><input type="text" id="slNotes" class="input" placeholder="e.g. woke up twice, vivid dreams…"></div></div>
+      <p class="form-hint" id="slError" role="alert" hidden style="color:var(--red);margin:0 0 12px"></p>
       <button type="button" class="btn-primary" id="slLogBtn" style="width:100%">+ Log Sleep</button>
     </section>
     <section class="card" id="sleepLogs" aria-label="Recent sleep logs">
@@ -552,21 +528,21 @@
       <div style="margin-bottom:12px">
         <div class="form-label" style="margin-bottom:8px">Type</div>
         <div class="type-row" role="group" aria-label="Dream type">
-          <button type="button" class="type-btn on" data-type="lucid">Lucid</button>
-          <button type="button" class="type-btn" data-type="normal">Normal</button>
-          <button type="button" class="type-btn" data-type="vivid">Vivid</button>
-          <button type="button" class="type-btn" data-type="nightmare">Nightmare</button>
+          <button type="button" class="type-btn on" data-type="lucid" aria-pressed="true">Lucid</button>
+          <button type="button" class="type-btn" data-type="normal" aria-pressed="false">Normal</button>
+          <button type="button" class="type-btn" data-type="vivid" aria-pressed="false">Vivid</button>
+          <button type="button" class="type-btn" data-type="nightmare" aria-pressed="false">Nightmare</button>
         </div>
       </div>
       <div style="margin-bottom:12px">
         <div class="form-label" style="margin-bottom:8px">Technique</div>
         <div class="tech-row" role="group" aria-label="Dream technique">
-          <button type="button" class="tech-btn on" data-tech="none">None</button>
-          <button type="button" class="tech-btn" data-tech="MILD">MILD</button>
-          <button type="button" class="tech-btn" data-tech="WILD">WILD</button>
-          <button type="button" class="tech-btn" data-tech="WBTB">WBTB</button>
-          <button type="button" class="tech-btn" data-tech="SSILD">SSILD</button>
-          <button type="button" class="tech-btn" data-tech="FILD">FILD</button>
+          <button type="button" class="tech-btn on" data-tech="none" aria-pressed="true">None</button>
+          <button type="button" class="tech-btn" data-tech="MILD" aria-pressed="false">MILD</button>
+          <button type="button" class="tech-btn" data-tech="WILD" aria-pressed="false">WILD</button>
+          <button type="button" class="tech-btn" data-tech="WBTB" aria-pressed="false">WBTB</button>
+          <button type="button" class="tech-btn" data-tech="SSILD" aria-pressed="false">SSILD</button>
+          <button type="button" class="tech-btn" data-tech="FILD" aria-pressed="false">FILD</button>
         </div>
       </div>
       <div class="form-row" style="margin-bottom:12px"><div><div class="form-label">Title</div><input type="text" id="dreamTitle" class="input" placeholder="Flying over Tokyo…"></div></div>
@@ -594,8 +570,9 @@
       </div>
       <div class="j-meta"><span id="jDateLabel"></span><span class="j-wc" id="jWordCount">0 words</span></div>
       <textarea class="input journal-ta" id="journalTA" placeholder="Wins, lessons, random thoughts, goals… just write." aria-label="Journal entry"></textarea>
-      <div style="display:flex;align-items:center;margin-top:10px">
-        <button type="button" class="btn-primary" id="jSaveBtn">Save Entry</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn-primary" id="jSaveBtn" disabled>Save Entry</button>
+        <button type="button" class="btn-ghost gh-danger" id="jDeleteBtn" disabled>Delete</button>
         <span class="autosave" id="jAutosave"></span>
       </div>
     </section>
@@ -653,6 +630,31 @@
 
   <div class="attr">// wellness hub · local logs stay in your browser · GitHub health intel is read-only</div>
 </main>
+
+<div class="gh-modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
+  <div class="gh-modal-card">
+    <div class="gh-modal-head"><div><div class="card-eyebrow">Private source</div><div class="gh-modal-title" id="ghModalTitle">GitHub Health Connection</div><p class="gh-modal-sub">Create a <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noreferrer">fine-grained PAT</a> with <strong>Contents: Read-only</strong> for one private repository. The token stays in this browser and is sent directly to GitHub.</p></div><button class="gh-close" id="ghClose" type="button" aria-label="Close GitHub settings">×</button></div>
+    <div class="gh-status" id="ghModalStatus" hidden></div>
+    <div class="gh-form-grid">
+      <div class="gh-field full"><div class="form-label">Personal access token</div><input class="input" id="ghPat" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+      <div class="gh-field"><div class="form-label">Repository <span class="form-hint">owner/repo</span></div><input class="input" id="ghRepo" placeholder="Musab2099/health-data"></div>
+      <div class="gh-field"><div class="form-label">Branch</div><input class="input" id="ghBranch" placeholder="main"></div>
+      <div class="gh-field full"><div class="form-label">File path</div><input class="input" id="ghPath" placeholder="data/health.json"></div>
+    </div>
+    <div class="divider"></div><div class="card-eyebrow" style="margin-bottom:10px">Field mapping · dot paths supported</div>
+    <div class="gh-form-grid">
+      <div class="gh-field"><div class="form-label">Date</div><input class="input" id="ghFieldDate" placeholder="date"></div>
+      <div class="gh-field"><div class="form-label">Sleep hours</div><input class="input" id="ghFieldSleep" placeholder="sleep_hours"></div>
+      <div class="gh-field"><div class="form-label">HRV</div><input class="input" id="ghFieldHrv" placeholder="hrv"></div>
+      <div class="gh-field"><div class="form-label">Resting HR</div><input class="input" id="ghFieldRhr" placeholder="resting_heart_rate"></div>
+      <div class="gh-field"><div class="form-label">Active calories</div><input class="input" id="ghFieldCalories" placeholder="active_calories"></div>
+      <div class="gh-field"><div class="form-label">Steps</div><input class="input" id="ghFieldSteps" placeholder="steps"></div>
+      <div class="gh-field"><div class="form-label">Cache minutes</div><input class="input" id="ghCache" type="number" min="0" max="10080" placeholder="360"></div>
+    </div>
+    <div class="gh-modal-actions"><button class="btn-primary" id="ghSave" type="button">Save &amp; Connect</button><button class="btn-ghost" id="ghTest" type="button">Test</button><button class="btn-ghost gh-danger" id="ghDisconnect" type="button">Disconnect</button></div>
+    <p class="gh-warning">LocalStorage is readable by scripts running on this origin. Use only a least-privilege read-only token, and disconnect it before sharing this browser profile.</p>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -726,11 +728,12 @@
   const getSleepLogs=()=>{const v=get('wellness:sleep');return Array.isArray(v)?v:[];};
   const setSleepLogs=v=>set('wellness:sleep',v);
   let sleepQ=3;
+  let sleepTouched=false;
   const stars=document.querySelectorAll('.star');
   function litStars(v){sleepQ=v;stars.forEach(s=>s.classList.toggle('lit',+s.dataset.v<=v));}
   litStars(3);
   stars.forEach(s=>{
-    s.addEventListener('click',()=>litStars(+s.dataset.v));
+    s.addEventListener('click',()=>{sleepTouched=true;litStars(+s.dataset.v);});
     s.addEventListener('mouseover',()=>stars.forEach(st=>st.classList.toggle('lit',+st.dataset.v<=+s.dataset.v)));
   });
   $('starRow').addEventListener('mouseleave',()=>litStars(sleepQ));
@@ -739,11 +742,29 @@
     const[bh,bm]=bed.split(':').map(Number);const[wh,wm]=wake.split(':').map(Number);
     let bMins=bh*60+bm,wMins=wh*60+wm;if(wMins<=bMins)wMins+=1440;return(wMins-bMins)/60;
   }
+  function setSleepError(msg){const el=$('slError');if(!el)return;el.textContent=msg||'';el.hidden=!msg;}
+  function defaultSleepForm(){sleepTouched=false;$('slBed').value='23:00';$('slWake').value='07:00';litStars(3);$('slNotes').value='';setSleepError('');}
+  function loadTodaySleep(force){
+    if(sleepTouched&&!force)return;
+    const t=getSleepLogs().find(l=>l&&l.date===today());
+    if(!t){defaultSleepForm();return;}
+    $('slBed').value=t.bed||'23:00';
+    $('slWake').value=t.wake||'07:00';
+    const q=Number(t.q);litStars(q>0?Math.max(1,Math.min(5,Math.round(q))):3);
+    $('slNotes').value=t.notes||'';
+    setSleepError('');
+  }
+  ['slBed','slWake'].forEach(id=>$(id).addEventListener('input',()=>{sleepTouched=true;setSleepError('');}));
+  $('slNotes').addEventListener('input',()=>{sleepTouched=true;});
   $('slLogBtn').addEventListener('click',()=>{
-    const bed=$('slBed').value,wake=$('slWake').value;if(!bed||!wake)return;
+    sleepTouched=true;
+    const bed=$('slBed').value,wake=$('slWake').value;
+    if(!bed||!wake){setSleepError('Choose both a bed time and a wake time.');return;}
+    if(bed===wake){setSleepError('Bed and wake time must differ.');return;}
+    setSleepError('');
     const logs=getSleepLogs().filter(l=>l&&l.date!==today());
     logs.unshift({id:Date.now(),date:today(),bed,wake,dur:Math.round(calcDur(bed,wake)*100)/100,q:sleepQ,notes:$('slNotes').value.trim()});
-    setSleepLogs(logs);$('slNotes').value='';renderSleep();
+    setSleepLogs(logs);renderSleep();
   });
 
   let sleepChart=null;
@@ -779,7 +800,7 @@
     if(!logs.length){list.innerHTML='<div class="empty">No sleep logged yet.</div>';return;}
     list.innerHTML=logs.slice(0,7).map(l=>`<div class="sleep-row"><div class="sleep-date-cell">${esc(fmtDate(l.date))}</div><div class="sleep-hrs">${esc(fmtHrs(l.dur))}</div><div class="sleep-time">${esc(l.bed||'')} → ${esc(l.wake||'')}${l.notes?' · '+esc(l.notes):''}</div><div class="sleep-stars" aria-label="${esc((Number(l.q)||0)+' of 5 stars')}">${'⭐'.repeat(Math.max(0,Math.min(5,Number(l.q)||0)))}</div><button type="button" class="del-btn" data-id="${esc(l.id)}" aria-label="Delete sleep log">×</button></div>`).join('');
   }
-  $('sleepList').addEventListener('click',e=>{const b=e.target.closest('.del-btn');if(!b)return;setSleepLogs(getSleepLogs().filter(l=>String(l.id)!==b.dataset.id));renderSleep();});
+  $('sleepList').addEventListener('click',e=>{const b=e.target.closest('.del-btn');if(!b)return;const logs=getSleepLogs();const target=logs.find(l=>String(l.id)===b.dataset.id);if(!confirm('Delete this sleep log?'))return;setSleepLogs(logs.filter(l=>String(l.id)!==b.dataset.id));if(target&&target.date===today())defaultSleepForm();renderSleep();});
 
   /* HABITS */
   const DEFAULT_HABITS=[{id:'h_water',icon:'💧',name:'Drink 2L water'},{id:'h_stretch',icon:'🤸',name:'Morning stretch'},{id:'h_sun',icon:'☀️',name:'Get sunlight 10+ min'},{id:'h_phone',icon:'📵',name:'No phone 1hr before bed'},{id:'h_read',icon:'📚',name:'Read 15+ min'},{id:'h_shower',icon:'🚿',name:'Cold shower'}];
@@ -830,7 +851,7 @@
       setDone(today(),done);
       checkHabitsXPSynergy(getHabits(), done);
     }
-    else{setHabits(getHabits().filter(h=>h.id!==id));}renderHabits();
+    else{const target=getHabits().find(h=>h.id===id);if(!confirm(`Delete habit${target?': '+target.name:''}?`))return;setHabits(getHabits().filter(h=>h.id!==id));}renderHabits();
   });
   $('habitAddBtn').addEventListener('click',()=>{
     const icon=$('habitIcon').value.trim()||'✅';const name=$('habitName').value.trim();if(!name)return;
@@ -841,7 +862,7 @@
   /* RECOVERY */
   const MUSCLES=['Chest','Back','Shoulders','Arms','Legs','Core'];
   const muscleKey=m=>m.toLowerCase();
-  function recDefaults(){const out={soreness:{},energy:3,stress:2};MUSCLES.forEach(m=>out.soreness[muscleKey(m)]=0);return out;}
+  function recDefaults(){const out={soreness:{},energy:null,stress:null};MUSCLES.forEach(m=>out.soreness[muscleKey(m)]=0);return out;}
   let rec=recDefaults();
   let recTouched=false;
   const mGrid=$('muscleGrid');
@@ -850,10 +871,10 @@
     mGrid.insertAdjacentHTML('beforeend',`<div class="muscle-block"><div class="muscle-top"><span class="muscle-name">${m}</span><span class="muscle-val" id="mv-${k}">0</span></div><input type="range" class="slider" min="0" max="5" value="0" data-m="${k}" aria-label="${m} soreness"></div>`);
   });
   mGrid.addEventListener('input',e=>{const sl=e.target.closest('.slider');if(!sl)return;rec.soreness[sl.dataset.m]=+sl.value;$('mv-'+sl.dataset.m).textContent=sl.value;recTouched=true;refreshRing();});
-  function buildPills(cid,dk){const el=$(cid);el.innerHTML=Array.from({length:5},(_,i)=>`<button type="button" class="r-pill ${i+1===rec[dk]?'on':''}" data-v="${i+1}" data-k="${dk}" aria-pressed="${i+1===rec[dk]}">${i+1}</button>`).join('');}
+  function buildPills(cid,dk){const el=$(cid);el.innerHTML=Array.from({length:5},(_,i)=>{const on=rec[dk]!=null&&i+1===rec[dk];return`<button type="button" class="r-pill ${on?'on':''}" data-v="${i+1}" data-k="${dk}" aria-pressed="${on}">${i+1}</button>`;}).join('');}
   buildPills('energyPills','energy');buildPills('stressPills','stress');
   ['energyPills','stressPills'].forEach(cid=>{$(cid).addEventListener('click',e=>{const p=e.target.closest('.r-pill');if(!p)return;rec[p.dataset.k]=+p.dataset.v;$(cid).querySelectorAll('.r-pill').forEach(pp=>{const on=+pp.dataset.v===rec[p.dataset.k];pp.classList.toggle('on',on);pp.setAttribute('aria-pressed',String(on));});recTouched=true;refreshRing();});});
-  function calcScore(){const avgS=Object.values(rec.soreness).reduce((a,b)=>a+b,0)/MUSCLES.length;return Math.round((5-avgS)/5*30+rec.energy/5*40+(6-rec.stress)/5*30);}
+  function calcScore(){const avgS=Object.values(rec.soreness).reduce((a,b)=>a+b,0)/MUSCLES.length;const energy=rec.energy??3,stress=rec.stress??2;return Math.round((5-avgS)/5*30+energy/5*40+(6-stress)/5*30);}
   function showPlaceholder(){
     $('ringScore').textContent='—';
     $('ringArc').style.strokeDashoffset='251.2';
@@ -874,7 +895,7 @@
     /* No ratings yet: never store or show a fabricated score. */
     if(!recTouched){btn.textContent='Add a rating first';setTimeout(()=>{btn.textContent="Save Today's Recovery";},1500);return;}
     const score=calcScore();const logs=get('wellness:recovery')||[];
-    const filtered=logs.filter(l=>l&&l.date!==today());filtered.unshift({date:today(),soreness:{...rec.soreness},energy:rec.energy,stress:rec.stress,score});
+    const filtered=logs.filter(l=>l&&l.date!==today());filtered.unshift({date:today(),soreness:{...rec.soreness},energy:rec.energy??3,stress:rec.stress??2,score});
     set('wellness:recovery',filtered);renderRecHist();
     window.dispatchEvent(new Event('nexus:body-data-change'));
     btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent="Save Today's Recovery";},1500);
@@ -894,7 +915,7 @@
     if(!t){if(!recTouched){resetRecInputs();showPlaceholder();}return;}
     const sor=t.soreness||{};
     MUSCLES.forEach(m=>{const k=muscleKey(m),v=Math.max(0,Math.min(5,Number(sor[k])||0));rec.soreness[k]=v;const sl=mGrid.querySelector(`[data-m="${k}"]`);if(sl)sl.value=v;const mv=$('mv-'+k);if(mv)mv.textContent=String(v);});
-    rec.energy=+t.energy||3;rec.stress=+t.stress||2;buildPills('energyPills','energy');buildPills('stressPills','stress');recTouched=true;refreshRing();
+    const storedEnergy=t.energy==null||t.energy===''?NaN:Number(t.energy);const storedStress=t.stress==null||t.stress===''?NaN:Number(t.stress);rec.energy=Number.isFinite(storedEnergy)?storedEnergy:null;rec.stress=Number.isFinite(storedStress)?storedStress:null;buildPills('energyPills','energy');buildPills('stressPills','stress');recTouched=true;refreshRing();
   }
 
   /* DREAMS */
@@ -921,7 +942,7 @@
   $('dreamList').addEventListener('click',e=>{
     const more=e.target.closest('[data-act="more"]');
     if(more){dreamsExpanded=!dreamsExpanded;renderDreams();return;}
-    const b=e.target.closest('.del-btn');if(!b)return;setDreams(getDreams().filter(d=>String(d.id)!==b.dataset.id));renderDreams();
+    const b=e.target.closest('.del-btn');if(!b)return;if(!confirm('Delete this dream?'))return;setDreams(getDreams().filter(d=>String(d.id)!==b.dataset.id));renderDreams();
   });
 
   /* Reality checks disclosure preference */
@@ -937,12 +958,58 @@
   function syncMoodButtons(){
     document.querySelectorAll('.mood-btn').forEach(b=>{const on=b.dataset.mood===jMood;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   }
-  function loadTodayJournal(){const j=getJournal().find(e=>e&&e.date===today());if(!j)return;$('journalTA').value=j.content||'';jMood=j.mood||null;syncMoodButtons();updateWC();}
+  function updateJournalButtons(){
+    const content=$('journalTA').value.trim();
+    const hasToday=getJournal().some(e=>e&&e.date===today());
+    $('jSaveBtn').disabled=!content;
+    $('jDeleteBtn').disabled=!hasToday;
+  }
+  function setAutosave(text,saved){
+    $('jAutosave').textContent=text||'';
+    $('jAutosave').className=saved?'autosave saved':'autosave';
+  }
+  function clearJournalEditor(){
+    clearTimeout(jTimer);jTimer=null;
+    $('journalTA').value='';jMood=null;syncMoodButtons();updateWC();setAutosave('');updateJournalButtons();
+  }
+  function loadTodayJournal(){
+    const j=getJournal().find(e=>e&&e.date===today());
+    clearTimeout(jTimer);jTimer=null;
+    if(!j){clearJournalEditor();return;}
+    $('journalTA').value=j.content||'';jMood=j.mood||null;syncMoodButtons();updateWC();setAutosave('');updateJournalButtons();
+  }
   $('moodRow').addEventListener('click',e=>{const b=e.target.closest('.mood-btn');if(!b)return;jMood=b.dataset.mood;syncMoodButtons();});
   function updateWC(){const t=$('journalTA').value.trim();$('jWordCount').textContent=t?t.split(/\s+/).length+' words':'0 words';}
-  $('journalTA').addEventListener('input',()=>{updateWC();clearTimeout(jTimer);$('jAutosave').textContent='saving…';$('jAutosave').className='autosave';jTimer=setTimeout(saveJournal,1800);});
-  function saveJournal(){const content=$('journalTA').value.trim();if(!content)return;const j=getJournal().filter(e=>e&&e.date!==today());j.unshift({date:today(),mood:jMood,content,ts:Date.now()});setJournal(j);$('jAutosave').textContent='✓ saved';$('jAutosave').className='autosave saved';renderJHist();if(activeTab==='journal')renderMoodTrendChart();}
-  $('jSaveBtn').addEventListener('click',()=>{clearTimeout(jTimer);saveJournal();const btn=$('jSaveBtn');btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent='Save Entry';},1200);});
+  $('journalTA').addEventListener('input',()=>{
+    updateWC();clearTimeout(jTimer);jTimer=null;
+    const content=$('journalTA').value.trim();
+    updateJournalButtons();
+    if(!content){setAutosave('');return;}
+    setAutosave('saving…',false);
+    jTimer=setTimeout(saveJournal,1800);
+  });
+  function saveJournal(){
+    clearTimeout(jTimer);jTimer=null;
+    const content=$('journalTA').value.trim();
+    if(!content){setAutosave('');updateJournalButtons();return false;}
+    const j=getJournal().filter(e=>e&&e.date!==today());
+    j.unshift({date:today(),mood:jMood,content,ts:Date.now()});setJournal(j);
+    setAutosave('✓ saved',true);renderJHist();updateJournalButtons();
+    if(activeTab==='journal')renderMoodTrendChart();
+    return true;
+  }
+  $('jSaveBtn').addEventListener('click',()=>{
+    clearTimeout(jTimer);jTimer=null;
+    if(!saveJournal())return;
+    const btn=$('jSaveBtn');btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent='Save Entry';},1200);
+  });
+  $('jDeleteBtn').addEventListener('click',()=>{
+    if(!confirm("Delete today's journal entry?"))return;
+    clearTimeout(jTimer);jTimer=null;
+    setJournal(getJournal().filter(e=>e&&e.date!==today()));
+    clearJournalEditor();renderJHist();
+    if(activeTab==='journal')renderMoodTrendChart();
+  });
   function renderJHist(){
     const all=getJournal();const past=all.filter(e=>e&&e.date!==today());const el=$('jHist');
     const countEl=$('journalCount');
@@ -953,7 +1020,7 @@
       return`<div class="j-entry" data-date="${esc(e.date)}"><div class="j-entry-head"><span class="j-mood" title="${esc(m.label)}">${esc(m.emoji)}<span class="sr-only"> ${esc(m.label)}</span></span><span class="j-date">${esc(fmtDate(e.date))}</span><button type="button" class="del-btn" data-date="${esc(e.date)}" aria-label="Delete journal entry">×</button></div><div class="j-preview">${esc(e.content||'')}</div></div>`;
     }).join('');
   }
-  $('jHist').addEventListener('click',e=>{const del=e.target.closest('.del-btn[data-date]');if(del){setJournal(getJournal().filter(x=>x&&x.date!==del.dataset.date));renderJHist();renderMoodTrendChart();return;}const entry=e.target.closest('.j-entry');if(entry)entry.classList.toggle('expanded');});
+  $('jHist').addEventListener('click',e=>{const del=e.target.closest('.del-btn[data-date]');if(del){if(!confirm('Delete this journal entry?'))return;setJournal(getJournal().filter(x=>x&&x.date!==del.dataset.date));renderJHist();renderMoodTrendChart();updateJournalButtons();return;}const entry=e.target.closest('.j-entry');if(entry)entry.classList.toggle('expanded');});
 
   /* ===== 30-DAY MOOD TREND CHART ===== */
   function renderMoodTrendChart(){
@@ -1079,7 +1146,7 @@
   });
 
   /* INIT */
-  renderSleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
+  renderSleep();loadTodaySleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
 
   /* Another device deleted wellness data: sync.js removed the local copies, so
      redraw from storage. The journal editor is only refilled when the journal
@@ -1087,7 +1154,7 @@
   window.addEventListener('nexus:sync-deleted',function(event){
     var keys=event&&event.detail&&Array.isArray(event.detail.keys)?event.detail.keys:[];
     if(!keys.length||keys.indexOf('wellness:recovery')!==-1)recTouched=false;
-    renderSleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();
+    renderSleep();if(!keys.length||keys.indexOf('wellness:sleep')!==-1)loadTodaySleep(true);renderHabits();loadTodayRec();renderRecHist();renderDreams();
     if(!keys.length||keys.indexOf('wellness:journal')!==-1){
       loadTodayJournal();renderJHist();
       if(activeTab==='journal')renderMoodTrendChart();
@@ -1114,7 +1181,7 @@
         });
       }catch(error){console.warn('[NEXUS wellness] hydration failed for '+k,error);}
     }
-    renderSleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
+    renderSleep();loadTodaySleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
   })();
   if(activeTab==='journal')renderMoodTrendChart();
 })();

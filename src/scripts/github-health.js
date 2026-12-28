@@ -460,7 +460,7 @@
 
   async function load(force) {
     const config = getConfig();
-    if (!config) { renderEmpty('Connect your health repo'); return; }
+    if (!config) { setStatus(''); renderEmpty('Connect your health repo'); return; }
     if (force) root.localStorage.removeItem(CACHE_KEY);
     const cache = readCache();
     if (!force && cacheIsFresh(config, cache)) { render(cache.data, true, cache.ts); return; }
@@ -526,6 +526,7 @@
   }
 
   function disconnect() {
+    if (!confirm('Disconnect GitHub Health and delete the stored PAT and cache?')) return;
     clearStoredData(); updateConnectionUi(false); hideConfigModal(); renderEmpty('Connect your health repo'); setStatus('Disconnected. The PAT and local cache were removed.', 'ok');
   }
 
