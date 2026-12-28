@@ -780,3 +780,62 @@ html[data-theme="midnight"] :is(.glass, .athlete-card, .card, .today-card, .gym-
 @media (max-width: 760px) {
   html[data-theme="midnight"] body { background-attachment: scroll !important; background-position: center top !important; }
 }
+
+/* Athlete dashboard scenic backdrop, glass and muscle-map tokens.
+   Every value derives from the theme palette tokens above. */
+:root,
+[data-theme="midnight"] {
+  --ad-backdrop-opacity: .68;
+  --ad-backdrop-filter: saturate(1.06);
+  --ad-sky-1: color-mix(in srgb, var(--a1) 36%, var(--bg));
+  --ad-sky-2: color-mix(in srgb, var(--a2) 18%, var(--bg));
+  --ad-sky-3: color-mix(in srgb, var(--bg) 88%, var(--card-2));
+  --ad-sun: color-mix(in srgb, var(--a1) 62%, var(--t1));
+  --ad-sun-glow: var(--a1);
+  --ad-mist: color-mix(in srgb, var(--t1) 52%, var(--a1));
+  --ad-ridge-1: color-mix(in srgb, var(--bg) 72%, var(--a2));
+  --ad-ridge-2: color-mix(in srgb, var(--bg) 82%, var(--a1));
+  --ad-ridge-3: color-mix(in srgb, var(--bg) 88%, var(--t2));
+  --ad-fore-1: color-mix(in srgb, var(--bg) 82%, var(--card-2));
+  --ad-fore-2: var(--bg);
+  --ad-track: color-mix(in srgb, var(--a1) 55%, var(--bg));
+  --ad-light: var(--a1);
+  --ad-veil: linear-gradient(180deg, color-mix(in srgb, var(--bg) 12%, transparent), color-mix(in srgb, var(--bg) 40%, transparent));
+  --ad-surface: color-mix(in srgb, var(--card) 78%, transparent);
+  --ad-surface-solid: color-mix(in srgb, var(--card) 92%, var(--bg));
+  --ad-card-border: var(--border);
+  --ad-card-shadow: var(--shadow);
+  --ad-blur: blur(20px) saturate(140%);
+  --ad-hairline: color-mix(in srgb, var(--border) 72%, transparent);
+  --ad-body-fill: color-mix(in srgb, var(--t2) 12%, transparent);
+  --ad-body-stroke: color-mix(in srgb, var(--t2) 34%, transparent);
+  --ad-detail: color-mix(in srgb, var(--t2) 40%, transparent);
+  --ad-muscle-0: color-mix(in srgb, var(--t2) 12%, transparent);
+  --ad-muscle-1: color-mix(in srgb, var(--a1) 28%, transparent);
+  --ad-muscle-2: color-mix(in srgb, var(--a1) 58%, transparent);
+  --ad-muscle-3: var(--a1);
+  --ad-muscle-stroke: color-mix(in srgb, var(--border) 85%, transparent);
+}
+[data-theme="arctic-white"] {
+  --ad-backdrop-opacity: .56;
+  --ad-backdrop-filter: saturate(1.02);
+  --ad-sky-1: color-mix(in srgb, var(--a1) 20%, var(--bg));
+  --ad-sky-2: color-mix(in srgb, var(--a3) 16%, var(--bg));
+  --ad-sky-3: color-mix(in srgb, var(--bg) 90%, white);
+  --ad-ridge-1: color-mix(in srgb, var(--a1) 18%, var(--bg));
+  --ad-ridge-2: color-mix(in srgb, var(--a1) 12%, var(--bg));
+  --ad-ridge-3: color-mix(in srgb, var(--a1) 24%, var(--bg));
+  --ad-fore-1: color-mix(in srgb, var(--a1) 30%, var(--bg));
+  --ad-fore-2: color-mix(in srgb, var(--a1) 38%, var(--bg));
+  --ad-surface: color-mix(in srgb, var(--card) 84%, transparent);
+  --ad-card-shadow: var(--shadow);
+  --ad-muscle-1: color-mix(in srgb, var(--a1) 26%, transparent);
+  --ad-muscle-2: color-mix(in srgb, var(--a1) 52%, transparent);
+  --ad-muscle-3: var(--a1);
+}
+[data-theme="lock-in"] {
+  --ad-backdrop-opacity: .62;
+  --ad-blur: blur(16px) saturate(130%);
+  --ad-surface: color-mix(in srgb, var(--card) 88%, transparent);
+  --ad-card-border: var(--border);
+}

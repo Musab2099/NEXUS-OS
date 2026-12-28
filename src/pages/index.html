@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D17">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles/themes.css">
 <link rel="stylesheet" href="/styles/style.css">
 
@@ -1062,9 +1061,37 @@ body{
 <script src="/scripts/desktop-keys.js" defer></script>
 <script src="/scripts/mobile-nav.js" defer></script>
 </head>
-<body>
+<body class="athlete-body">
 
-<div class="page">
+<!-- Full-bleed scenic training backdrop, tinted by theme tokens. -->
+<div class="athlete-backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <linearGradient id="adSky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+      <radialGradient id="adSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.55"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.22"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+      <radialGradient id="adSunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.95"/><stop offset="0.72" class="ad-sun" stop-opacity="0.72"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+      <linearGradient id="adBeam" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" class="ad-sun-glow" stop-opacity="0.24"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></linearGradient>
+      <linearGradient id="adMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.35"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+      <linearGradient id="adForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#adSky)"/>
+    <g class="ad-stars"><circle cx="180" cy="120" r="1.6"/><circle cx="330" cy="80" r="1.2"/><circle cx="520" cy="170" r="1.8"/><circle cx="700" cy="96" r="1.3"/><circle cx="860" cy="190" r="1.1"/><circle cx="1040" cy="110" r="1.5"/><circle cx="1420" cy="150" r="1.4"/><circle cx="1510" cy="320" r="1.2"/><circle cx="90" cy="310" r="1.2"/></g>
+    <circle cx="1210" cy="300" r="330" fill="url(#adSunGlow)"/>
+    <circle cx="1210" cy="300" r="132" fill="url(#adSunDisc)"/>
+    <polygon points="1210,300 1620,1000 880,1000" fill="url(#adBeam)"/>
+    <path d="M0 560 C150 518 250 486 390 532 C520 575 610 512 760 468 C900 427 1010 476 1150 518 C1290 560 1440 498 1600 462 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-1)"/>
+    <path d="M0 646 C155 600 290 606 430 656 C570 706 690 640 842 608 C992 577 1110 628 1242 658 C1372 688 1492 650 1600 618 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-2)"/>
+    <rect y="520" width="1600" height="260" fill="url(#adMistGrad)"/>
+    <g fill="none" stroke="var(--ad-track)" stroke-linecap="round"><path d="M-90 800 C280 718 620 792 940 762 C1210 738 1430 692 1690 724" stroke-width="8" opacity="0.48"/><path d="M-90 824 C280 742 620 816 940 786 C1210 762 1430 716 1690 748" stroke-width="2" opacity="0.34"/><path d="M-90 848 C280 766 620 840 940 810 C1210 786 1430 740 1690 772" stroke-width="2" opacity="0.28"/><path d="M-90 872 C280 790 620 864 940 834 C1210 810 1430 764 1690 796" stroke-width="2" opacity="0.2"/></g>
+    <path d="M0 852 C220 786 430 806 660 872 C900 941 1180 898 1600 792 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-3)"/>
+    <path d="M0 922 C270 862 520 902 800 950 C1080 998 1350 936 1600 884 L1600 1000 L0 1000 Z" fill="url(#adForeGrad)"/>
+    <g fill="none" stroke="var(--ad-light)" stroke-width="2" opacity="0.34"><path d="M242 790 V598"/><path d="M204 610 H280"/><path d="M262 790 V598"/><path d="M224 610 H300"/><path d="M1368 760 V568"/><path d="M1330 580 H1406"/><path d="M1388 760 V568"/><path d="M1350 580 H1426"/></g>
+    <g fill="var(--ad-sun)" opacity="0.5"><circle cx="210" cy="610" r="4"/><circle cx="236" cy="610" r="4"/><circle cx="262" cy="610" r="4"/><circle cx="1336" cy="580" r="4"/><circle cx="1362" cy="580" r="4"/><circle cx="1388" cy="580" r="4"/></g>
+  </svg>
+  <div class="ad-backdrop-veil"></div>
+</div>
+
+<div class="page athlete-page">
   <!-- PRIMARY HEADER: the single shared navigation on every page -->
   <header class="navbar" data-navbar>
     <a class="logo" href="/" aria-label="NEXUS home">
@@ -1115,13 +1142,111 @@ body{
   <div class="orb orb-3"></div>
 </div>
 
-  <main class="dash-layout" aria-label="NEXUS dashboard">
+  <main class="dash-layout athlete-dash" aria-label="NEXUS dashboard">
   <!-- ── GREETING ── -->
-  <header class="greeting reveal d0">
+  <header class="greeting ad-headline reveal d0">
+    <p class="ad-kicker"><span>Training OS</span><span class="ad-kicker-sep" aria-hidden="true">/</span><span id="adDate">—</span></p>
     <p class="greeting-time"><span id="greeting-time">Good morning</span> <time id="athleteDate"></time></p>
-    <h1 class="greeting-h1">Athlete <span class="name">overview.</span></h1>
+    <h1 class="greeting-h1 ad-title"><span class="ad-greeting" id="adGreeting">Good morning,</span> <span class="name">Athlete.</span></h1>
     <p class="greeting-sub" id="greetingSub"><span id="greetingGoals">—</span></p>
+    <p class="ad-context" id="adContext">Loading your last 28 days…</p>
   </header>
+
+  <div class="ad-grid">
+    <section class="ad-card glass ad-map-card" data-widget="muscle-map" aria-labelledby="muscleMapTitle">
+      <div class="ad-card-head">
+        <div><p class="ad-eyebrow">Training map · 28 days</p><h2 class="ad-card-title" id="muscleMapTitle">Working sets by muscle</h2></div>
+        <div class="ad-map-total"><strong id="mapTotal">0</strong><span>working sets · <span id="mapSessions">0 sessions</span></span></div>
+      </div>
+      <div class="ad-heat-legend" aria-label="Heatmap levels by working sets in 28 days">
+        <span class="ad-heat-label">28-day load</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-0" aria-hidden="true"></i>0</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-1" aria-hidden="true"></i>1–15</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-2" aria-hidden="true"></i>16–39</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-3" aria-hidden="true"></i>40+</span>
+      </div>
+      <div class="ad-map-body">
+        <div class="ad-map-figures">
+          <figure class="ad-map-figure">
+            <svg class="ad-map-svg" viewBox="0 0 200 400" role="img" aria-labelledby="frontMapTitle">
+              <title id="frontMapTitle">Front body view: working sets by muscle over the last 28 days</title>
+              <g class="ad-body-outline"><ellipse cx="100" cy="36" rx="18" ry="22"/><path d="M90 54 H110 L116 70 C126 74 133 86 137 110 L143 178 C140 190 132 196 128 200 L130 250 L124 338 C122 344 110 344 108 338 L100 260 L92 338 C90 344 78 344 76 338 L70 250 L72 200 C68 196 60 190 57 178 L63 110 C67 86 74 74 84 70 Z"/></g>
+              <path class="muscle-region" data-muscle="Shoulders" d="M84 72 C74 74 67 84 64 100 C70 106 80 104 84 96 L92 78 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Shoulders" d="M116 72 C126 74 133 84 136 100 C130 106 120 104 116 96 L108 78 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Chest" d="M97 78 L86 78 C78 80 73 89 74 101 C79 108 90 110 98 105 Z"><title>Chest</title></path>
+              <path class="muscle-region" data-muscle="Chest" d="M103 78 L114 78 C122 80 127 89 126 101 C121 108 110 110 102 105 Z"><title>Chest</title></path>
+              <path class="muscle-region" data-muscle="Core" d="M83 112 L117 112 L114 148 L110 172 L100 178 L90 172 L86 148 Z"><title>Core</title></path>
+              <path class="muscle-region" data-muscle="Biceps" d="M64 104 C56 110 53 124 53 138 C59 143 67 140 70 134 L76 112 Z"><title>Biceps</title></path>
+              <path class="muscle-region" data-muscle="Biceps" d="M136 104 C144 110 147 124 147 138 C141 143 133 140 130 134 L124 112 Z"><title>Biceps</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M52 144 C46 156 43 174 45 190 C51 196 58 193 61 187 L69 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M148 144 C154 156 157 174 155 190 C149 196 142 193 139 187 L131 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Quads" d="M84 184 C76 197 71 223 71 252 L92 254 L98 204 Z"><title>Quads</title></path>
+              <path class="muscle-region" data-muscle="Quads" d="M116 184 C124 197 129 223 129 252 L108 254 L102 204 Z"><title>Quads</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M75 260 C74 283 76 307 81 335 C85 341 92 340 94 334 C95 307 94 282 92 260 Z"><title>Calves</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M125 260 C126 283 124 307 119 335 C115 341 108 340 106 334 C105 307 106 282 108 260 Z"><title>Calves</title></path>
+              <g class="ad-muscle-detail"><path d="M100 114 V176"/><path d="M85 132 H115"/><path d="M87 152 H113"/><path d="M72 100 C76 98 80 98 84 100"/><path d="M116 100 C120 98 124 98 128 100"/></g>
+            </svg>
+            <figcaption>Front</figcaption>
+          </figure>
+          <figure class="ad-map-figure">
+            <svg class="ad-map-svg" viewBox="0 0 200 400" role="img" aria-labelledby="backMapTitle">
+              <title id="backMapTitle">Back body view: working sets by muscle over the last 28 days</title>
+              <g class="ad-body-outline"><ellipse cx="100" cy="36" rx="18" ry="22"/><path d="M90 54 H110 L116 70 C126 74 133 86 137 110 L143 178 C140 190 132 196 128 200 L130 250 L124 338 C122 344 110 344 108 338 L100 260 L92 338 C90 344 78 344 76 338 L70 250 L72 200 C68 196 60 190 57 178 L63 110 C67 86 74 74 84 70 Z"/></g>
+              <path class="muscle-region" data-muscle="Shoulders" d="M84 72 C74 74 67 84 64 100 C70 106 80 104 84 96 L91 80 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Shoulders" d="M116 72 C126 74 133 84 136 100 C130 106 120 104 116 96 L109 80 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Back" d="M96 79 L86 78 C78 81 73 90 74 101 C76 118 85 136 99 148 Z"><title>Back</title></path>
+              <path class="muscle-region" data-muscle="Back" d="M104 79 L114 78 C122 81 127 90 126 101 C124 118 115 136 101 148 Z"><title>Back</title></path>
+              <path class="muscle-region" data-muscle="Triceps" d="M64 104 C56 110 53 125 53 139 C59 144 67 141 71 135 L77 112 Z"><title>Triceps</title></path>
+              <path class="muscle-region" data-muscle="Triceps" d="M136 104 C144 110 147 125 147 139 C141 144 133 141 129 135 L123 112 Z"><title>Triceps</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M52 144 C46 156 43 174 45 190 C51 196 58 193 61 187 L69 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M148 144 C154 156 157 174 155 190 C149 196 142 193 139 187 L131 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Glutes" d="M99 158 C87 159 75 168 74 184 C75 198 85 207 99 204 Z"><title>Glutes</title></path>
+              <path class="muscle-region" data-muscle="Glutes" d="M101 158 C113 159 125 168 126 184 C125 198 115 207 101 204 Z"><title>Glutes</title></path>
+              <path class="muscle-region" data-muscle="Hamstrings" d="M98 208 C89 220 80 239 78 257 L94 260 L100 214 Z"><title>Hamstrings</title></path>
+              <path class="muscle-region" data-muscle="Hamstrings" d="M102 208 C111 220 120 239 122 257 L106 260 L100 214 Z"><title>Hamstrings</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M76 266 C72 287 74 310 81 337 C86 343 93 341 95 334 C96 310 94 286 92 266 Z"><title>Calves</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M124 266 C128 287 126 310 119 337 C114 343 107 341 105 334 C104 310 106 286 108 266 Z"><title>Calves</title></path>
+              <g class="ad-muscle-detail"><path d="M100 78 V204"/><path d="M78 120 C86 128 92 134 99 138"/><path d="M122 120 C114 128 108 134 101 138"/></g>
+            </svg>
+            <figcaption>Back</figcaption>
+          </figure>
+        </div>
+        <ul class="ad-muscle-list" id="muscleLegend" aria-label="Muscle working sets and last trained dates"></ul>
+      </div>
+      <p class="ad-muscle-detail-line" id="muscleDetail" aria-live="polite">Select a muscle to see its load.</p>
+      <p class="ad-map-note" id="muscleMapNote">Loading your last 28 days…</p>
+    </section>
+
+    <aside class="ad-card glass ad-body-card" data-widget="body-stats" aria-labelledby="bodyStatsTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">Recovery &amp; load</p><h2 class="ad-card-title" id="bodyStatsTitle">Body stats</h2></div></div>
+      <div class="ad-body-grid">
+        <dl class="ad-metric ad-metric--weight"><dt>Bodyweight</dt><dd><span class="ad-metric-value"><strong id="bodyWeight">—</strong><span class="ad-unit">kg</span></span><span class="ad-metric-meta" id="bodyWeightMeta">No weight logged</span><div class="ad-weight-trend" id="weightTrend" role="img" aria-label="Bodyweight trend"></div><button type="button" class="ad-mini-btn" id="weightSheetOpen" aria-haspopup="dialog" aria-controls="weightSheetBg" aria-expanded="false">Log weight</button></dd></dl>
+        <dl class="ad-metric"><dt>Sleep</dt><dd><span class="ad-metric-value"><strong id="bodySleep">—</strong><span class="ad-unit">h</span></span><span class="ad-metric-meta" id="bodySleepMeta">No sleep logged</span></dd></dl>
+        <dl class="ad-metric"><dt>Recovery</dt><dd><span class="ad-metric-value"><strong id="bodyRecovery">—</strong><span class="ad-unit">/100</span></span><span class="ad-metric-meta" id="bodyRecoveryMeta">No check-in logged</span></dd></dl>
+        <dl class="ad-metric"><dt>Working sets</dt><dd><span class="ad-metric-value"><strong id="bodyTraining">0</strong><span class="ad-unit">28d</span></span><span class="ad-metric-meta" id="bodyTrainingMeta">No sessions · 28 days</span></dd></dl>
+        <dl class="ad-metric"><dt>HRV</dt><dd><span class="ad-metric-value"><strong id="bodyHrv">—</strong><span class="ad-unit">ms</span></span><span class="ad-metric-meta" id="bodyHrvMeta">No import cache</span></dd></dl>
+        <dl class="ad-metric"><dt>Resting HR</dt><dd><span class="ad-metric-value"><strong id="bodyRhr">—</strong><span class="ad-unit">bpm</span></span><span class="ad-metric-meta" id="bodyRhrMeta">No import cache</span></dd></dl>
+      </div>
+      <p class="ad-body-note">Recovery is your own check-in, not HRV-derived. HRV and resting HR come only from your local health import cache. <a href="/health">Open Wellness &rarr;</a></p>
+    </aside>
+
+    <section class="ad-card glass ad-strength-card" data-widget="strength" aria-labelledby="strengthTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">Strength</p><h2 class="ad-card-title" id="strengthTitle">Best effort &amp; volume</h2><p class="ad-card-sub" id="strengthHeadline">No working sets yet.</p></div></div>
+      <div id="strengthBars" class="ad-bars" role="img" aria-label="8-week training volume"></div>
+      <p class="ad-map-note" id="strengthNote">Estimated 1RM uses the Epley formula. Volume is shown for the last 8 weeks.</p>
+    </section>
+
+    <section class="ad-card glass ad-mix-card" data-widget="training-mix" aria-labelledby="mixTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">28-day split</p><h2 class="ad-card-title" id="mixTitle">Training mix</h2></div></div>
+      <div class="ad-mix-layout"><div id="trainingMixDonut" class="ad-donut" role="img" aria-label="Working sets by muscle group"><span>No sets</span></div><ul id="trainingMixLegend" class="ad-mix-legend"></ul></div>
+      <p class="ad-map-note">Share of working sets by muscle group over the last 28 days.</p>
+    </section>
+
+    <section class="ad-card glass ad-recent-card" data-widget="recent-sessions" aria-labelledby="recentTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">Training history</p><h2 class="ad-card-title" id="recentTitle">Recent sessions</h2></div><a class="ad-inline-link" href="/gym">Open Gym ↗</a></div>
+      <div id="recentSessions" class="ad-session-list"></div>
+    </section>
+  </div>
 
   <div class="athlete-grid">
     <section class="athlete-card athlete-training" id="athleteTraining" aria-labelledby="athleteTrainingTitle">
@@ -1230,21 +1355,6 @@ body{
         <div class="ring-remaining" id="dayRingRemaining">—</div>
         <div class="ring-hours" id="ringHoursLabel">8:00 AM – 12:00 AM window</div>
       </div>
-    </article>
-
-    <!-- ── GOALS ── -->
-    <!-- GOALS — 2 col -->
-    <article class="glass card c-goals reveal d2" id="goals-section" aria-label="Goals module">
-      <div class="card-top">
-        <span class="card-eyebrow">Goals</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-goals"></use></svg></span>
-      </div>
-      <h2 class="card-h" id="goalsCardTitle">Active Goals</h2>
-      <p class="card-sub" id="goalsCardSub">Loading…</p>
-      <div id="goalsCardBars"></div>
-      <div class="div"></div>
-      <div class="stats" id="goalsCardStats"></div>
-      <button type="button" class="btn-primary manage-goals-btn" id="manageGoalsBtn">Manage Goals &rarr;</button>
     </article>
 
     <!-- ── WELLNESS ── -->
@@ -1373,23 +1483,43 @@ body{
           <div class="meta-list" id="nexusStats"></div>
         </article>
 
-        <!-- ── LONG TERM GOALS SECTION ── -->
-        <div class="ltg-block" id="ltgSectionEye">
-          <div class="section-eye">Long-term goals</div>
-          <div class="ltg-card" id="ltgCard">
-            <div class="ltg-header">
-              <div class="ltg-eyebrow" id="ltgEyebrow">Goals</div>
-              <button type="button" class="ltg-add-btn" id="ltgAddBtn" aria-label="Add a goal">+</button>
-            </div>
-            <ul id="ltgList" class="ltg-list"></ul>
-            <div id="ltgEmpty" class="ltg-empty">No long-term goals yet — tap + to add one.</div>
-          </div>
-        </div>
       </div>
     </details>
 
   </div></details>
+
+  <!-- ── GOALS FOOTER ── -->
+  <section class="ad-card glass ad-goals c-goals" id="goals-section" aria-labelledby="goalsCardTitle">
+    <div class="ad-goals-head">
+      <div class="ad-goals-copy"><p class="ad-eyebrow">Goals</p><h2 class="ad-card-title" id="goalsCardTitle">Active Goals</h2><p class="ad-card-sub" id="goalsCardSub">Loading…</p></div>
+      <div class="ad-goals-stats stats" id="goalsCardStats"></div>
+      <button type="button" class="ad-btn primary manage-goals-btn" id="manageGoalsBtn">Manage goals</button>
+    </div>
+    <div class="ad-goals-body">
+      <div class="ad-goals-bars" id="goalsCardBars"></div>
+      <div class="ltg-block" id="ltgSectionEye"><div class="ltg-inner" id="ltgCard">
+        <div class="ltg-header"><div class="ltg-eyebrow" id="ltgEyebrow">Goals</div><button type="button" class="ltg-add-btn" id="ltgAddBtn" aria-label="Add a goal">+</button></div>
+        <ul id="ltgList" class="ltg-list"></ul>
+        <div id="ltgEmpty" class="ltg-empty">No long-term goals yet — tap + to add one.</div>
+      </div></div>
+    </div>
+  </section>
   </main>
+
+  <!-- WEIGHT SHEET -->
+  <div class="ad-sheet-bg" id="weightSheetBg" role="dialog" aria-modal="true" aria-labelledby="weightSheetTitle" hidden>
+    <form class="ad-sheet" id="weightForm" novalidate>
+      <div class="ad-sheet-head">
+        <div><p class="ad-eyebrow">Bodyweight</p><h2 class="modal-title" id="weightSheetTitle">Log weight</h2></div>
+        <button type="button" class="ad-sheet-close" id="weightSheetCancel" aria-label="Close weight sheet">×</button>
+      </div>
+      <p class="modal-sub">Adds a new entry to your measurements. To correct a day, log it again — the latest entry for that date wins.</p>
+      <div class="ad-field"><label for="weightInput">Weight (kg)</label><input type="number" id="weightInput" inputmode="decimal" min="20" max="400" step="0.1" placeholder="e.g. 82.4" autocomplete="off"></div>
+      <div class="ad-field"><label for="weightDateInput">Date</label><input type="date" id="weightDateInput"></div>
+      <p class="ad-error" id="weightError" role="alert" hidden></p>
+      <div class="modal-actions"><button type="button" class="modal-btn" id="weightSheetDismiss">Cancel</button><button type="submit" class="modal-btn primary" id="weightSaveBtn">Save weight</button></div>
+    </form>
+  </div>
 
   <!-- WAKE/SLEEP MODAL -->
   <div class="modal-bg" id="timeModalBg">
@@ -2469,7 +2599,7 @@ body{
     const nx = window.NexusSync;
     if (!nx) return Promise.resolve();
     dashboardHydration = (async function () {
-    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:dreams', 'wellness:journal', 'facescan_last_scan', 'facescan_history_v1'];
+    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'gym_measurements_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:journal', 'facescan_last_scan', 'facescan_history_v1'];
     await Promise.all(KEYS.map(async key => {
       try { await nx.load(key); }
       catch (error) { console.warn('[NEXUS dashboard] load failed for ' + key, error); }
@@ -2480,7 +2610,7 @@ body{
         catch (error) { console.warn('[NEXUS dashboard] habit history load failed for ' + day, error); }
     }));
     if (window.NexusWorkoutStore && typeof window.NexusWorkoutStore.load === 'function') {
-      const recentWorkoutDays = Array.from({ length: 14 }, (_, i) => shiftDateKey(dateToKey(new Date()), -i));
+      const recentWorkoutDays = Array.from({ length: 28 }, (_, i) => shiftDateKey(dateToKey(new Date()), -i));
       await Promise.all(recentWorkoutDays.map(day => window.NexusWorkoutStore.load(day).catch(error => { console.warn('[NEXUS dashboard] workout load failed for ' + day, error); return null; })));
     }
     loadWorkoutLogsFromLocalStorage();
