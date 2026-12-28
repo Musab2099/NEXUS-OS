@@ -7,7 +7,7 @@
    Layout (>= 1280, 12 columns):
      row 1: greeting (7) + quick actions (5)
      rows 2-3: pulse (8) + today column (4: day ring row 2, week strip row 3)
-     row 4: goals (4) + grind (3) + gym (5)
+     row 4: goals (4) + gym (8)
      row 5: wellness (4) + calisthenics (4) + brain (4)
      row 6: more stats (collapsed details, full width)
 
@@ -94,13 +94,8 @@
     grid-row: 4;
   }
 
-  html.nx-desktop-shell .dash-layout > .c-grind {
-    grid-column: 5 / span 3;
-    grid-row: 4;
-  }
-
   html.nx-desktop-shell .dash-layout > .c-gym {
-    grid-column: 8 / span 5;
+    grid-column: 5 / span 8;
     grid-row: 4;
   }
 
@@ -216,12 +211,7 @@
     }
 
     html.nx-desktop-shell .dash-layout > .c-goals {
-      grid-column: 1 / span 3;
-      grid-row: 4;
-    }
-
-    html.nx-desktop-shell .dash-layout > .c-grind {
-      grid-column: 4 / span 3;
+      grid-column: 1 / span 6;
       grid-row: 4;
     }
 

@@ -70,13 +70,15 @@ test.describe('Layer 4 — gym tracker', () => {
     await button.click();
     await expect(button).not.toContainText(/Mark workout done/i);
 
-    const logs = await page.evaluate(() => {
-      const parsed = JSON.parse(localStorage.getItem('grind_log_v1') || '{}');
-      return parsed.logs || [];
-    });
-    const awarded = logs.filter((l) => l.xp === 50 && l.date === TODAY);
-    expect(awarded, 'exactly one +50 XP workout log for today').toHaveLength(1);
-    expect(awarded[0].cat).toBe('fitness');
+    const state = () => page.evaluate(() => ({
+      totalXP: window.NexusStats.fromStorage(localStorage, new Date('2026-03-15T10:30:00')).totalXP,
+      events: window.NexusEvents.all().filter((e) => e.module === 'gym' && e.type === 'workout_bonus' && e.meta && e.meta.date === '2026-03-15').length,
+      grindLog: localStorage.getItem('grind_log_v1'),
+    }));
+    const awarded = await state();
+    expect(awarded.totalXP, 'exactly one +50 XP workout bonus for today').toBe(50);
+    expect(awarded.events, 'one workout bonus event for today').toBe(1);
+    expect(awarded.grindLog, 'no new Grind Log write').toBeNull();
 
     const doneMap = await page.evaluate(() => JSON.parse(localStorage.getItem('ibrahim_gym_done') || '{}'));
     expect(doneMap[TODAY]).toBeGreaterThanOrEqual(1);
@@ -84,11 +86,10 @@ test.describe('Layer 4 — gym tracker', () => {
     // Undo + redo must not duplicate the award.
     await button.click();
     await button.click();
-    const logsAfter = await page.evaluate(() => {
-      const parsed = JSON.parse(localStorage.getItem('grind_log_v1') || '{}');
-      return parsed.logs || [];
-    });
-    expect(logsAfter.filter((l) => l.xp === 50 && l.date === TODAY)).toHaveLength(1);
+    const afterRedo = await state();
+    expect(afterRedo.totalXP).toBe(50);
+    expect(afterRedo.events).toBe(1);
+    expect(afterRedo.grindLog).toBeNull();
 
     expect(gateway.writes.some((w) => w.key === 'ibrahim_gym_done')).toBe(true);
   });
@@ -186,96 +187,42 @@ test.describe('Layer 4 — live-workout flow', () => {
   });
 });
 
-// ─── Grind log ───────────────────────────────────────────────────────────────
+// ─── Grind log removed ───────────────────────────────────────────────────────
 
-test.describe('Layer 4 — grind log', () => {
-  test('logging a task through the form persists and renders the total', async ({ deterministic }) => {
+test.describe('Layer 4 — grind log removed', () => {
+  test('legacy XP still drives rank/OVR and the old page redirects home', async ({ deterministic }) => {
     const { page } = deterministic;
+    await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 9000, cat: 'code', date: '2026-03-14', ts: 1 }] })));
+
     await openPage({ page }, '/grind');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.greeting-h1')).toBeVisible();
+    await expect(page.locator('a.nav-link[data-route="grind"]')).toHaveCount(0);
+    await expect(page.locator('#grindTotalXP')).toHaveCount(0);
 
-    await page.locator('#taskInput').fill('Deterministic deep work');
-    await page.locator('#xpInput').fill('30');
-    await page.locator('#logAddBtn').click();
-
-    await expect(page.locator('#xpTotal')).toHaveText('30');
-    await expect(page.locator('#rankName')).not.toHaveText('');
-
-    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('grind_log_v1') || '{}'));
-    expect(stored.logs).toHaveLength(1);
-    expect(stored.logs[0]).toMatchObject({ name: 'Deterministic deep work', xp: 30, date: TODAY });
-
-    await page.reload({ waitUntil: 'load' });
-    await expect(page.locator('#xpTotal')).toHaveText('30');
-  });
-
-  test.describe('seeded XP totals', () => {
-    test('14-day bars and category breakdown expose values as screen-reader lists', async ({ deterministic }) => {
-      const { page } = deterministic;
-      await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [
-        { name: 'Deep work', xp: 60, cat: 'focus', date: '2026-03-15', ts: 2 },
-        { name: 'Study block', xp: 40, cat: 'study', date: '2026-03-14', ts: 1 },
-      ] })));
-      await openPage({ page }, '/grind');
-
-      const srHist = page.locator('#histSrList');
-      await expect(srHist).toHaveCount(1);
-      await expect(srHist.locator('li')).toHaveCount(14);
-      await expect(srHist).toContainText('Mar 15: 60 XP');
-      await expect(srHist).toContainText('Mar 14: 40 XP');
-      await expect(page.locator('#histBarRow')).toHaveAttribute('aria-hidden', 'true');
-
-      const srBreak = page.locator('#catBreakdownSr');
-      await expect(srBreak).toHaveCount(1);
-      await expect(srBreak.locator('li')).toHaveCount(2);
-      await expect(srBreak).toContainText('Focus: 60 XP (60% of total)');
-      await expect(srBreak).toContainText('Study: 40 XP (40% of total)');
-      await expect(page.locator('#catBreakdown')).toHaveAttribute('aria-hidden', 'true');
-    });
-
-    test('diamond-boundary XP renders rank + next-rank labels exactly', async ({ deterministic }) => {
-      const { page } = deterministic;
-      // 6999 XP → still one rank below max; progress bar shows remaining XP.
-      await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 6999, cat: 'code', date: '2026-03-14', ts: 1 }] })));
-      await openPage({ page }, '/grind');
-      await expect(page.locator('#xpTotal')).toHaveText('6,999');
-      const right = await page.locator('#xpBarRight').textContent();
-      expect(right).toBe('1 XP to Diamond I');
-    });
-
-    test('max rank shows "Top rank reached" and the dashboard mirrors totals', async ({ deterministic }) => {
-      const { page } = deterministic;
-      await page.addInitScript(() => localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'work', xp: 9000, cat: 'code', date: '2026-03-14', ts: 1 }] })));
-
-      await openPage({ page }, '/grind');
-      await expect(page.locator('#xpTotal')).toHaveText('9,000');
-      await expect(page.locator('#xpBarRight')).toHaveText('Top rank reached');
-
-      await openPage({ page }, '/');
     await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
-      await expect(page.locator('#ovrTotalXp')).toHaveText('9,000 XP earned');
-      await expect(page.locator('#grindTotalXP')).toHaveText('9,000');
-      await expect(page.locator('#ovrNextRank')).toHaveText('Top rank reached');
-    });
+    await expect(page.locator('#ovrTotalXp')).toHaveText('9,000 XP earned');
+    await expect(page.locator('#ovrNextRank')).toHaveText('Top rank reached');
   });
 });
 
 // ─── Command palette actions ──────────────────────────────────────────────────
 
 test.describe('Layer 4 — command palette actions', () => {
-  test('palette logs +30 focus XP and exposes the chime engine', async ({ deterministic }) => {
+  test('removed Grind Log and Deep Work commands are gone; chime engine stays', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
     await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     expect(await page.evaluate(() => typeof window.nexusChime)).toBe('function');
 
     await page.keyboard.press('Control+k');
-    await page.locator('.nx-command-search input').fill('30 xp');
-    await page.locator('.nx-command-item:has-text("Log 30 XP Deep Work")').click();
+    await page.locator('.nx-command-search input').fill('deep work');
+    await expect(page.locator('.nx-command-item:has-text("Log 30 XP Deep Work")')).toHaveCount(0);
+    await page.locator('.nx-command-search input').fill('grind');
+    await expect(page.locator('.nx-command-item:has-text("Open Grind Log")')).toHaveCount(0);
+    await page.keyboard.press('Escape');
 
-    const logs = await page.evaluate(() => JSON.parse(localStorage.getItem('grind_log_v1')).logs);
-    expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({ name: 'Deep Work', xp: 30, cat: 'focus', date: TODAY });
-    await expect(page.locator('#nexusToast')).toContainText('+30 XP');
+    expect(await page.evaluate(() => localStorage.getItem('grind_log_v1'))).toBeNull();
   });
 
   test('backup export downloads every data key and import restores only allowlisted keys', async ({ deterministic }) => {
@@ -384,20 +331,23 @@ test.describe('Layer 4 — wellness habits', () => {
     for (let i = 0; i < 6; i += 1) await checks.nth(i).click();
     await expect(page.locator('#habitTitle')).toHaveText(/6 \/ 6 done today/);
 
-    const readLogs = () =>
-      page.evaluate(() => {
-        const parsed = JSON.parse(localStorage.getItem('grind_log_v1') || '{}');
-        return parsed.logs || [];
-      });
+    const readState = () => page.evaluate(() => ({
+      totalXP: window.NexusStats.fromStorage(localStorage, new Date('2026-03-15T10:30:00')).totalXP,
+      grindLog: localStorage.getItem('grind_log_v1'),
+      bonusEvents: window.NexusEvents.all().filter((e) => e.module === 'habits' && e.type === 'habit_bonus').length,
+    }));
+    const afterAllDone = await readState();
+    expect(afterAllDone.totalXP, 'one +25 XP habit bonus for today').toBe(25);
+    expect(afterAllDone.grindLog, 'no new Grind Log write').toBeNull();
+    expect(afterAllDone.bonusEvents, 'one habit bonus event for today').toBe(1);
 
-    const synergy = (await readLogs()).filter((l) => /All daily habits/.test(l.name || ''));
-    expect(synergy, 'one +25 XP synergy log for today').toHaveLength(1);
-    expect(synergy[0]).toMatchObject({ xp: 25, cat: 'focus', date: TODAY });
-
-    // Toggle everything off and back on: the day-latched XP key must hold.
+    // Toggle everything off and back on: derived bonus and event stay exactly once.
     for (let i = 0; i < 6; i += 1) await checks.nth(i).click();
     for (let i = 0; i < 6; i += 1) await checks.nth(i).click();
-    expect((await readLogs()).filter((l) => /All daily habits/.test(l.name || ''))).toHaveLength(1);
+    const afterRetoggle = await readState();
+    expect(afterRetoggle.totalXP).toBe(25);
+    expect(afterRetoggle.grindLog).toBeNull();
+    expect(afterRetoggle.bonusEvents).toBe(1);
   });
 
   test.describe('streak across midnight (frozen clock)', () => {
@@ -631,8 +581,8 @@ test.describe('Layer 4 — rank-up moment', () => {
   test('a new rank celebrates once and does not replay on re-render', async ({ deterministic }) => {
     const { page } = deterministic;
     await page.addInitScript(seedRankGain);
-    await openPage({ page }, '/grind');
-    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await openPage({ page }, '/');
+    await expect(page.locator('#ovrRank')).toContainText('Opal II');
     await expect(page.locator('#rankUpPop')).toBeVisible();
     await expect(page.locator('#rankUpPop')).toContainText('Opal II');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_rank_seen_v1')).index)).toBe(1);
@@ -643,15 +593,15 @@ test.describe('Layer 4 — rank-up moment', () => {
       window.dispatchEvent(new Event('nexus-progression-change'));
     });
     await expect(page.locator('#rankUpPop')).toHaveCount(0);
-    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await expect(page.locator('#ovrRank')).toContainText('Opal II');
   });
 
   test('reduced motion records the rank without an animation', async ({ deterministic }) => {
     const { page } = deterministic;
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(seedRankGain);
-    await openPage({ page }, '/grind');
-    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await openPage({ page }, '/');
+    await expect(page.locator('#ovrRank')).toContainText('Opal II');
     await expect(page.locator('#rankUpPop')).toHaveCount(0);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexus_rank_seen_v1')).index)).toBe(1);
   });
@@ -664,8 +614,8 @@ test.describe('Layer 4 — rank-up moment', () => {
       localStorage.setItem('grind_log_v1', JSON.stringify({ logs: [{ name: 'Deep work', xp: 600, cat: 'focus', date: '2026-03-15', ts: 1 }] }));
       localStorage.setItem('nexus_rank_seen_v1', JSON.stringify({ index: 1, name: 'Opal II' }));
     });
-    await openPage({ page }, '/grind');
-    await expect(page.locator('#rankName')).toHaveText('Opal II');
+    await openPage({ page }, '/');
+    await expect(page.locator('#ovrRank')).toContainText('Opal II');
     await expect(page.locator('#rankUpPop')).toHaveCount(0);
   });
 });
@@ -846,8 +796,7 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     await openPage({ page }, '/');
     await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     await expect(page.locator('#gymDayName')).toHaveText('Arms + Aesthetics');
-    await expect(page.locator('#grindXPFill')).toHaveCSS('width', /.+px/);
-    expect(await page.locator('#grindXPFill').evaluate(el => el.style.width)).toBe('25%');
+    await expect(page.locator('#grindTotalXP')).toHaveCount(0);
     await expect(page.locator('#caliSkills')).toContainText('Planche Lean');
     await expect(page.locator('#caliSkills')).toContainText('Full Front Lever');
     await expect(page.locator('#caliSkills')).toContainText('Back Lever');
@@ -1018,7 +967,6 @@ test.describe('Layer 4 — navigation and routing', () => {
     { url: '/', title: /NEXUS|Dashboard|Home/i },
     { url: '/health', title: /Wellness|Health/i },
     { url: '/gym', title: /Calisthenics Strength — NEXUS/ },
-    { url: '/grind', title: /Grind/i },
     { url: '/skills', title: /Skills|Progress|Calisthenics/i },
     { url: '/brain', title: /Brain — NEXUS/i },
   ];

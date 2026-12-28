@@ -417,29 +417,6 @@
     return Math.max(1, 40 - (value.length - q.length));
   }
 
-  function paletteDateKey(date) {
-    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-  }
-
-  function logDeepWorkXP() {
-    var key = 'grind_log_v1';
-    var store;
-    try { store = JSON.parse(window.localStorage.getItem(key)) || {}; } catch (error) { store = {}; }
-    if (!store || typeof store !== 'object' || Array.isArray(store)) store = {};
-    var logs = Array.isArray(store.logs) ? store.logs.slice() : [];
-    var now = new Date();
-    logs.push({ name: 'Deep Work', xp: 30, cat: 'focus', date: paletteDateKey(now), ts: now.getTime() });
-    store.logs = logs;
-    if (window.NexusSync && typeof window.NexusSync.save === 'function') {
-      window.NexusSync.save(key, store).catch(function (error) { console.warn('[NEXUS palette] XP sync failed', error); });
-    } else {
-      try { window.localStorage.setItem(key, JSON.stringify(store)); }
-      catch (error) { throw new Error('Browser storage is full. XP was not logged.'); }
-    }
-    if (typeof window.nexusChime === 'function') window.nexusChime();
-    return '+30 XP logged · Deep Work';
-  }
-
   function exportBackup() {
     if (!window.NEXUS_BACKUP) throw new Error('Backup engine is unavailable.');
     var result = window.NEXUS_BACKUP.exportJSON();
@@ -484,10 +461,8 @@
       { label: 'Open Gym Tracker', hint: 'Strength and progress', icon: '◇', href: '/gym.html', keys: 'gym tracker strength' },
       { label: 'Start Workout', hint: 'Live workout mode', icon: '▶', href: '/live-workout.html', keys: 'start workout live session' },
       { label: 'Check Skills', hint: 'Calisthenics progressions', icon: '✦', href: '/progression-tab.html', keys: 'skills calisthenics planche handstand' },
-      { label: 'Open Grind Log', hint: 'XP and daily output', icon: 'ϟ', href: '/grind-log.html', keys: 'grind log xp productivity' },
       { label: 'Open Brain', hint: 'Neural map & daily prompt', icon: '🧠', href: '/brain', keys: 'brain neural prompt streak focus body people create habits' },
       { label: 'Weekly Check-in', hint: 'FaceScan AI', icon: '◉', href: '/facescan.html', keys: 'facescan face scan check in check-in' },
-      { label: 'Log 30 XP Deep Work', hint: 'Grind Log · focus', icon: '+', run: logDeepWorkXP, keys: 'xp grind deep work focus 30 log' },
       { label: 'Audio Chime & Haptics Test', hint: 'Play the crystal bell', icon: '♪', run: testChime, keys: 'chime audio sound bell haptics test' },
       { label: 'Export All Data (JSON)', hint: 'Download a full backup', icon: '⇩', run: exportBackup, keys: 'backup export json download data save' },
       { label: 'Import Data from JSON File', hint: 'Restore from a backup', icon: '⇧', run: importBackup, keys: 'restore import json backup data load' }

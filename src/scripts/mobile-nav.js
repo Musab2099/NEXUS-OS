@@ -47,7 +47,6 @@
       '/health': 'wellness', '/health.html': 'wellness',
       '/gym': 'gym', '/gym.html': 'gym',
       '/skills': 'calisthenics', '/progression-tab.html': 'calisthenics',
-      '/grind': 'grind', '/grind-log.html': 'grind',
       '/brain': 'brain', '/brain.html': 'brain',
       '/facescan.html': 'facescan', '/facescan': 'facescan',
       '/live-workout.html': 'live-workout', '/live-workout': 'live-workout'

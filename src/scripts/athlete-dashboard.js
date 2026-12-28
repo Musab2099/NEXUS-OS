@@ -75,12 +75,7 @@
       const count = habits.filter(h => Array.isArray(done) && done.includes(h.id)).length;
       todayRows.append(text('p', 'Habits · ' + count + ' / ' + habits.length + ' completed', 'athlete-today-line'));
     } else todayRows.append(text('p', 'No habits set up yet', 'athlete-today-line'));
-    const grind = read('grind_log_v1', {});
     const events = window.NexusEvents?.all() || [];
-    const logs = Array.isArray(grind.logs) ? grind.logs.filter(l => l && l.date === today) : [];
-    const grindEvents = events.filter(e => e.module === 'grind' && e.meta?.date === today);
-    const count = grindEvents.length || logs.length;
-    todayRows.append(text('p', count ? count + ' Grind Log ' + (count === 1 ? 'entry' : 'entries') + ' today' : 'No Grind Log entries today', 'athlete-today-line'));
     const dates = new Set();
     Object.entries(gym).forEach(([key, value]) => {
       const match = key.match(/^done_\d+_(\d{4}-\d{2}-\d{2})$/);

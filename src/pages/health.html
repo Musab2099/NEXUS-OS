@@ -371,7 +371,6 @@
         <a href="/health" class="nav-link active" data-route="wellness" aria-current="page" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
         <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
         <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
-        <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
         <span class="nav-group-label" id="nx-group-mind">Mind</span>
@@ -798,13 +797,12 @@
     if (localStorage.getItem(xpKey)) return;
     try {
       localStorage.setItem(xpKey, '1');
-      let S = {};
-      try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch (e) {}
-      if (!Array.isArray(S.logs)) S.logs = [];
-      if (S.logs.some(log => log && log.date === today() && /All daily habits/.test(log.name || ''))) return;
-      S.logs.push({ name: 'All daily habits → grind XP synergy', xp: 25, cat: 'focus', date: today(), ts: Date.now() });
-      set('grind_log_v1', S);
-      if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(S.logs[S.logs.length - 1]));
+      // The +25 bonus is derived from wellness:done:<date>; append the audit
+      // event only. Legacy Grind logs are read only, never written.
+      if (window.NexusEvents) {
+        const event = window.NexusEvents.eventFromLog({ name: 'All daily habits → grind XP synergy', xp: 25, cat: 'focus', date: today(), ts: Date.now() });
+        if (event) window.NexusEvents.appendLocal(event);
+      }
       window.dispatchEvent(new Event('storage'));
       if (typeof window.nexusChime === 'function') window.nexusChime();
     } catch (e) {}

@@ -24,18 +24,25 @@ test('built worker precaches every shipped asset and removes only obsolete NEXUS
     const name = (await caches.keys()).find(k => /^nexus-[a-f0-9]{20}$/.test(k));
     return (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname);
   });
-  for (const path of ['/index.html', '/gym.html', '/health.html', '/skills/index.html', '/grind/index.html', '/brain/index.html', '/offline.html', '/scripts/nexus-stats.js', '/scripts/events.js', '/scripts/brain-store.js', '/vendor/chart.umd.js']) expect(assets).toContain(path);
+  for (const path of ['/index.html', '/gym.html', '/health.html', '/skills/index.html', '/brain/index.html', '/offline.html', '/scripts/nexus-stats.js', '/scripts/events.js', '/scripts/brain-store.js', '/vendor/chart.umd.js']) expect(assets).toContain(path);
+  // Removed Grind Log page and its redirect stubs are never precached.
+  for (const path of ['/grind-log.html', '/grind/index.html']) expect(assets).not.toContain(path);
+  expect(assets.some((path) => /grind/i.test(path))).toBe(false);
 });
 
 test('fresh offline clean routes, cached reload and unknown-page fallback work', async ({ page, context }) => {
   await install(page);
   await context.setOffline(true);
-  for (const route of ['/gym', '/health', '/skills', '/grind']) {
+  for (const route of ['/gym', '/health', '/skills']) {
     await page.goto(route);
     await expect(page.locator('header[data-navbar]')).toBeVisible();
   }
+  await page.goto('/');
   await page.reload();
-  await expect(page.locator('#taskInput')).toBeVisible();
+  await expect(page.locator('.greeting-h1')).toBeVisible();
+  // An old offline Grind bookmark never gets cached Grind HTML: it falls back to the offline page.
+  await page.goto('/grind');
+  await expect(page.locator('.offline-card')).toBeVisible();
   await page.goto('/not-precached');
   await expect(page.locator('.offline-card')).toBeVisible();
   await context.setOffline(false);
@@ -94,12 +101,42 @@ test('redirected document navigation remains usable with an active worker', asyn
   await expect(page.locator('.day-tab')).toHaveCount(4);
 });
 
+test('old Grind Log HTML is gone from caches and /grind redirects to the dashboard', async ({ page }) => {
+  await page.goto('/');
+  // Simulate an older worker cache that still held the removed Grind Log page.
+  await page.evaluate(async () => {
+    const old = await caches.open('nexus-old-grind-cache');
+    await old.put('/grind/index.html', new Response('<!DOCTYPE html><html><body><h1>Grind Log</h1><input id="taskInput"></body></html>', { headers: { 'Content-Type': 'text/html' } }));
+  });
+  await install(page);
+  expect(await page.evaluate(() => caches.keys())).not.toContain('nexus-old-grind-cache');
+  for (const path of ['/grind/index.html', '/grind-log.html', '/grind']) {
+    const cached = await page.evaluate(async (url) => {
+      const match = await caches.match(url);
+      if (!match) return null;
+      const text = await match.text();
+      return { hasTaskInput: text.includes('taskInput'), hasGrindTitle: /<h1>Grind Log<\/h1>/.test(text) };
+    }, path);
+    if (cached) {
+      expect(cached.hasTaskInput).toBe(false);
+      expect(cached.hasGrindTitle).toBe(false);
+    }
+  }
+  await page.goto('/grind');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.greeting-h1')).toBeVisible();
+  await page.goto('/grind-log.html');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.greeting-h1')).toBeVisible();
+});
+
 test('manifest and install icons are served with valid metadata', async ({ request }) => {
   const response = await request.get('/manifest.json');
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
   expect(manifest.start_url).toBe('/');
   expect(manifest.display).toBe('standalone');
+  expect(manifest.description).not.toMatch(/grind/i);
   for (const icon of manifest.icons) {
     const image = await request.get(icon.src);
     expect(image.ok()).toBe(true);

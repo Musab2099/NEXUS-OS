@@ -160,7 +160,6 @@
           s.logs.forEach(l=>list.append(el('li','',(l.exName || l.id || 'Working set')+' · '+l.reps+' '+(l.unit || 'reps'))));
           row.append(list);history.append(row);
         });
-        const link=el('a','bi-link','Open Grind Log →');link.href='/grind-log.html#training-activity';history.append(link);
       stack.append(trend,performance,history);grid.append(stack);
       }
       host.append(grid);

@@ -19,7 +19,6 @@
     { key: 'w', label: 'Wellness', url: '/health', keys: 'wellness health sleep habits' },
     { key: 'g', label: 'Gym', url: '/gym', keys: 'gym tracker strength' },
     { key: 'c', label: 'Calisthenics', url: '/skills', keys: 'calisthenics skills progressions' },
-    { key: 'l', label: 'Grind Log', url: '/grind', keys: 'grind log xp' },
     { key: 'b', label: 'Brain', url: '/brain', keys: 'brain neural' },
     { key: 'f', label: 'FaceScan', url: '/facescan.html', keys: 'facescan check in' },
     { key: 't', label: 'Live Workout', url: '/live-workout.html', keys: 'live workout train' }

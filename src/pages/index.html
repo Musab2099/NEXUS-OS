@@ -157,7 +157,7 @@ body{
 }
 
 /* ─── CARD GRID ITEMS ───────────────────────────────── */
-.c-ring,.c-goals,.c-grind,.c-wellness,.c-gym,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain,.more-stats{grid-column:1/-1}
+.c-ring,.c-goals,.c-wellness,.c-gym,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain,.more-stats{grid-column:1/-1}
 
   .brain-card-bars { display:grid; gap:7px; margin:12px 0 16px; }
   .brain-mini-row { display:grid; grid-template-columns:58px 1fr 36px; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); }
@@ -842,10 +842,6 @@ body{
 @media (prefers-reduced-motion: reduce) {
   .more-stats-cue::after { transition: none; }
 }
-.grind-badge {
-  margin-bottom: 18px;
-}
-
 /* Dashboard sync status — compact, theme-token based, and readable on mobile. */
 .sync-status-badge {
   display: inline-flex;
@@ -1002,7 +998,6 @@ body{
   .dash-layout > .c-ring{order:4}
   .dash-layout > .week-strip{order:5}
   .dash-layout > .c-goals{order:6;grid-column:1/-1}
-  .dash-layout > .c-grind{order:7}
   .dash-layout > .c-wellness{order:8}
   .dash-layout > .c-gym{order:9;grid-column:1/-1}
   .dash-layout > .c-calisthenics{order:10}
@@ -1089,7 +1084,6 @@ body{
         <a href="/health" class="nav-link" data-route="wellness" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
         <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
         <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
-        <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
         <span class="nav-group-label" id="nx-group-mind">Mind</span>
@@ -1175,7 +1169,6 @@ body{
     <article class="athlete-card athlete-today" id="athleteToday">
       <div class="athlete-card-head"><div><p class="athlete-eyebrow">Daily support</p><h2>Today</h2></div><a href="/health">Wellness ↗</a></div>
       <div id="athleteTodayRows"></div>
-      <a class="athlete-text-link" href="/grind-log.html">Open Grind Log ↗</a>
     </article>
     <article class="athlete-card athlete-consistency" id="athleteConsistency">
       <div class="athlete-card-head"><div><p class="athlete-eyebrow">Training history</p><h2>Consistency</h2></div>
@@ -1252,31 +1245,6 @@ body{
       <div class="div"></div>
       <div class="stats" id="goalsCardStats"></div>
       <button type="button" class="btn-primary manage-goals-btn" id="manageGoalsBtn">Manage Goals &rarr;</button>
-    </article>
-
-    <!-- ── GRIND LOG ── -->
-    <!-- GRIND LOG — 1 col -->
-    <article class="glass card c-grind reveal d3" aria-label="Grind log module" onclick="window.location='/grind'">
-      <div class="card-top">
-        <span class="card-eyebrow">Grind Log</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-grind"></use></svg></span>
-      </div>
-      <h2 class="card-h" id="grindDay">Day —</h2>
-      <p class="card-sub">Current streak</p>
-      <span class="badge badge-g grind-badge" id="grindBadge">—</span>
-
-      <div class="big-n" id="grindTotalXP">0</div>
-      <p class="card-caption">Total XP earned</p>
-
-      <div>
-        <div class="xp-header">
-          <span class="xp-today" id="grindTodayXP">Today: <b>+0 XP</b></span>
-          <span class="xp-lim" id="grindXPLim">0 / 500</span>
-        </div>
-        <div class="xp-track">
-          <div class="xp-fill" id="grindXPFill" style="width:0%"></div>
-        </div>
-      </div>
     </article>
 
     <!-- ── WELLNESS ── -->
@@ -1565,7 +1533,7 @@ body{
   }
   function renderDashboardWidgets() {
     loadWorkoutLogsFromLocalStorage();
-    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGrindCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
+    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
   }
 
   // ──────────────────────────────────────────────
@@ -1616,56 +1584,7 @@ body{
   }
 
   // ──────────────────────────────────────────────
-  // GRIND LOG BENTO CARD
-  // ──────────────────────────────────────────────
-  function updateGrindCard() {
-    let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs.filter(l => l && typeof l === 'object') : [];
-    const td = dateToKey(new Date());
-    const todayXP = logs.filter(l => l.date === td).reduce((s, l) => s + (Number(l.xp) || 0), 0);
-    const total = logs.reduce((s, l) => s + (Number(l.xp) || 0), 0);
-
-    // Calculate streak
-    let streak = 0;
-    const dates = [...new Set(logs.map(l => l.date))].sort().reverse();
-    let checkDate = new Date();
-    checkDate.setHours(0,0,0,0);
-    for (let i = 0; i < 365; i++) {
-      const key = dateToKey(checkDate);
-      if (dates.includes(key)) {
-        streak++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else if (key !== td) {
-        break;
-      } else {
-        checkDate.setDate(checkDate.getDate() - 1);
-      }
-    }
-
-    const workoutActivity = getWorkoutActivity();
-    if (workoutActivity.dates.size) {
-      const workoutDates = Array.from(workoutActivity.dates).sort().reverse();
-      let workoutStreak = 0;
-      const cursor = new Date();
-      for (let i = 0; i < 365; i++) {
-        const key = dashboardDateKey(cursor);
-        if (workoutDates.includes(key)) { workoutStreak++; cursor.setDate(cursor.getDate() - 1); }
-        else if (i === 0) cursor.setDate(cursor.getDate() - 1);
-        else break;
-      }
-      streak = Math.max(streak, workoutStreak);
-    }
-    document.getElementById('grindDay').textContent = 'Day ' + (streak || 0);
-    document.getElementById('grindBadge').textContent = streak >= 7 ? '🔥 On fire' : streak >= 3 ? '⚡ Rolling' : '💪 Keep going';
-    const totalXP = window.NexusProgression ? window.NexusProgression.calculate().totalXP : total;
-    document.getElementById('grindTotalXP').textContent = totalXP.toLocaleString();
-    document.getElementById('grindTodayXP').innerHTML = 'Today: <b>+' + todayXP + ' XP</b>';
-    const pct = Math.max(0, Math.min(100, (todayXP / 500) * 100));
-    document.getElementById('grindXPLim').textContent = todayXP + ' / 500';
-    document.getElementById('grindXPFill').style.width = pct + '%';
-  }
-
-  // ──────────────────────────────────────────────
+  
   // WELLNESS BENTO CARD
   // ──────────────────────────────────────────────
   function updateWellnessCard() {
@@ -1810,15 +1729,8 @@ body{
   // WEEKLY HIGHLIGHTS
   // ──────────────────────────────────────────────
   function updateHighlights() {
-    let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs : [];
-
-    const weekDates = [];
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      weekDates.push(dateToKey(d));
-    }
-    const weekXP = logs.filter(l => weekDates.includes(l.date)).reduce((s, l) => s + (l.xp || 0), 0);
+    const progress = window.NexusProgression ? window.NexusProgression.calculate() : null;
+    const totalXP = progress ? progress.totalXP : 0;
 
     let cali = {}; try { cali = JSON.parse(localStorage.getItem('cali_skills_v1')) || {}; } catch { }
     const skillLengths = { planche: 5, handstand: 6, frontlever: 6, muscleup: 5, lsit: 5, backlever: 5 };
@@ -1831,7 +1743,7 @@ body{
     const el = document.getElementById('weeklyHighlights');
     if (!el) return;
     const rows = [
-      ['XP earned', (weekXP ?? 0).toLocaleString(), 'v-v'],
+      ['Total XP', (totalXP ?? 0).toLocaleString(), 'v-v'],
       ['Skill avg', (avgPct ?? 0) + '%', 'v-c'],
     ];
     el.innerHTML = rows.map(r => `
@@ -1847,7 +1759,6 @@ body{
   function activityData() {
     const gym = storeGet('ibrahim_gym_v1') || {};
     const gymDone = storeGet('ibrahim_gym_done') || {};
-    const grind = storeGet('grind_log_v1') || {};
     const cali = storeGet('cali_skills_v1') || {};
     const stretch = storeGet('ibrahim_stretch_v1') || {};
     const storedHabits = storeGet('wellness:habits');
@@ -1860,7 +1771,6 @@ body{
     };
     Object.keys(gym).forEach(key => { const m = key.match(/^done_\d+_(\d{4}-\d{2}-\d{2})$/); if (m && gym[key]) add(m[1], 'gym'); });
     Object.keys(gymDone).forEach(key => { if (gymDone[key]) add(key, 'gym'); });
-    (Array.isArray(grind.logs) ? grind.logs : []).forEach(log => add(log && log.date, 'grind'));
     Object.keys(cali).forEach(skill => (cali[skill] && Array.isArray(cali[skill].sessions) ? cali[skill].sessions : []).forEach(session => add(session && session.date, 'skills')));
     const stretchLogs = stretch.logs || {};
     Object.keys(stretchLogs).forEach(day => {
@@ -1877,7 +1787,7 @@ body{
       const done = storeGet('wellness:done:' + day);
       if (Array.isArray(done) && habits.some(habit => done.includes(habit.id))) add(day, 'habits');
     }
-    return { dates, habits, gym, grind, cali, stretch };
+    return { dates, habits, gym, cali, stretch };
   }
 
   function shiftDateKey(key, amount) {
@@ -1930,10 +1840,8 @@ body{
     const el = document.getElementById('streakList');
     if (!el) return;
     const data = activityData();
-    const logs = Array.isArray(data.grind.logs) ? data.grind.logs : [];
     const activityHas = source => day => data.dates.has(day) && data.dates.get(day).has(source);
     const items = [
-      { icon: '⚡', name: 'Grind log', streak: activityStreak(day => logs.some(log => log.date === day)) },
       { icon: '💪', name: 'Gym & workouts', streak: activityStreak(day => activityHas('gym')(day) || activityHas('workout')(day)) },
       { icon: '🤸', name: 'Skill practice', streak: activityStreak(activityHas('skills')) },
       { icon: '🌙', name: 'Bedtime stretch', streak: activityStreak(activityHas('stretch')) }
@@ -1995,8 +1903,8 @@ body{
     breakdown.innerHTML = state.attributes.map(a => '<div class="pulse-line"><span>' + a.name + ' · ' + a.count + '/' + a.target + '</span><strong>' + a.score + ' / 100</strong></div>').join('');
   }
 
-  window.addEventListener('nexus-progression-change', function () { updateGrindCard(); updatePulse(); updateOvrProgress(); });
-  document.addEventListener('DOMContentLoaded', function () { updateGrindCard(); updatePulse(); updateOvrProgress(); });
+  window.addEventListener('nexus-progression-change', function () { updatePulse(); updateOvrProgress(); });
+  document.addEventListener('DOMContentLoaded', function () { updatePulse(); updateOvrProgress(); });
 
   function readFaceScanHistory() {
     let stored = null;
@@ -2075,22 +1983,8 @@ body{
   // NEXUS STATS
   // ──────────────────────────────────────────────
   function updateNexusStats() {
-    let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs : [];
-
-    // Streak
+    // Streak (completed workouts; legacy Grind logs are no longer a streak source)
     let streak = 0;
-    const dates = [...new Set(logs.map(l => l.date))].sort().reverse();
-    const td = dateToKey(new Date());
-    let checkDate = new Date();
-    checkDate.setHours(0,0,0,0);
-    for (let i = 0; i < 365; i++) {
-      const key = dateToKey(checkDate);
-      if (dates.includes(key)) { streak++; checkDate.setDate(checkDate.getDate() - 1); }
-      else if (key !== td) { break; }
-      else { checkDate.setDate(checkDate.getDate() - 1); }
-    }
-
     const workoutActivity = getWorkoutActivity();
     if (workoutActivity.dates.size) {
       const cursor = new Date();
@@ -2432,19 +2326,18 @@ body{
     gymS['done_' + schedIdx + '_' + td] = true;
     storeSet('ibrahim_gym_v1', gymS);
 
-    // Award XP
-    let grindS = {}; try { grindS = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(grindS.logs) ? grindS.logs : [];
-    const alreadyAwarded = logs.some(l => l.date === td && (l.name === 'Gym Workout' || (l.name || '').startsWith('Completed workout')));
+    // Award XP through the derived model (done map) and append one event.
+    // Legacy Grind logs are read only, never written.
+    let legacy = {}; try { legacy = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
+    const legacyLogs = Array.isArray(legacy.logs) ? legacy.logs : [];
+    const legacyAwarded = legacyLogs.some(l => l && l.date === td && (l.name === 'Gym Workout' || (l.name || '').startsWith('Completed workout')));
+    const events = window.NexusEvents?.all?.() || [];
+    const eventAwarded = events.some(e => e && e.module === 'gym' && e.type === 'workout_bonus' && e.meta && e.meta.date === td);
     const xpEvent = { name: 'Gym Workout', xp: 50, cat: 'fitness', date: td, ts: Date.now() };
-    if (!alreadyAwarded) {
-      logs.push(xpEvent);
-      grindS.logs = logs;
-      if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(xpEvent));
-      storeSet('grind_log_v1', grindS);
+    if (!legacyAwarded && !eventAwarded && window.NexusEvents) {
+      window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(xpEvent));
     }
     updateGymCard();
-    updateGrindCard();
     updateNexusStats();
     updateOvrProgress();
     refreshActivityWidgets();
@@ -2509,7 +2402,6 @@ body{
   updateHeader();
   updateDayRing();
   updateGoalsCard();
-  updateGrindCard();
   updateWellnessCard();
   updateGymCard();
   updateCaliCard();
@@ -2526,7 +2418,6 @@ body{
   setInterval(() => {
     updateHeader();
     updateDayRing();
-    updateGrindCard();
     updateWellnessCard();    updateGymCard();
     updatePulse();
     updateOvrProgress();
@@ -2548,7 +2439,6 @@ body{
   window.addEventListener('storage', () => {
     renderLongGoals();
     updateGoalsCard();
-    updateGrindCard();
     updateWellnessCard();
     updateGymCard();
     updateCaliCard();

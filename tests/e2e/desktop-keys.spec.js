@@ -49,9 +49,9 @@ test.describe('desktop keys — command palette', () => {
     await expect(input).toHaveAttribute('aria-controls', 'nx-command-results');
     await expect(page.locator('#nx-command-results')).toHaveAttribute('role', 'listbox');
 
-    // Empty query keeps the original 13 items so the existing palette look is unchanged.
-    await expect(page.locator('.nx-command-item')).toHaveCount(13);
-    await expect(page.locator('.nx-command-item[role="option"]')).toHaveCount(13);
+    // Empty query shows the 11 base commands after the Grind Log and Deep Work actions were removed.
+    await expect(page.locator('.nx-command-item')).toHaveCount(11);
+    await expect(page.locator('.nx-command-item[role="option"]')).toHaveCount(11);
 
     await input.fill('theme');
     const items = page.locator('.nx-command-item');
@@ -137,18 +137,29 @@ test.describe('desktop keys — shortcuts', () => {
 
   test('g shortcuts do not fire while typing in an input', async ({ deterministic }) => {
     const { page } = deterministic;
-    await openPage({ page }, '/grind');
-    const input = page.locator('#taskInput');
+    await openPage({ page }, '/skills');
+    const input = page.locator('#logNote');
     await input.focus();
     await page.keyboard.press('g');
     await page.keyboard.press('b');
     await page.keyboard.press('BracketLeft');
     await page.keyboard.press('Shift+Slash');
     await page.waitForTimeout(250);
-    expect(new URL(page.url()).pathname).toBe('/grind');
+    expect(new URL(page.url()).pathname).toBe('/skills');
     await expect(page.locator('html')).not.toHaveClass(/nx-nav-compact/);
     await expect(page.locator('.nx-shortcuts-panel')).toBeHidden();
     await expect(input).toHaveValue('gb[?');
+  });
+
+  test('the removed Grind Log shortcut is not in the page key map', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await openPage({ page }, '/');
+    const labels = await page.evaluate(() => window.NexusDesktopKeys.pages.map((entry) => entry.label));
+    expect(labels).not.toContain('Grind Log');
+    await page.keyboard.press('g');
+    await page.keyboard.press('l');
+    await page.waitForTimeout(250);
+    expect(new URL(page.url()).pathname).toBe('/');
   });
 
   test('[ toggles the rail and the state persists after reload', async ({ deterministic }) => {
