@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0D17">
   <title>Calisthenics Strength — NEXUS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/liquid-amethyst.css">
   <link rel="stylesheet" href="/styles/themes.css">
   <link rel="stylesheet" href="/styles/style.css">
@@ -18,6 +16,7 @@
   <link rel="stylesheet" href="/styles/desktop.css">
   <link rel="stylesheet" href="/styles/gym-desktop.css">
   <link rel="stylesheet" href="/styles/training-wellness.css">
+  <link rel="stylesheet" href="/styles/gym-athlete.css">
   <script src="/scripts/app.js"></script>
 <script src="/scripts/desktop-shell.js"></script>
   <script src="/scripts/theme.js" defer></script>
@@ -33,7 +32,33 @@
   <script src="/scripts/body-data.js" defer></script>
   <script src="/scripts/body-insights.js" defer></script>
 </head>
-<body>
+<body class="gym-body">
+  <div class="gym-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="gySky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+        <radialGradient id="gySunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.55"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.22"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gySunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.95"/><stop offset="0.72" class="ad-sun" stop-opacity="0.72"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gyBeam" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" class="ad-sun-glow" stop-opacity="0.24"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gyMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.35"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gyForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#gySky)"/>
+      <g class="ad-stars"><circle cx="180" cy="120" r="1.6"/><circle cx="330" cy="80" r="1.2"/><circle cx="520" cy="170" r="1.8"/><circle cx="700" cy="96" r="1.3"/><circle cx="860" cy="190" r="1.1"/><circle cx="1040" cy="110" r="1.5"/><circle cx="1420" cy="150" r="1.4"/><circle cx="1510" cy="320" r="1.2"/><circle cx="90" cy="310" r="1.2"/></g>
+      <circle cx="1210" cy="300" r="330" fill="url(#gySunGlow)"/>
+      <circle cx="1210" cy="300" r="132" fill="url(#gySunDisc)"/>
+      <polygon points="1210,300 1620,1000 880,1000" fill="url(#gyBeam)"/>
+      <path d="M0 560 C150 518 250 486 390 532 C520 575 610 512 760 468 C900 427 1010 476 1150 518 C1290 560 1440 498 1600 462 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-1)"/>
+      <path d="M0 646 C155 600 290 606 430 656 C570 706 690 640 842 608 C992 577 1110 628 1242 658 C1372 688 1492 650 1600 618 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-2)"/>
+      <rect y="520" width="1600" height="260" fill="url(#gyMistGrad)"/>
+      <g fill="none" stroke="var(--ad-track)" stroke-linecap="round"><path d="M-90 800 C280 718 620 792 940 762 C1210 738 1430 692 1690 724" stroke-width="8" opacity="0.48"/><path d="M-90 824 C280 742 620 816 940 786 C1210 762 1430 716 1690 748" stroke-width="2" opacity="0.34"/><path d="M-90 848 C280 766 620 840 940 810 C1210 786 1430 740 1690 772" stroke-width="2" opacity="0.28"/><path d="M-90 872 C280 790 620 864 940 834 C1210 810 1430 764 1690 796" stroke-width="2" opacity="0.2"/></g>
+      <path d="M0 852 C220 786 430 806 660 872 C900 941 1180 898 1600 792 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-3)"/>
+      <path d="M0 922 C270 862 520 902 800 950 C1080 998 1350 936 1600 884 L1600 1000 L0 1000 Z" fill="url(#gyForeGrad)"/>
+      <g fill="none" stroke="var(--ad-light)" stroke-width="2" opacity="0.34"><path d="M242 790 V598"/><path d="M204 610 H280"/><path d="M262 790 V598"/><path d="M224 610 H300"/><path d="M1368 760 V568"/><path d="M1330 580 H1406"/><path d="M1388 760 V568"/><path d="M1350 580 H1426"/></g>
+      <g fill="var(--ad-sun)" opacity="0.5"><circle cx="210" cy="610" r="4"/><circle cx="236" cy="610" r="4"/><circle cx="262" cy="610" r="4"/><circle cx="1336" cy="580" r="4"/><circle cx="1362" cy="580" r="4"/><circle cx="1388" cy="580" r="4"/></g>
+    </svg>
+    <div class="ad-backdrop-veil"></div>
+  </div>
   <header class="navbar" data-navbar>
     <a class="logo" href="/index.html" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt=""></span><span class="logo-text">NEXUS</span></a>
     <nav class="nav-pill" aria-label="NEXUS navigation">
@@ -65,7 +90,7 @@
   <main class="gym-shell" id="gym">
     <div class="gym-pane gym-pane-left">
       <header class="gym-header">
-        <div><div class="gym-header-meta"><span class="phase-badge">Phase 1 · Foundation</span><time id="todayDate"></time></div><h1>Calisthenics Strength</h1></div>
+        <div><div class="gym-header-meta"><span class="phase-badge">Phase 1 · Foundation</span><time id="todayDate"></time></div><h1>Calisthenics Strength</h1><p class="gym-insight" id="gymInsight">Log a workout to see your weekly signal.</p></div>
         <button class="icon-button" id="openSettings" type="button" aria-label="Open split settings">⚙</button>
       </header>
 

@@ -71,7 +71,7 @@
       const label = training ? `${SHORT_DOW[dow]} · ${SPLITS[slot].name}` : `${SHORT_DOW[dow]} · Recovery`;
       return `<button class="${classes}" data-slot="${slot}" data-dow="${dow}" type="button" ${training ? `style="--day-color:${SPLITS[slot].color}"` : ''} aria-label="${escapeHtml(label)}"><span class="week-day-name">${SHORT_DOW[dow]}</span><span class="week-day-number">${date.getDate()}</span><span class="week-day-status">${done ? '✓' : training ? '•' : '–'}</span>${training ? `<span class="day-tab-label" hidden>${escapeHtml(label)}</span>` : ''}</button>`;
     }).join('');
-    $('#weekSummary').textContent = `${completed} / 4 complete`;
+    $('#weekSummary').textContent = `${completed} / 4 complete`; const insight = document.getElementById('gymInsight'); if (insight) { const actualSlot = todaySlot(); if (completed >= 4) insight.textContent = 'All four sessions complete this week.'; else if (actualSlot !== -1 && doneFor(today, actualSlot)) insight.textContent = `${completed} of 4 sessions done this week · ${SPLITS[actualSlot].name} complete`; else if (actualSlot !== -1) insight.textContent = `${completed} of 4 sessions done · today is ${SPLITS[actualSlot].name}`; else { const next = upcoming(); insight.textContent = `${completed} of 4 sessions done · rest day · next ${SHORT_DOW[next.date.getDay()]} ${SPLITS[next.slot].name}`; } }
     $('#weekStrip').querySelectorAll('.week-day').forEach((button) => button.addEventListener('click', () => {
       const slot = Number(button.dataset.slot); previewSlot = Number.isInteger(slot) && slot >= 0 ? slot : null; renderWeek(); renderToday();
     }));
