@@ -115,4 +115,59 @@ test.describe('layer5 — sync key prompt', () => {
     expect(await page.evaluate(() => window.__promptCalls)).toBe(0);
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).not.toBe('synced');
   });
+
+  test('401 responses before document.body exists open one wrong-key modal after DOMContentLoaded', async ({ deterministic }) => {
+    const { page } = deterministic;
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('nexus-test-wrong-key-early')) return;
+      sessionStorage.setItem('nexus-test-wrong-key-early', '1');
+      localStorage.setItem('nexus_passphrase_v1', JSON.stringify('wrong-test-key'));
+    });
+    await installCounters(page);
+
+    let releaseHead;
+    const headHold = new Promise(resolve => { releaseHead = resolve; });
+    await page.route('**/__hold-head.js', async route => {
+      await headHold;
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+    });
+    await page.route('**/gym', async route => {
+      const response = await route.fetch();
+      const marker = '<script src="/scripts/sync.js"></script>';
+      const html = (await response.text()).replace(marker, marker +
+        '<script>window.__early = Promise.allSettled([' +
+        "window.NexusSync._rpc('get_state', { p_key: 'early_a' })," +
+        "window.NexusSync._rpc('get_state', { p_key: 'early_b' })," +
+        "window.NexusSync._rpc('get_state', { p_key: 'early_c' })" +
+        ']).finally(() => { window.__earlyDone = true; });</script>' +
+        '<script src="/__hold-head.js"></script>');
+      expect(html).toContain('__hold-head.js');
+      await route.fulfill({ status: response.status(), headers: response.headers(), body: html });
+    });
+
+    const headRequested = page.waitForRequest('**/__hold-head.js');
+    const navigation = page.goto('/gym', { waitUntil: 'load' });
+    await headRequested;
+    await expect.poll(() => page.evaluate(() => window.__earlyDone === true)).toBe(true);
+    expect(await page.evaluate(() => ({
+      bodyMissing: document.body === null,
+      readyState: document.readyState,
+      keyCleared: localStorage.getItem('nexus_passphrase_v1') === null,
+    }))).toEqual({ bodyMissing: true, readyState: 'loading', keyCleared: true });
+
+    releaseHead();
+    await navigation;
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+
+    const modal = page.locator('#nxSyncKeyModal');
+    await expect(modal).toBeVisible();
+    await expect(page.locator('#nxSyncKeyTitle')).toHaveText('Wrong sync key');
+    await expect(page.locator('#nxSyncKeyMessage')).toContainText('rejected');
+    expect(await page.evaluate(() => window.__keyModalViews)).toBe(1);
+    expect(await page.evaluate(() => window.__promptCalls)).toBe(0);
+    expect(await page.evaluate(() => localStorage.getItem('nexus_passphrase_v1'))).toBeNull();
+  });
 });
