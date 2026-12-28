@@ -1379,6 +1379,7 @@
     }
   </style>
   <link rel="stylesheet" href="/styles/animations.css">
+  <link rel="stylesheet" href="/styles/live-workout-athlete.css">
   <script src="/scripts/sync.js"></script>
   <script src="/scripts/events.js" defer></script>
   <script src="/scripts/nexus-stats.js" defer></script>
@@ -1388,7 +1389,29 @@
   <script src="/scripts/topbar.js" defer></script>
 </head>
 
-<body>
+<body class="lw-body">
+  <div class="lw-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="lwSky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+        <radialGradient id="lwSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.52"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.20"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lwSunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.92"/><stop offset="0.72" class="ad-sun" stop-opacity="0.68"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+        <linearGradient id="lwMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.32"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+        <linearGradient id="lwForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#lwSky)"/>
+      <g class="ad-stars"><circle cx="180" cy="118" r="1.5"/><circle cx="365" cy="84" r="1.2"/><circle cx="548" cy="176" r="1.7"/><circle cx="724" cy="102" r="1.2"/><circle cx="892" cy="194" r="1.1"/><circle cx="1064" cy="122" r="1.4"/><circle cx="1432" cy="156" r="1.3"/><circle cx="1522" cy="326" r="1.2"/></g>
+      <circle cx="1160" cy="250" r="320" fill="url(#lwSunGlow)"/>
+      <circle cx="1160" cy="250" r="122" fill="url(#lwSunDisc)"/>
+      <path class="lw-ridge-1" d="M0 604 C170 552 290 520 440 566 C575 608 680 544 830 502 C975 462 1090 512 1220 552 C1350 592 1475 538 1600 504 L1600 1000 L0 1000 Z"/>
+      <path class="lw-ridge-2" d="M0 682 C175 634 315 640 468 690 C610 738 742 674 892 642 C1035 612 1150 664 1280 690 C1395 714 1505 680 1600 650 L1600 1000 L0 1000 Z"/>
+      <rect y="560" width="1600" height="250" fill="url(#lwMistGrad)"/>
+      <path class="lw-ridge-3" d="M0 866 C250 806 460 830 700 890 C940 950 1210 908 1600 814 L1600 1000 L0 1000 Z"/>
+      <path d="M0 932 C290 878 550 914 830 958 C1110 1002 1370 944 1600 896 L1600 1000 L0 1000 Z" fill="url(#lwForeGrad)"/>
+      <g fill="none" stroke-width="2" opacity="0.30" class="lw-light"><path d="M210 802 V620"/><path d="M174 630 H246"/><path d="M1382 768 V590"/><path d="M1346 600 H1418"/></g>
+    </svg>
+    <div class="ad-veil"></div>
+  </div>
   <header class="navbar" data-navbar>
     <a class="logo" href="/" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt=""></span><span class="logo-text">NEXUS</span></a>
     <nav class="nav-pill" aria-label="NEXUS navigation">
@@ -1427,25 +1450,14 @@
   <div id="v-day" class="view active">
     <button
       type="button"
+      class="lw-back"
       onclick="window.location.href='/gym.html'"
-      style="
-        position:absolute;
-        top:18px;
-        left:14px;
-        background:var(--glass);
-        border:1px solid var(--border);
-        color:var(--text);
-        border-radius:10px;
-        padding:8px 14px;
-        font-size:0.83rem;
-        font-weight:600;
-        cursor:pointer;
-      "
     >← Back</button>
     <div class="ds-head">
       <div class="ds-eyebrow">Live Tracker</div>
       <h1 class="ds-title grad-text">What's today?</h1>
       <p class="ds-sub">Pick your session and lock in.</p>
+      <p class="lw-insight" id="lwInsight">Rest day · next session Push Day on Monday · 10 exercises · 24 sets</p>
     </div>
 
     <div class="days-grid">
@@ -1826,6 +1838,25 @@
       btn.disabled = false;
       btn.textContent = `Start ${WORKOUTS[d].name}  →`;
     }
+
+    function renderLiveInsight() {
+      const el = document.getElementById('lwInsight');
+      if (!el) return;
+      const dayNums = { monday: 0, tuesday: 1, thursday: 3, friday: 4 };
+      const order = ['monday', 'tuesday', 'thursday', 'friday'];
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      const todayKey = order.find(k => dayNums[k] === todayIdx);
+      const describe = (w) => `${w.exercises.length} exercises · ${w.exercises.reduce((n, e) => n + (e.sets || 0), 0)} sets`;
+      if (todayKey) {
+        const w = WORKOUTS[todayKey];
+        el.textContent = `Today is ${w.label} · ${w.name} · ${describe(w)}`;
+        return;
+      }
+      const nextKey = order.slice().sort((a, b) => ((dayNums[a] - todayIdx + 7) % 7) - ((dayNums[b] - todayIdx + 7) % 7))[0];
+      const next = WORKOUTS[nextKey];
+      el.textContent = `Rest day · next session ${next.name} on ${next.label} · ${describe(next)}`;
+    }
+    renderLiveInsight();
 
     function toggleSkills(on) {
       S.skillOn = on;
