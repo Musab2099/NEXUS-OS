@@ -742,7 +742,8 @@
   const tabBtns=document.querySelectorAll('.tab-btn');
   const tabPanels=document.querySelectorAll('.tab-panel');
   const tabNav=document.querySelector('.tab-nav');
-  let activeTab=get('wellness:tab')||'sleep';
+  const hashTab=(location.hash||'').replace(/^#/,'');
+  let activeTab=(hashTab&&$('tab-'+hashTab))?hashTab:(get('wellness:tab')||'sleep');
   if(!$('tab-'+activeTab))activeTab='sleep';
   let moodChartInst=null;
 
@@ -755,7 +756,10 @@
     if(t==='sleep')setTimeout(renderSleepChart,50);
     if(t==='journal')setTimeout(renderMoodTrendChart,50);
   }
-  tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+  tabBtns.forEach(b=>b.addEventListener('click',()=>{
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+    showTab(b.dataset.tab);
+  }));
   showTab(activeTab);
 
   /* SLEEP */

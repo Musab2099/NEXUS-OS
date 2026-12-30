@@ -829,6 +829,8 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     const { page } = deterministic;
     await page.clock.setFixedTime(new Date('2026-03-15T03:00:00'));
     await page.addInitScript(() => {
+      if (sessionStorage.getItem('sleep-before-6am-seeded')) return;
+      sessionStorage.setItem('sleep-before-6am-seeded', '1');
       localStorage.setItem('wellness:sleep', JSON.stringify([{ date: '2026-03-14', dur: 7, q: 3 }]));
       localStorage.setItem('wellness:journal', JSON.stringify([{ date: '2026-03-14', content: 'Yesterday' }]));
     });
@@ -836,7 +838,26 @@ test.describe('Layer 4 — dashboard wellness and FaceScan', () => {
     await expect(page.locator('#wellnessRingVal')).toHaveText('—');
     await expect(page.locator('#wellnessBadges')).toBeEmpty();
     await page.locator('#qaSleep').click();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wellness:sleep'))[0].date)).toBe('2026-03-15');
+    await expect(page).toHaveURL(/\/health#sleep$/);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wellness:sleep')))).toEqual([{ date: '2026-03-14', dur: 7, q: 3 }]);
+  });
+
+  test('sleep quick action opens the Wellness sleep form without changing an existing sleep entry', async ({ deterministic }) => {
+    const { page } = deterministic;
+    const existing = [{ id: 42, date: '2026-03-15', bed: '22:15', wake: '06:30', dur: 8.25, q: 5, notes: 'Logged last night' }];
+    await page.addInitScript((entry) => {
+      if (sessionStorage.getItem('sleep-existing-seeded')) return;
+      sessionStorage.setItem('sleep-existing-seeded', '1');
+      localStorage.setItem('wellness:sleep', JSON.stringify(entry));
+    }, existing);
+    await openPage({ page }, '/');
+    await page.locator('#qaSleep').click();
+    await expect(page).toHaveURL(/\/health#sleep$/);
+    await expect(page.locator('#tab-sleep')).toBeVisible();
+    await expect(page.locator('#slBed')).toHaveValue('22:15');
+    await expect(page.locator('#slWake')).toHaveValue('06:30');
+    await expect(page.locator('#slNotes')).toHaveValue('Logged last night');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('wellness:sleep')))).toEqual(existing);
   });
 
   test('legacy FaceScan migrates to cloud and a fresh device sees it', async ({ deterministic }) => {

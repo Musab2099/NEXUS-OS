@@ -99,9 +99,10 @@ test.describe('Phase 1 — no new Grind writes: dashboard quick-log', () => {
     await page.locator('#qaWorkout').evaluate((el) => { el.scrollIntoView({ behavior: 'instant', block: 'center' }); });
     await expect(page.locator('#qaWorkout')).toBeInViewport();
     await page.locator('#qaWorkout').click();
-    await page.locator('#qaSleep').click();
     await page.locator('#qaMood').click();
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
+    await page.locator('#qaSleep').click();
+    await expect(page).toHaveURL(/\/health#sleep$/);
     expect(await page.evaluate(() => localStorage.getItem('grind_log_v1'))).toBeNull();
   });
 });

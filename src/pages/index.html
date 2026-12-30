@@ -1373,7 +1373,7 @@ body{
         <p class="ad-mini-label">Quick log</p>
         <div class="quick-actions-grid">
           <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-workout"></use></svg></span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-          <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+          <button class="qa-btn" id="qaSleep" title="Open the Wellness sleep form"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Open sleep form</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
           <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-facescan"></use></svg></span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
         </div>
       </section>
@@ -2606,13 +2606,8 @@ body{
     updateOvrProgress();
     refreshActivityWidgets();
   }
-  function quickLogSleep() {
-    const td = dateToKey(new Date());
-    let sleepLogs = []; try { sleepLogs = JSON.parse(localStorage.getItem('wellness:sleep')) || []; } catch { }
-    sleepLogs = sleepLogs.filter(l => l.date !== td);
-    sleepLogs.unshift({ id: Date.now(), date: td, bed: '23:00', wake: '07:00', dur: 8, q: 3, notes: 'Quick log' });
-    storeSet('wellness:sleep', sleepLogs);
-    updateWellnessCard(); updateOvrProgress(); refreshActivityWidgets();
+  function openSleepForm() {
+    window.location.href = '/health#sleep';
   }
   function quickLogMood() {
     const td = dateToKey(new Date());
@@ -2624,7 +2619,7 @@ body{
     updateWellnessCard(); updateOvrProgress(); refreshActivityWidgets();
   }
   document.getElementById('qaWorkout').addEventListener('click', quickLogWorkout);
-  document.getElementById('qaSleep').addEventListener('click', quickLogSleep);
+  document.getElementById('qaSleep').addEventListener('click', openSleepForm);
   document.getElementById('qaMood').addEventListener('click', quickLogMood);
   function revealLongGoals() {
     const ltg = document.getElementById('ltgCard');

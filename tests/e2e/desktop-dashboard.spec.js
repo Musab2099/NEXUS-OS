@@ -1,4 +1,5 @@
 import { test, expect, openPage } from '../helpers/deterministic.js';
+import { waitForAnimations } from '../helpers/index.js';
 
 test.use({ reducedMotion: 'reduce', det: { realClock: true } });
 
@@ -46,6 +47,7 @@ test.describe('Athlete dashboard layout', () => {
   test('dashboard consolidation keeps every tool and removes the old wrapper', async ({ deterministic }) => {
     const { page } = deterministic;
     await openPage({ page }, '/');
+    await waitForAnimations(page);
     await expect(page.locator('#dashboardDetails')).toHaveCount(0);
     await expect(page.locator('#moreStats')).toHaveCount(0);
     await expect(page.locator('.athlete-legacy')).toHaveCount(0);

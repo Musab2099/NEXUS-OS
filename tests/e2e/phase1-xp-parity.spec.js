@@ -100,12 +100,16 @@ test.describe('Phase 1 — XP parity: a dashboard quick-log', () => {
     await page.locator('#qaWorkout').evaluate((el) => { el.scrollIntoView({ behavior: 'instant', block: 'center' }); });
     await expect(page.locator('#qaWorkout')).toBeInViewport();
     await page.locator('#qaWorkout').click();
-    await page.locator('#qaSleep').click();
     await page.locator('#qaMood').click();
     await expect.poll(() => page.evaluate(() => window.NexusSync?.getStatus())).toBe('synced');
     const derived = await readDerived(page);
     console.log('PARITY dashboard quick-log', JSON.stringify(derived));
-    expect(derived).toEqual({ totalXP: 60, rank: 'Opal III', ovr: 6, xpIntoLevel: 60 });
+    // Sleep opens the Wellness form instead of writing an entry, so the
+    // quick-log path earns workout (50) + mood (5) XP only.
+    expect(derived).toEqual({ totalXP: 55, rank: 'Opal III', ovr: 6, xpIntoLevel: 55 });
+    await page.locator('#qaSleep').click();
+    await expect(page).toHaveURL(/\/health#sleep$/);
+    expect(await page.evaluate(() => localStorage.getItem('wellness:sleep'))).toBeNull();
   });
 });
 
