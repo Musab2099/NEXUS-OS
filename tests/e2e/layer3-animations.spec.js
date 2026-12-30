@@ -33,7 +33,7 @@ const STYLES_DIR = path.join(HERE, '../../src/styles');
 
 // Pages that ship static `.orb` glow divs (index inlines its own copy).
 const ORB_PAGES = APP_PAGES.filter((p) =>
-  ['dashboard', 'wellness', 'gym', 'grind', 'calisthenics', 'brain'].includes(p.name)
+  ['dashboard', 'wellness', 'gym', 'calisthenics', 'brain'].includes(p.name)
 );
 
 const OVERLAY_PAGES = APP_PAGES.filter((p) => p.route !== null);
@@ -297,7 +297,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
     await page.keyboard.press('Control+k');
     const backdrop = page.locator('.nx-command-backdrop');
     await expect(backdrop).toBeVisible();
-    await expect(page.locator('.nx-command-item')).toHaveCount(13);
+    await expect(page.locator('.nx-command-item')).toHaveCount(11);
 
     const input = page.locator('.nx-command-search input');
     await expect(input).toBeFocused();
@@ -307,7 +307,7 @@ test.describe('Layer 3 — overlays open/close cleanly', () => {
     await input.fill('gym');
     const filtered = await page.locator('.nx-command-item').count();
     expect(filtered, 'typing should filter the palette to matching commands').toBeGreaterThan(0);
-    expect(filtered).toBeLessThan(13);
+    expect(filtered).toBeLessThan(11);
 
     // ArrowDown moves the selection to the next result.
     await page.keyboard.press('ArrowDown');
@@ -483,7 +483,7 @@ test.describe('Layer 3 — rAF / timer / DOM leaks', () => {
   });
 
   test('repeated ripple interactions do not accumulate transient nodes', async ({ page }) => {
-    await openPage({ page }, '/grind');
+    await openPage({ page }, '/health');
     await waitForAnimations(page);
 
     const target = page.locator('button, a, [role="button"]').first();

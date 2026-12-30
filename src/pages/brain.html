@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0D17">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/themes.css">
   <link rel="stylesheet" href="/styles/style.css">
   <link rel="stylesheet" href="/styles/liquid-amethyst.css">
@@ -562,6 +561,7 @@
     }
   </style>
   <link rel="stylesheet" href="/styles/desktop.css">
+  <link rel="stylesheet" href="/styles/brain-athlete.css">
   <script src="/scripts/app.js"></script>
 <script src="/scripts/desktop-shell.js"></script>
   <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
@@ -572,7 +572,28 @@
   <script src="/scripts/desktop-keys.js" defer></script>
   <script src="/scripts/mobile-nav.js" defer></script>
 </head>
-<body>
+<body class="brain-body">
+  <div class="brain-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="brSky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+        <radialGradient id="brSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.52"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.20"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+        <radialGradient id="brSunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.92"/><stop offset="0.72" class="ad-sun" stop-opacity="0.68"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+        <linearGradient id="brMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.32"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+        <linearGradient id="brForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#brSky)"/>
+      <g class="ad-stars"><circle cx="180" cy="124" r="1.5"/><circle cx="360" cy="86" r="1.2"/><circle cx="545" cy="178" r="1.7"/><circle cx="724" cy="104" r="1.2"/><circle cx="892" cy="196" r="1.1"/><circle cx="1064" cy="124" r="1.4"/><circle cx="1432" cy="160" r="1.3"/><circle cx="1522" cy="330" r="1.2"/></g>
+      <circle cx="1160" cy="250" r="320" fill="url(#brSunGlow)"/>
+      <circle cx="1160" cy="250" r="122" fill="url(#brSunDisc)"/>
+      <path d="M0 604 C170 552 290 520 440 566 C575 608 680 544 830 502 C975 462 1090 512 1220 552 C1350 592 1475 538 1600 504 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-1)"/>
+      <path d="M0 682 C175 634 315 640 468 690 C610 738 742 674 892 642 C1035 612 1150 664 1280 690 C1395 714 1505 680 1600 650 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-2)"/>
+      <rect y="560" width="1600" height="250" fill="url(#brMistGrad)"/>
+      <path d="M0 866 C250 806 460 830 700 890 C940 950 1210 908 1600 814 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-3)"/>
+      <path d="M0 932 C290 878 550 914 830 958 C1110 1002 1370 944 1600 896 L1600 1000 L0 1000 Z" fill="url(#brForeGrad)"/>
+    </svg>
+    <div class="ad-backdrop-veil"></div>
+  </div>
   <header class="navbar" data-navbar>
     <a class="logo" href="/" aria-label="NEXUS home">
       <span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt="NEXUS logo"></span>
@@ -589,7 +610,6 @@
         <a href="/health" class="nav-link" data-route="wellness" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
         <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
         <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
-        <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
         <span class="nav-group-label" id="nx-group-mind">Mind</span>
@@ -601,9 +621,9 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
-          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">Carbon Ember</button>
           <button type="button" data-theme-option="midnight" role="menuitemradio">Alpine Blue</button>
-          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Sandstone</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Lavender Mist</button>
         </div>
       </div>
     </div>
@@ -623,6 +643,7 @@
         <div class="brain-kicker">Neural System · Brain</div>
         <h1 class="brain-title">Wire the signal.</h1>
         <p class="brain-sub">Track the five regions of your day — Focus, Body, People, Create, and Habits — with decaying activation levels and a daily reflection streak.</p>
+        <p class="brain-insight" id="brainInsight">No signals logged yet · 0d streak</p>
       </div>
       <div class="brain-hero-pills">
         <div class="brain-stat-pill">
@@ -1015,6 +1036,30 @@
     brainStore.subscribe(renderAll);
     brainStore.on('pulse', ({ region }) => triggerPulse(region));
     renderAll();
+  </script>
+  <script>
+    (function () {
+      const out = document.getElementById('brainInsight');
+      if (!out) return;
+      const countEl = document.getElementById('brainHeroCount');
+      const streakEl = document.getElementById('brainHeroStreak');
+      const badgeEl = document.getElementById('brainOverallBadge');
+      function update() {
+        if (!countEl || !streakEl) return;
+        const count = (countEl.textContent || '').trim();
+        const streak = (streakEl.textContent || '').trim();
+        const badge = (badgeEl ? badgeEl.textContent || '' : '').replace(/active/i, '').trim();
+        if (!count || !streak) return;
+        out.textContent = count === '0'
+          ? `No signals logged yet · ${streak} streak`
+          : `${count} signal${count === '1' ? '' : 's'} logged · ${streak} streak · ${badge || '0%'} active`;
+      }
+      const observer = new MutationObserver(update);
+      [countEl, streakEl, badgeEl].forEach((el) => {
+        if (el) observer.observe(el, { childList: true, characterData: true, subtree: true });
+      });
+      update();
+    })();
   </script>
 </body>
 </html>

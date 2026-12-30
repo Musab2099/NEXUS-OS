@@ -54,15 +54,19 @@
     try { open.cleanup(); } catch (_) {}
     open.resolve(value);
   }
-  function canShowModal() {
-    return typeof document !== 'undefined' && typeof document.createElement === 'function' && !!document.body;
+  function hasDom() {
+    return typeof document !== 'undefined' && typeof document.createElement === 'function';
   }
-  function showKeyModal(reason) {
+  function canShowModal() {
+    return hasDom() && !!document.body;
+  }
+  function showKeyModal(reason, onShown) {
     if (keyPrompt) return keyPrompt.promise;
-    if (!canShowModal()) {
+    if (!hasDom()) {
       // Node/VM fallback: no DOM, so use window.prompt when a test provides one.
       let answer = null;
       if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+        if (typeof onShown === 'function') { try { onShown(); } catch (_) {} }
         try { answer = window.prompt(reason === 'wrong' ? 'Wrong NEXUS sync key. Enter it again:' : 'Enter your NEXUS sync key (stored on this device):'); } catch (_) { answer = null; }
       }
       const clean = typeof answer === 'string' ? answer.trim() : '';
@@ -71,6 +75,27 @@
         return Promise.resolve(clean);
       }
       return Promise.resolve(null);
+    }
+    if (!canShowModal()) {
+      // The head script can ask for a prompt before the parser creates <body>.
+      // Wait for DOMContentLoaded so the modal can be attached, and coalesce
+      // any extra requests on this pending promise.
+      let resolvePrompt;
+      const promise = new Promise(resolve => { resolvePrompt = resolve; });
+      let queued;
+      const open = () => {
+        if (keyPrompt !== queued) return;
+        keyPrompt = null;
+        showKeyModal(reason, onShown).then(value => queued.resolve(value));
+      };
+      queued = {
+        promise,
+        resolve: resolvePrompt,
+        cleanup: () => { document.removeEventListener('DOMContentLoaded', open); }
+      };
+      keyPrompt = queued;
+      document.addEventListener('DOMContentLoaded', open, { once: true });
+      return promise;
     }
     const wrong = reason === 'wrong';
     const backdrop = document.createElement('div');
@@ -128,6 +153,7 @@
       resolve: resolvePrompt,
       cleanup: () => { document.removeEventListener('keydown', onKey); if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop); }
     };
+    if (typeof onShown === 'function') { try { onShown(); } catch (_) {} }
     try { input.focus(); } catch (_) {}
     return promise;
   }
@@ -135,8 +161,8 @@
     const flags = readSession();
     if (reason === 'wrong') {
       if (flags.rejectedShown) return Promise.resolve(null);
-      writeSession({ asked: true, rejected: true, rejectedShown: true });
-      return showKeyModal('wrong');
+      writeSession({ asked: true, rejected: true });
+      return showKeyModal('wrong', () => writeSession({ rejectedShown: true }));
     }
     if (flags.asked) return Promise.resolve(null);
     writeSession({ asked: true });

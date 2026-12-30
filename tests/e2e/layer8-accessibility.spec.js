@@ -18,10 +18,10 @@ for (const info of PAGES) {
   });
 }
 
-test.describe('LOCK IN accessibility', () => {
+test.describe('Carbon Ember accessibility', () => {
   test.use({ det: { storage: { 'nexus-theme': 'lock-in' } } });
   for (const info of PAGES) {
-    test(`neutral theme WCAG audit — ${info.name}`, async ({ deterministic }) => {
+    test(`Carbon Ember WCAG audit — ${info.name}`, async ({ deterministic }) => {
       const { page } = deterministic;
       await openPage({ page }, info.url);
       await page.emulateMedia({ reducedMotion: 'reduce' });

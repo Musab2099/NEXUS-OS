@@ -21,7 +21,6 @@ const MATRIX_PAGES = [...APP_PAGES, OFFLINE_PAGE];
  * Documented landmark allowlist. `main` is absent from gym.html,
  * progression-tab.html and live-workout.html (reported bug);
  * offline.html is intentionally standalone without the shared navbar.
- * grind-log.html now wraps its content in <main>, so it is checked.
  */
 const LANDMARK_ALLOWLIST = {
   main: ['gym', 'calisthenics', 'live-workout'],
@@ -54,10 +53,10 @@ const BODY_FONT_EXPECTATION = {
 const TAP_TARGET_ALLOWLIST = {
   // Shared header
   'dashboard:a.logo': '32px tall brand link', 'wellness:a.logo': '32px', 'gym:a.logo': '32px',
-  'calisthenics:a.logo': '32px', 'grind:a.logo': '32px', 'brain:a.logo': '32px', 'facescan:a.logo': '32px',
+  'calisthenics:a.logo': '32px', 'brain:a.logo': '32px', 'facescan:a.logo': '32px',
   'dashboard:button.theme-toggle': '30px tall theme button', 'wellness:button.theme-toggle': '30px',
   'gym:button.theme-toggle': '30px', 'calisthenics:button.theme-toggle': '30px',
-  'grind:button.theme-toggle': '30px', 'brain:button.theme-toggle': '30px', 'facescan:button.theme-toggle': '30px',
+  'brain:button.theme-toggle': '30px', 'facescan:button.theme-toggle': '30px',
   // Dashboard
   'dashboard:button#ringSettingsBtn.ring-settings-btn': '27px gear icon',
   'dashboard:button#manageGoalsBtn.btn-primary': '31px tall',
@@ -78,14 +77,6 @@ const TAP_TARGET_ALLOWLIST = {
   'gym:button.sp-btn': '36px player skip/prev/done',
   'gym:button.sp-preset-btn': '20px rest presets',
   'gym:button.ex-pr-btn': '19px PR expand chip',
-  // Grind
-  'grind:a.back-btn': '36px back link',
-  'grind:a.card-link': '21px "Log a workout →" link',
-  'grind:button#logAddBtn.log-add-btn': '39px tall',
-  'grind:button.quick-pill': '27px suggestion pills',
-  'grind:input#taskInput.log-input': '39px tall',
-  'grind:input#xpInput.log-xp-input': '39px tall',
-  'grind:select#goalLinkSelect.goal-link-select': '35px tall',
   // Calisthenics
   'calisthenics:a.back-btn': '36px back link',
   'calisthenics:button.level-nav-btn': '34px level pager',
@@ -99,7 +90,6 @@ const TAP_TARGET_ALLOWLIST = {
   'offline:a("Goals home")': '17px cached-page link',
   'offline:a("Gym")': '17px cached-page link',
   'offline:a("Wellness")': '17px cached-page link',
-  'offline:a("Grind log")': '17px cached-page link',
   'offline:a("Skill progressions")': '17px cached-page link',
   'offline:button.offline-retry': '39px tall',
   // live-workout — legacy page with its own compact header and theme dots
@@ -135,7 +125,6 @@ const CONTRAST_ALLOWLIST = {
   'dashboard:arctic-white:LEVEL 1': 3.35,
   'dashboard:arctic-white:Add your first goal →': 3.68,
   'dashboard:arctic-white:Manage Goals →': 1.0,
-  'dashboard:arctic-white:💪 Keep going': 3.98,
   'dashboard:arctic-white:0 / 0': 1.92,
   'facescan:arctic-white:Save check-in': 1.0,
 };

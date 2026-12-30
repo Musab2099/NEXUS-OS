@@ -15,55 +15,6 @@
   --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* LOCK IN keeps useful interaction feedback, but removes decorative motion. */
-html[data-theme="lock-in"] body {
-  background: var(--bg) !important;
-  color: var(--t1);
-}
-html[data-theme="lock-in"] body::before,
-html[data-theme="lock-in"] body::after,
-html[data-theme="lock-in"] :is(.orbs, .nx-ambient, .nx-focus-vignette, .nx-cursor-glow, .nx-card-sheen) {
-  display: none !important;
-}
-html[data-theme="lock-in"] body :is(.greeting-h1, .hero-title, .page-title, .face-title, .ds-title, .session-title, .finish-title) {
-  font-style: normal;
-}
-html[data-theme="lock-in"] body :is(.greeting-h1 .name, .xp-rank-name, .logo-text) {
-  background: none !important;
-  color: var(--t1) !important;
-  -webkit-text-fill-color: var(--t1) !important;
-}
-html[data-theme="lock-in"] body :is(.nx-anim-card, [data-tiltable]):hover {
-  transform: none !important;
-  box-shadow: none !important;
-}
-html[data-theme="lock-in"] :is(.nx-energy-ring, .ring-fill, .pulse-ring, .nx-tab-ink) {
-  filter: none !important;
-  box-shadow: none !important;
-}
-html[data-theme="lock-in"] .nx-energy-ring { animation: none !important; }
-html[data-theme="lock-in"] .logo-icon img { filter: grayscale(1); }
-html[data-theme="lock-in"] .t-dot[data-t="lock-in"] { background: var(--a1); }
-html[data-theme="lock-in"] :is(.btn-grad, .btn-next, .btn-finish) { color: var(--btn-fg); }
-html[data-theme="lock-in"] body :is(.btn-primary, .log-add-btn, .log-save-btn, .weight-save-btn, .logger-save-btn, .sched-save-btn, .pr-save-btn, .modal-btn.primary, .set-level-btn:not(.is-current), .done-btn:not(.is-done), #logAddBtn, #slLogBtn, #recSaveBtn, #jSaveBtn, #dreamLogBtn) {
-  background: var(--pill-on) !important;
-  color: var(--pill-tc) !important;
-}
-html[data-theme="lock-in"] :is(.habit-check.on, .ex-row.done .ex-check) { color: var(--pill-tc) !important; }
-html[data-theme="lock-in"] :is(.nx-command-panel, .nx-command-search:focus-within) { box-shadow: none; }
-
-/* Neutralize legacy page-local and inline accents without changing old themes. */
-html[data-theme="lock-in"] body :is(.card-icon, .ring-settings-btn, .sp-cat-badge, .sp-preset-btn, .stretch-item-dur, .cat-xp-badge, .goal-link-wrap, .level-target) {
-  background: var(--sbg) !important;
-  border-color: var(--border) !important;
-  color: var(--t2) !important;
-}
-html[data-theme="lock-in"] body :is(.sp-card, .set-level-btn.is-current, .meta-row) { border-color: var(--border) !important; }
-html[data-theme="lock-in"] body :is(.stretch-item.active-pose, .sp-preset-btn.active) { background: var(--accent-soft) !important; }
-html[data-theme="lock-in"] body :is(.div, .cat-bar-track) { background: var(--border) !important; }
-html[data-theme="lock-in"] body :is(.hist-bar, .level-dot) { background: var(--a2) !important; }
-html[data-theme="lock-in"] body :is(.card-link, a.logo, .nav-link) { color: var(--t2); }
-
 /* Ambient layer is injected by animations.js and never captures input. */
 body {
   position: relative;
@@ -397,15 +348,7 @@ body > main {
   color: var(--nx-anim-secondary) !important;
 }
 
-.nx-page-exit {
-  pointer-events: none;
-}
 
-.nx-page-exit > :not(.nx-ambient) {
-  transition: opacity .2s ease, transform .2s ease !important;
-  opacity: 0 !important;
-  transform: translateY(-8px) !important;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes nx-bg-breathe {
@@ -883,3 +826,21 @@ body > main {
 .nx-sync-chip[hidden] { display: none; }
 .nx-sync-chip[data-sync-state="synced"] { color: var(--green, #4ade80); }
 .nx-sync-chip[data-sync-state="locked"], .nx-sync-chip[data-sync-state="rejected"] { color: var(--a1, #a78bfa); }
+
+/* Native document transitions keep links immediate and retain browser history. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  ::view-transition-group(root) { animation-duration: 180ms; }
+  ::view-transition-old(root) { animation: nx-document-out 140ms ease-out both; }
+  ::view-transition-new(root) { animation: nx-document-in 180ms ease-out both; }
+  @keyframes nx-document-out { to { opacity: 0; } }
+  @keyframes nx-document-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (min-width: 1024px) {
+    html.nx-desktop-shell .navbar[data-navbar] { view-transition-name: nexus-navigation; }
+    ::view-transition-group(nexus-navigation) { animation-duration: 180ms; }
+  }
+}

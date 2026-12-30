@@ -1,0 +1,52 @@
+.body-insights { margin: 18px 0; color: var(--t1); container-type: inline-size; }
+.bi-heading { margin-bottom: 12px; }
+.bi-heading h2 { margin: 3px 0 0; font-size: clamp(22px, 3vw, 32px); letter-spacing: -.045em; }
+.bi-kicker { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--t2); }
+.bi-grid, .bi-stack { display: grid; gap: 14px; min-width: 0; }
+.bi-card { min-width: 0; padding: clamp(14px, 2vw, 22px); border: 1px solid var(--border); border-radius: 20px; background: var(--card); box-shadow: 0 8px 24px #0000000d; }
+.bi-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.bi-card h3 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+.bi-segment, .bi-muscles { display: flex; flex-wrap: wrap; gap: 5px; }
+.bi-button { border: 1px solid var(--border); color: var(--t2); background: transparent; border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; transition: background .18s, color .18s, border-color .18s; }
+.bi-button[aria-pressed="true"] { background: var(--pill-on); color: var(--pill-tc); border-color: transparent; }
+.bi-select { max-width: 100%; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--t1); background: var(--card); font: inherit; font-size: 12px; }
+.bi-button:focus-visible, .bi-link:focus-visible, .bi-session summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bi-figures { display: flex; justify-content: center; gap: clamp(12px, 4vw, 48px); margin: 16px 0 4px; }
+.bi-figure { margin: 0; width: min(40%, 165px); text-align: center; }
+.bi-figure svg { width: 100%; height: auto; display: block; overflow: visible; }
+.bi-figure figcaption { font-size: 11px; color: var(--t2); margin-top: 5px; }
+.bi-outline { fill: var(--t2); opacity: .22; stroke: var(--t2); stroke-width: 1; }
+.bi-region { cursor: pointer; stroke: var(--card); stroke-width: 1.7; stroke-linejoin: round; transition: fill .25s, opacity .25s; }
+.bi-level-0 { fill: var(--t2); opacity: .32; }
+.bi-level-1 { fill: #78aeb7; }
+.bi-level-2 { fill: #529db0; }
+.bi-level-3 { fill: #db9c59; }
+.bi-level-4 { fill: #e36954; }
+.bi-region.bi-fresh { fill: #62aa88; opacity: 1; }
+.bi-region.is-selected { stroke: var(--t1); stroke-width: 2; opacity: 1; }
+.bi-region.bi-level-0.is-selected:not(.bi-fresh) { fill: var(--t2); opacity: .5; }
+.bi-note { font-size: 12px; line-height: 1.5; color: var(--t2); margin: 10px 0; }
+.bi-detail { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--border); padding: 12px 0; font-size: 13px; }
+.bi-detail span { color: var(--t2); }
+.bi-muscles { gap: 6px; }
+.bi-chart { display: flex; gap: 8px; align-items: end; margin-top: 15px; }
+.bi-column { flex: 1; display: grid; justify-items: center; gap: 5px; font-size: 11px; color: var(--t2); min-width: 0; }
+.bi-column strong { color: var(--t1); font-size: 13px; }
+.bi-track { height: 72px; width: 100%; border-radius: 7px; background: color-mix(in srgb, var(--t2) 10%, transparent); display: flex; align-items: end; overflow: hidden; }
+.bi-fill { width: 100%; background: var(--accent, var(--a1)); border-radius: 7px; animation: bi-grow .4s ease both; transform-origin: bottom; }
+@keyframes bi-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bi-session { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
+.bi-session summary { cursor: pointer; }
+.bi-session summary span { display: block; margin: 4px 0 0 15px; color: var(--t2); font-size: 12px; }
+.bi-session ul { padding-left: 22px; color: var(--t2); line-height: 1.6; max-height: 220px; overflow: auto; }
+.bi-link { display: inline-block; margin-top: 10px; color: var(--t1); font-weight: 600; font-size: 13px; }
+@container (min-width: 680px) { .bi-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+@media (min-width: 1024px) {
+  html.nx-desktop-shell .gym-shell { grid-template-columns: minmax(300px, .85fr) minmax(0, 1.55fr); }
+  #bodyInsights { min-height: 680px; }
+}
+@media (max-width: 767px) {
+  .bi-button, .bi-select { min-height: 40px; min-width: 40px; }
+  .bi-link { min-height: 40px; display: inline-flex; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { .bi-fill { animation: none; } .bi-region,.bi-button { transition: none; } }

@@ -1,0 +1,362 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+}
+
+html[data-theme] body.brain-body {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+.brain-body .orbs { display: none; }
+
+/* Scenic full-bleed backdrop tinted by the active theme. */
+.brain-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--ad-backdrop-opacity, .68);
+  filter: var(--ad-backdrop-filter, saturate(1.05));
+}
+.brain-backdrop svg { display: block; width: 100%; height: 100%; }
+.brain-backdrop .ad-backdrop-veil { position: absolute; inset: 0; background: var(--ad-veil); }
+.brain-backdrop .ad-sky-1 { stop-color: var(--ad-sky-1); }
+.brain-backdrop .ad-sky-2 { stop-color: var(--ad-sky-2); }
+.brain-backdrop .ad-sky-3 { stop-color: var(--ad-sky-3); }
+.brain-backdrop .ad-sun { stop-color: var(--ad-sun); }
+.brain-backdrop .ad-sun-glow { stop-color: var(--ad-sun-glow); }
+.brain-backdrop .ad-mist-stop { stop-color: var(--ad-mist); }
+.brain-backdrop .ad-fore-1 { stop-color: var(--ad-fore-1); }
+.brain-backdrop .ad-fore-2 { stop-color: var(--ad-fore-2); }
+.brain-backdrop .ad-stars circle { fill: var(--ad-mist); opacity: .55; }
+
+.brain-body .navbar { z-index: 50; }
+html[data-theme] body.brain-body .brain-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  padding-top: max(34px, env(safe-area-inset-top));
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+/* Hero and insight headline. */
+html[data-theme] body.brain-body .brain-back {
+  min-height: 44px;
+  margin-bottom: 18px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  color: var(--t2);
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-theme] body.brain-body .brain-back:hover {
+  background: color-mix(in srgb, var(--a1) 14%, var(--card));
+  border-color: color-mix(in srgb, var(--a1) 48%, var(--ad-hairline));
+  color: var(--t1);
+}
+html[data-theme] body.brain-body .brain-hero {
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: clamp(22px, 3vw, 32px);
+}
+html[data-theme] body.brain-body .brain-kicker {
+  margin-bottom: 10px;
+  color: var(--a1);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+html[data-theme] body.brain-body .brain-title {
+  font-size: clamp(38px, 5.2vw, 60px);
+  font-weight: 330;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+}
+html[data-theme] body.brain-body .brain-sub {
+  margin-top: 10px;
+  max-width: 62ch;
+  color: var(--t2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+html[data-theme] body.brain-body .brain-insight {
+  margin: 12px 0 0;
+  max-width: 44ch;
+  color: var(--t1);
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}
+html[data-theme] body.brain-body .brain-hero-pills { gap: 10px; }
+html[data-theme] body.brain-body .brain-stat-pill {
+  min-width: 112px;
+  padding: 12px 16px;
+  border: 1px solid var(--ad-card-border);
+  border-radius: 20px;
+  background: var(--ad-surface-solid);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  box-shadow: var(--ad-card-shadow);
+}
+html[data-theme] body.brain-body .brain-stat-pill span {
+  color: var(--t2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+html[data-theme] body.brain-body .brain-stat-pill strong {
+  margin-top: 2px;
+  font-size: 30px;
+  font-weight: 330;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  color: var(--t1);
+}
+
+/* Frosted cards. */
+html[data-theme] body.brain-body .brain-grid { gap: 16px; }
+html[data-theme] body.brain-body .brain-stack { gap: 16px; }
+html[data-theme] body.brain-body .brain-card {
+  padding: clamp(18px, 2.4vw, 26px);
+  border: 1px solid var(--ad-card-border);
+  border-radius: 24px;
+  background: var(--ad-surface-solid);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  box-shadow: var(--ad-card-shadow);
+}
+html[data-theme] body.brain-body .brain-card-head { margin-bottom: 12px; }
+html[data-theme] body.brain-body .brain-eyebrow {
+  color: var(--t2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+html[data-theme] body.brain-body .brain-card h2 {
+  margin-bottom: 7px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 480;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+html[data-theme] body.brain-body .brain-card-copy { color: var(--t2); font-size: 13px; line-height: 1.55; }
+html[data-theme] body.brain-body .brain-badge {
+  padding: 5px 10px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  color: var(--t1);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Neural map shell: keep the renderer canvas intact. */
+html[data-theme] body.brain-body .brain-map-wrap {
+  margin: 14px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+}
+html[data-theme] body.brain-body .brain-region-chips { gap: 8px; }
+html[data-theme] body.brain-body .brain-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  color: var(--t1);
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-theme] body.brain-body .brain-chip:hover {
+  border-color: color-mix(in srgb, var(--a1) 48%, var(--ad-hairline));
+  background: color-mix(in srgb, var(--a1) 10%, var(--card));
+}
+html[data-theme] body.brain-body .brain-chip[aria-pressed="true"] {
+  background: var(--pill-on);
+  border-color: var(--pill-on);
+  color: var(--pill-tc);
+}
+html[data-theme] body.brain-body .brain-chip-pct { font-size: 11px; opacity: .86; }
+html[data-theme] body.brain-body .brain-selected-bar {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 24%, transparent);
+  color: var(--t2);
+  font-size: 12px;
+}
+html[data-theme] body.brain-body .brain-selected-bar strong { color: var(--t1); }
+
+/* Prompt, forms, and actions. */
+html[data-theme] body.brain-body .brain-prompt-q {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 24%, transparent);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.5;
+}
+html[data-theme] body.brain-body .brain-streak-row { margin-bottom: 8px; color: var(--t2); font-size: 12px; }
+html[data-theme] body.brain-body .brain-streak-row strong { color: var(--t1); font-weight: 600; }
+html[data-theme] body.brain-body .brain-track {
+  height: 6px;
+  margin-bottom: 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ad-hairline);
+}
+html[data-theme] body.brain-body .brain-track-fill { background: var(--a1); border-radius: 999px; }
+html[data-theme] body.brain-body .brain-level-top { font-size: 12.5px; }
+html[data-theme] body.brain-body .brain-level-name { font-weight: 560; }
+html[data-theme] body.brain-body .brain-level-meta { color: var(--t2); font-size: 11px; }
+html[data-theme] body.brain-body .brain-halflife-row {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top-color: var(--ad-hairline);
+  color: var(--t2);
+  font-size: 12px;
+}
+html[data-theme] body.brain-body .brain-halflife-row strong { color: var(--t1); font-size: 16px; font-weight: 500; }
+html[data-theme] body.brain-body .brain-halflife-row input[type="range"] { accent-color: var(--a1); }
+
+html[data-theme] body.brain-body .brain-field { gap: 6px; margin-bottom: 12px; }
+html[data-theme] body.brain-body .brain-field label {
+  color: var(--t2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+html[data-theme] body.brain-body .brain-input,
+html[data-theme] body.brain-body .brain-textarea,
+html[data-theme] body.brain-body .brain-select {
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 14px;
+  background: var(--sbg);
+  color: var(--t1);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+html[data-theme] body.brain-body .brain-input:focus,
+html[data-theme] body.brain-body .brain-textarea:focus,
+html[data-theme] body.brain-body .brain-select:focus {
+  border-color: color-mix(in srgb, var(--a1) 64%, var(--ad-hairline));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1) 16%, transparent);
+}
+html[data-theme] body.brain-body .brain-textarea { min-height: 72px; }
+html[data-theme] body.brain-body .brain-weight-row { gap: 7px; }
+html[data-theme] body.brain-body .brain-weight-btn {
+  min-height: 44px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 12px;
+  background: var(--ad-surface);
+  color: var(--t1);
+  font-size: 13px;
+  font-weight: 560;
+}
+html[data-theme] body.brain-body .brain-weight-btn[aria-pressed="true"] {
+  background: var(--pill-on);
+  border-color: var(--pill-on);
+  color: var(--pill-tc);
+}
+html[data-theme] body.brain-body .brain-actions { gap: 10px; margin-top: 14px; }
+html[data-theme] body.brain-body .brain-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  color: var(--t1);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-theme] body.brain-body .brain-btn:hover {
+  border-color: color-mix(in srgb, var(--a1) 48%, var(--ad-hairline));
+}
+html[data-theme] body.brain-body .brain-btn.primary {
+  background: var(--pill-on);
+  border-color: var(--pill-on);
+  color: var(--pill-tc);
+  font-weight: 650;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--pill-on) 26%, transparent);
+}
+html[data-theme] body.brain-body .brain-status { margin-top: 10px; color: var(--t2); font-size: 12px; }
+
+/* Signal history. */
+html[data-theme] body.brain-body .brain-feed { gap: 10px; margin-top: 12px; }
+html[data-theme] body.brain-body .brain-event {
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
+}
+html[data-theme] body.brain-body .brain-event-top { gap: 7px; color: var(--t2); font-size: 11px; }
+html[data-theme] body.brain-body .brain-event-note { color: var(--t1); font-size: 13px; line-height: 1.5; }
+html[data-theme] body.brain-body .brain-del-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  color: var(--t2);
+  font-size: 17px;
+  font-weight: 500;
+}
+html[data-theme] body.brain-body .brain-del-btn:hover {
+  border-color: color-mix(in srgb, var(--a3) 50%, var(--ad-hairline));
+  color: var(--t1);
+}
+html[data-theme] body.brain-body .brain-empty {
+  padding: 22px 16px;
+  border: 1px dashed var(--ad-hairline);
+  border-radius: 16px;
+  color: var(--t2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+  html[data-theme] body.brain-body .brain-hero { align-items: flex-start; }
+  html[data-theme] body.brain-body .brain-hero-pills { width: 100%; }
+  html[data-theme] body.brain-body .brain-stat-pill { flex: 1; }
+}
+@media (max-width: 600px) {
+  html[data-theme] body.brain-body .brain-shell {
+    width: calc(100% - 24px);
+    padding-top: 22px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  html[data-theme] body.brain-body .brain-card { padding: 16px; border-radius: 22px; }
+  html[data-theme] body.brain-body .brain-title { font-size: clamp(34px, 9.4vw, 44px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body.brain-body *,
+  html[data-theme] body.brain-body *::before,
+  html[data-theme] body.brain-body *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

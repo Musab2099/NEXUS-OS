@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0D17">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles/liquid-amethyst.css">
 <link rel="stylesheet" href="/styles/themes.css">
 <link rel="stylesheet" href="/styles/style.css">
@@ -12,7 +11,6 @@
 <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -95,6 +93,12 @@
     .sleep-date{font-family:var(--mono);font-size:12px;color:var(--t2);margin-bottom:10px;}
     .sleep-chart-wrap{position:relative;height:170px;margin:2px 0 14px;}
     .sleep-chart-wrap canvas{display:block;width:100%!important;height:100%!important;}
+    .chart-empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:16px;border:1px dashed var(--border-strong);border-radius:14px;background:var(--sbg);text-align:center;pointer-events:none;}
+    .chart-empty-state[hidden]{display:none;}
+    .chart-empty-icon{font-size:20px;line-height:1;}
+    .chart-empty-title{font-size:13px;font-weight:700;color:var(--t1);}
+    .chart-empty-hint{max-width:28ch;font-size:12px;line-height:1.45;color:var(--t2);}
+    .sleep-chart-wrap canvas[hidden],.mood-chart-wrap canvas[hidden]{display:none!important;}
     .star-row{display:flex;gap:6px;}
     .star{font-size:22px;cursor:pointer;opacity:.28;transition:opacity .14s,transform .14s;user-select:none;-webkit-user-select:none;}
     .star.lit{opacity:1;}
@@ -338,6 +342,7 @@
 </style>
 <link rel="stylesheet" href="/styles/desktop.css">
 <link rel="stylesheet" href="/styles/training-wellness.css">
+<link rel="stylesheet" href="/styles/wellness.css">
 <script src="/scripts/app.js"></script>
 <script src="/scripts/desktop-shell.js"></script>
 <noscript><style>html:not(.nexus-ready) body{visibility:visible!important}</style></noscript>
@@ -352,8 +357,37 @@
   <script src="/scripts/animations.js" defer></script>
   <script src="/scripts/desktop-keys.js" defer></script>
   <script src="/scripts/mobile-nav.js" defer></script>
+  <link rel="stylesheet" href="/styles/body-insights.css">
+  <script src="/scripts/body-data.js" defer></script>
+  <script src="/scripts/body-insights.js" defer></script>
 </head>
-<body>
+<body class="wellness-body">
+  <div class="wellness-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="wlSky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+        <radialGradient id="wlSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.55"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.22"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+        <radialGradient id="wlSunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.95"/><stop offset="0.72" class="ad-sun" stop-opacity="0.72"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+        <linearGradient id="wlBeam" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" class="ad-sun-glow" stop-opacity="0.24"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></linearGradient>
+        <linearGradient id="wlMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.35"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+        <linearGradient id="wlForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#wlSky)"/>
+      <g class="ad-stars"><circle cx="180" cy="120" r="1.6"/><circle cx="330" cy="80" r="1.2"/><circle cx="520" cy="170" r="1.8"/><circle cx="700" cy="96" r="1.3"/><circle cx="860" cy="190" r="1.1"/><circle cx="1040" cy="110" r="1.5"/><circle cx="1420" cy="150" r="1.4"/><circle cx="1510" cy="320" r="1.2"/><circle cx="90" cy="310" r="1.2"/></g>
+      <circle cx="1210" cy="300" r="330" fill="url(#wlSunGlow)"/>
+      <circle cx="1210" cy="300" r="132" fill="url(#wlSunDisc)"/>
+      <polygon points="1210,300 1620,1000 880,1000" fill="url(#wlBeam)"/>
+      <path d="M0 560 C150 518 250 486 390 532 C520 575 610 512 760 468 C900 427 1010 476 1150 518 C1290 560 1440 498 1600 462 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-1)"/>
+      <path d="M0 646 C155 600 290 606 430 656 C570 706 690 640 842 608 C992 577 1110 628 1242 658 C1372 688 1492 650 1600 618 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-2)"/>
+      <rect y="520" width="1600" height="260" fill="url(#wlMistGrad)"/>
+      <g fill="none" stroke="var(--ad-track)" stroke-linecap="round"><path d="M-90 800 C280 718 620 792 940 762 C1210 738 1430 692 1690 724" stroke-width="8" opacity="0.48"/><path d="M-90 824 C280 742 620 816 940 786 C1210 762 1430 716 1690 748" stroke-width="2" opacity="0.34"/><path d="M-90 848 C280 766 620 840 940 810 C1210 786 1430 740 1690 772" stroke-width="2" opacity="0.28"/><path d="M-90 872 C280 790 620 864 940 834 C1210 810 1430 764 1690 796" stroke-width="2" opacity="0.2"/></g>
+      <path d="M0 852 C220 786 430 806 660 872 C900 941 1180 898 1600 792 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-3)"/>
+      <path d="M0 922 C270 862 520 902 800 950 C1080 998 1350 936 1600 884 L1600 1000 L0 1000 Z" fill="url(#wlForeGrad)"/>
+      <g fill="none" stroke="var(--ad-light)" stroke-width="2" opacity="0.34"><path d="M242 790 V598"/><path d="M204 610 H280"/><path d="M262 790 V598"/><path d="M224 610 H300"/><path d="M1368 760 V568"/><path d="M1330 580 H1406"/><path d="M1388 760 V568"/><path d="M1350 580 H1426"/></g>
+      <g fill="var(--ad-sun)" opacity="0.5"><circle cx="210" cy="610" r="4"/><circle cx="236" cy="610" r="4"/><circle cx="262" cy="610" r="4"/><circle cx="1336" cy="580" r="4"/><circle cx="1362" cy="580" r="4"/><circle cx="1388" cy="580" r="4"/></g>
+    </svg>
+    <div class="ad-backdrop-veil"></div>
+  </div>
   <!-- PRIMARY HEADER: the single shared navigation on every page -->
   <header class="navbar" data-navbar>
     <a class="logo" href="/" aria-label="NEXUS home"><span class="logo-icon" aria-hidden="true"><img src="/icon-192.png" width="32" height="32" alt="NEXUS logo"></span><span class="logo-text">NEXUS</span></a>
@@ -368,7 +402,6 @@
         <a href="/health" class="nav-link active" data-route="wellness" aria-current="page" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
         <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
         <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
-        <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
         <span class="nav-group-label" id="nx-group-mind">Mind</span>
@@ -380,9 +413,9 @@
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
-          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">Carbon Ember</button>
           <button type="button" data-theme-option="midnight" role="menuitemradio">Alpine Blue</button>
-          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Sandstone</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Lavender Mist</button>
         </div>
       </div>
     </div>
@@ -401,7 +434,8 @@
   <div class="wellness-hero">
     <div class="eyebrow-row">Wellness Hub</div>
     <h1 class="wellness-title">Wellness</h1>
-    <p class="wellness-sub">Your daily view of sleep, habits and recovery.</p>
+    <p class="wellness-insight" id="wellnessInsight">Log sleep, habits and readiness to see your daily signal.</p>
+    <p class="wellness-sub">Sleep, habits, recovery and reflection in one place.</p>
   </div>
   <nav class="tab-nav" aria-label="Wellness sections">
     <button type="button" class="tab-btn" data-tab="sleep" aria-controls="tab-sleep">Sleep</button>
@@ -411,31 +445,6 @@
     <button type="button" class="tab-btn" data-tab="journal" aria-controls="tab-journal">Journal</button>
     <button type="button" class="tab-btn" data-tab="intel" aria-controls="tab-intel">Intel</button>
   </nav>
-
-  <div class="gh-modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
-    <div class="gh-modal-card">
-      <div class="gh-modal-head"><div><div class="card-eyebrow">Private source</div><div class="gh-modal-title" id="ghModalTitle">GitHub Health Connection</div><p class="gh-modal-sub">Create a <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noreferrer">fine-grained PAT</a> with <strong>Contents: Read-only</strong> for one private repository. The token stays in this browser and is sent directly to GitHub.</p></div><button class="gh-close" id="ghClose" type="button" aria-label="Close GitHub settings">×</button></div>
-      <div class="gh-status" id="ghModalStatus" hidden></div>
-      <div class="gh-form-grid">
-        <div class="gh-field full"><div class="form-label">Personal access token</div><input class="input" id="ghPat" type="password" autocomplete="off" placeholder="github_pat_…"></div>
-        <div class="gh-field"><div class="form-label">Repository <span class="form-hint">owner/repo</span></div><input class="input" id="ghRepo" placeholder="Musab2099/health-data"></div>
-        <div class="gh-field"><div class="form-label">Branch</div><input class="input" id="ghBranch" placeholder="main"></div>
-        <div class="gh-field full"><div class="form-label">File path</div><input class="input" id="ghPath" placeholder="data/health.json"></div>
-      </div>
-      <div class="divider"></div><div class="card-eyebrow" style="margin-bottom:10px">Field mapping · dot paths supported</div>
-      <div class="gh-form-grid">
-        <div class="gh-field"><div class="form-label">Date</div><input class="input" id="ghFieldDate" placeholder="date"></div>
-        <div class="gh-field"><div class="form-label">Sleep hours</div><input class="input" id="ghFieldSleep" placeholder="sleep_hours"></div>
-        <div class="gh-field"><div class="form-label">HRV</div><input class="input" id="ghFieldHrv" placeholder="hrv"></div>
-        <div class="gh-field"><div class="form-label">Resting HR</div><input class="input" id="ghFieldRhr" placeholder="resting_heart_rate"></div>
-        <div class="gh-field"><div class="form-label">Active calories</div><input class="input" id="ghFieldCalories" placeholder="active_calories"></div>
-        <div class="gh-field"><div class="form-label">Steps</div><input class="input" id="ghFieldSteps" placeholder="steps"></div>
-        <div class="gh-field"><div class="form-label">Cache minutes</div><input class="input" id="ghCache" type="number" min="0" max="10080" placeholder="360"></div>
-      </div>
-      <div class="gh-modal-actions"><button class="btn-primary" id="ghSave" type="button">Save &amp; Connect</button><button class="btn-ghost" id="ghTest" type="button">Test</button><button class="btn-ghost gh-danger" id="ghDisconnect" type="button">Disconnect</button></div>
-      <p class="gh-warning">LocalStorage is readable by scripts running on this origin. Use only a least-privilege read-only token, and disconnect it before sharing this browser profile.</p>
-    </div>
-  </div>
 
   <!-- SLEEP -->
   <div id="tab-sleep" class="tab-panel">
@@ -448,7 +457,7 @@
         <div class="stat-pill"><div class="stat-val" id="slWeekAvg">—</div><div class="stat-label">7-day avg</div></div>
         <div class="stat-pill"><div class="stat-val" id="slStreak">—</div><div class="stat-label">7h+ streak</div></div>
       </div>
-      <div class="sleep-chart-wrap"><canvas id="sleepChart" role="img" aria-label="Sleep hours for the last 7 days"></canvas></div>
+      <div class="sleep-chart-wrap"><canvas id="sleepChart" role="img" aria-label="Sleep hours for the last 7 days"></canvas><div class="chart-empty-state" id="sleepChartEmpty" hidden><span class="chart-empty-icon" aria-hidden="true">🌙</span><span class="chart-empty-title">No sleep logged yet</span><span class="chart-empty-hint">Log last night's sleep to start your 7-day chart.</span></div></div>
       <ul class="sr-only" id="sleepSrList" aria-label="Sleep hours, last 7 days"></ul>
       <div class="divider"></div>
       <div class="card-eyebrow" style="margin-bottom:12px">Log last night</div>
@@ -463,6 +472,7 @@
         </div>
       </div>
       <div class="form-row" style="margin-bottom:14px"><div><div class="form-label">Notes (optional)</div><input type="text" id="slNotes" class="input" placeholder="e.g. woke up twice, vivid dreams…"></div></div>
+      <p class="form-hint" id="slError" role="alert" hidden style="color:var(--red);margin:0 0 12px"></p>
       <button type="button" class="btn-primary" id="slLogBtn" style="width:100%">+ Log Sleep</button>
     </section>
     <section class="card" id="sleepLogs" aria-label="Recent sleep logs">
@@ -492,6 +502,7 @@
 
   <!-- RECOVERY -->
   <div id="tab-recovery" class="tab-panel">
+    <section class="body-insights" data-body-insights="recovery" aria-label="Muscle recovery insights"></section>
     <section class="card" id="recoveryCard" aria-labelledby="recoveryTitle">
       <h2 class="card-title" id="recoveryTitle">Readiness Score</h2>
       <div class="readiness-top">
@@ -508,8 +519,10 @@
         </div>
       </div>
       <div class="divider"></div>
-      <div class="card-eyebrow" style="margin-bottom:12px">Muscle soreness <span class="form-hint" style="text-transform:none;letter-spacing:0">(0 = fresh · 5 = wrecked)</span></div>
-      <div class="muscle-grid" id="muscleGrid"></div>
+      <details class="wl-soreness-details">
+        <summary>Adjust soreness by muscle <span class="form-hint" style="text-transform:none;letter-spacing:0">(0 = fresh · 5 = wrecked)</span></summary>
+        <div class="muscle-grid" id="muscleGrid"></div>
+      </details>
       <div class="divider"></div>
       <div class="rating-row"><div class="rating-label">Energy</div><div class="pill-row" id="energyPills" role="group" aria-label="Energy, 1 to 5"></div></div>
       <div class="rating-row"><div class="rating-label">Stress</div><div class="pill-row" id="stressPills" role="group" aria-label="Stress, 1 to 5"></div></div>
@@ -549,21 +562,21 @@
       <div style="margin-bottom:12px">
         <div class="form-label" style="margin-bottom:8px">Type</div>
         <div class="type-row" role="group" aria-label="Dream type">
-          <button type="button" class="type-btn on" data-type="lucid">Lucid</button>
-          <button type="button" class="type-btn" data-type="normal">Normal</button>
-          <button type="button" class="type-btn" data-type="vivid">Vivid</button>
-          <button type="button" class="type-btn" data-type="nightmare">Nightmare</button>
+          <button type="button" class="type-btn on" data-type="lucid" aria-pressed="true">Lucid</button>
+          <button type="button" class="type-btn" data-type="normal" aria-pressed="false">Normal</button>
+          <button type="button" class="type-btn" data-type="vivid" aria-pressed="false">Vivid</button>
+          <button type="button" class="type-btn" data-type="nightmare" aria-pressed="false">Nightmare</button>
         </div>
       </div>
       <div style="margin-bottom:12px">
         <div class="form-label" style="margin-bottom:8px">Technique</div>
         <div class="tech-row" role="group" aria-label="Dream technique">
-          <button type="button" class="tech-btn on" data-tech="none">None</button>
-          <button type="button" class="tech-btn" data-tech="MILD">MILD</button>
-          <button type="button" class="tech-btn" data-tech="WILD">WILD</button>
-          <button type="button" class="tech-btn" data-tech="WBTB">WBTB</button>
-          <button type="button" class="tech-btn" data-tech="SSILD">SSILD</button>
-          <button type="button" class="tech-btn" data-tech="FILD">FILD</button>
+          <button type="button" class="tech-btn on" data-tech="none" aria-pressed="true">None</button>
+          <button type="button" class="tech-btn" data-tech="MILD" aria-pressed="false">MILD</button>
+          <button type="button" class="tech-btn" data-tech="WILD" aria-pressed="false">WILD</button>
+          <button type="button" class="tech-btn" data-tech="WBTB" aria-pressed="false">WBTB</button>
+          <button type="button" class="tech-btn" data-tech="SSILD" aria-pressed="false">SSILD</button>
+          <button type="button" class="tech-btn" data-tech="FILD" aria-pressed="false">FILD</button>
         </div>
       </div>
       <div class="form-row" style="margin-bottom:12px"><div><div class="form-label">Title</div><input type="text" id="dreamTitle" class="input" placeholder="Flying over Tokyo…"></div></div>
@@ -591,8 +604,9 @@
       </div>
       <div class="j-meta"><span id="jDateLabel"></span><span class="j-wc" id="jWordCount">0 words</span></div>
       <textarea class="input journal-ta" id="journalTA" placeholder="Wins, lessons, random thoughts, goals… just write." aria-label="Journal entry"></textarea>
-      <div style="display:flex;align-items:center;margin-top:10px">
-        <button type="button" class="btn-primary" id="jSaveBtn">Save Entry</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn-primary" id="jSaveBtn" disabled>Save Entry</button>
+        <button type="button" class="btn-ghost gh-danger" id="jDeleteBtn" disabled>Delete</button>
         <span class="autosave" id="jAutosave"></span>
       </div>
     </section>
@@ -621,7 +635,7 @@
           <div class="mood-chart-stat-label">Entries (30d)</div>
         </div>
       </div>
-      <div class="mood-chart-wrap"><canvas id="moodTrendChart" role="img" aria-label="30-day mood trend"></canvas></div>
+      <div class="mood-chart-wrap"><canvas id="moodTrendChart" role="img" aria-label="30-day mood trend"></canvas><div class="chart-empty-state" id="moodChartEmpty" hidden><span class="chart-empty-icon" aria-hidden="true">📝</span><span class="chart-empty-title">No journal entries yet</span><span class="chart-empty-hint">Write an entry with a mood to see your 30-day trend.</span></div></div>
       <ul class="sr-only" id="moodSrList" aria-label="Journal entries, last 30 days"></ul>
       <div class="mood-legend" aria-label="Mood legend">
         <div class="mood-legend-item" data-mood="fire"><span class="mood-legend-symbol shape-triangle"></span>On fire</div>
@@ -650,6 +664,31 @@
 
   <div class="attr">// wellness hub · local logs stay in your browser · GitHub health intel is read-only</div>
 </main>
+
+<div class="gh-modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
+  <div class="gh-modal-card">
+    <div class="gh-modal-head"><div><div class="card-eyebrow">Private source</div><div class="gh-modal-title" id="ghModalTitle">GitHub Health Connection</div><p class="gh-modal-sub">Create a <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noreferrer">fine-grained PAT</a> with <strong>Contents: Read-only</strong> for one private repository. The token stays in this browser and is sent directly to GitHub.</p></div><button class="gh-close" id="ghClose" type="button" aria-label="Close GitHub settings">×</button></div>
+    <div class="gh-status" id="ghModalStatus" hidden></div>
+    <div class="gh-form-grid">
+      <div class="gh-field full"><div class="form-label">Personal access token</div><input class="input" id="ghPat" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+      <div class="gh-field"><div class="form-label">Repository <span class="form-hint">owner/repo</span></div><input class="input" id="ghRepo" placeholder="Musab2099/health-data"></div>
+      <div class="gh-field"><div class="form-label">Branch</div><input class="input" id="ghBranch" placeholder="main"></div>
+      <div class="gh-field full"><div class="form-label">File path</div><input class="input" id="ghPath" placeholder="data/health.json"></div>
+    </div>
+    <div class="divider"></div><div class="card-eyebrow" style="margin-bottom:10px">Field mapping · dot paths supported</div>
+    <div class="gh-form-grid">
+      <div class="gh-field"><div class="form-label">Date</div><input class="input" id="ghFieldDate" placeholder="date"></div>
+      <div class="gh-field"><div class="form-label">Sleep hours</div><input class="input" id="ghFieldSleep" placeholder="sleep_hours"></div>
+      <div class="gh-field"><div class="form-label">HRV</div><input class="input" id="ghFieldHrv" placeholder="hrv"></div>
+      <div class="gh-field"><div class="form-label">Resting HR</div><input class="input" id="ghFieldRhr" placeholder="resting_heart_rate"></div>
+      <div class="gh-field"><div class="form-label">Active calories</div><input class="input" id="ghFieldCalories" placeholder="active_calories"></div>
+      <div class="gh-field"><div class="form-label">Steps</div><input class="input" id="ghFieldSteps" placeholder="steps"></div>
+      <div class="gh-field"><div class="form-label">Cache minutes</div><input class="input" id="ghCache" type="number" min="0" max="10080" placeholder="360"></div>
+    </div>
+    <div class="gh-modal-actions"><button class="btn-primary" id="ghSave" type="button">Save &amp; Connect</button><button class="btn-ghost" id="ghTest" type="button">Test</button><button class="btn-ghost gh-danger" id="ghDisconnect" type="button">Disconnect</button></div>
+    <p class="gh-warning">LocalStorage is readable by scripts running on this origin. Use only a least-privilege read-only token, and disconnect it before sharing this browser profile.</p>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -703,7 +742,8 @@
   const tabBtns=document.querySelectorAll('.tab-btn');
   const tabPanels=document.querySelectorAll('.tab-panel');
   const tabNav=document.querySelector('.tab-nav');
-  let activeTab=get('wellness:tab')||'sleep';
+  const hashTab=(location.hash||'').replace(/^#/,'');
+  let activeTab=(hashTab&&$('tab-'+hashTab))?hashTab:(get('wellness:tab')||'sleep');
   if(!$('tab-'+activeTab))activeTab='sleep';
   let moodChartInst=null;
 
@@ -716,18 +756,22 @@
     if(t==='sleep')setTimeout(renderSleepChart,50);
     if(t==='journal')setTimeout(renderMoodTrendChart,50);
   }
-  tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+  tabBtns.forEach(b=>b.addEventListener('click',()=>{
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+    showTab(b.dataset.tab);
+  }));
   showTab(activeTab);
 
   /* SLEEP */
   const getSleepLogs=()=>{const v=get('wellness:sleep');return Array.isArray(v)?v:[];};
   const setSleepLogs=v=>set('wellness:sleep',v);
   let sleepQ=3;
+  let sleepTouched=false;
   const stars=document.querySelectorAll('.star');
   function litStars(v){sleepQ=v;stars.forEach(s=>s.classList.toggle('lit',+s.dataset.v<=v));}
   litStars(3);
   stars.forEach(s=>{
-    s.addEventListener('click',()=>litStars(+s.dataset.v));
+    s.addEventListener('click',()=>{sleepTouched=true;litStars(+s.dataset.v);});
     s.addEventListener('mouseover',()=>stars.forEach(st=>st.classList.toggle('lit',+st.dataset.v<=+s.dataset.v)));
   });
   $('starRow').addEventListener('mouseleave',()=>litStars(sleepQ));
@@ -736,11 +780,29 @@
     const[bh,bm]=bed.split(':').map(Number);const[wh,wm]=wake.split(':').map(Number);
     let bMins=bh*60+bm,wMins=wh*60+wm;if(wMins<=bMins)wMins+=1440;return(wMins-bMins)/60;
   }
+  function setSleepError(msg){const el=$('slError');if(!el)return;el.textContent=msg||'';el.hidden=!msg;}
+  function defaultSleepForm(){sleepTouched=false;$('slBed').value='23:00';$('slWake').value='07:00';litStars(3);$('slNotes').value='';setSleepError('');}
+  function loadTodaySleep(force){
+    if(sleepTouched&&!force)return;
+    const t=getSleepLogs().find(l=>l&&l.date===today());
+    if(!t){defaultSleepForm();return;}
+    $('slBed').value=t.bed||'23:00';
+    $('slWake').value=t.wake||'07:00';
+    const q=Number(t.q);litStars(q>0?Math.max(1,Math.min(5,Math.round(q))):3);
+    $('slNotes').value=t.notes||'';
+    setSleepError('');
+  }
+  ['slBed','slWake'].forEach(id=>$(id).addEventListener('input',()=>{sleepTouched=true;setSleepError('');}));
+  $('slNotes').addEventListener('input',()=>{sleepTouched=true;});
   $('slLogBtn').addEventListener('click',()=>{
-    const bed=$('slBed').value,wake=$('slWake').value;if(!bed||!wake)return;
+    sleepTouched=true;
+    const bed=$('slBed').value,wake=$('slWake').value;
+    if(!bed||!wake){setSleepError('Choose both a bed time and a wake time.');return;}
+    if(bed===wake){setSleepError('Bed and wake time must differ.');return;}
+    setSleepError('');
     const logs=getSleepLogs().filter(l=>l&&l.date!==today());
     logs.unshift({id:Date.now(),date:today(),bed,wake,dur:Math.round(calcDur(bed,wake)*100)/100,q:sleepQ,notes:$('slNotes').value.trim()});
-    setSleepLogs(logs);$('slNotes').value='';renderSleep();
+    setSleepLogs(logs);renderSleep();
   });
 
   let sleepChart=null;
@@ -754,8 +816,12 @@
     const colors=data.map(h=>h===0?t.zero:h>=8?t.chart3:h>=7?t.chart2:t.chart4);
     const sr=$('sleepSrList');
     if(sr)sr.innerHTML=days.map((d,i)=>`<li>${esc(fmtDate(d))}: ${data[i]>0?esc(fmtHrs(data[i])):'No sleep logged'}</li>`).join('');
+    const hasSleep=data.some(h=>h>0);
+    const emptyEl=$('sleepChartEmpty');
+    if(emptyEl)emptyEl.hidden=hasSleep;
+    canvas.hidden=!hasSleep;
     if(sleepChart){sleepChart.destroy();sleepChart=null;}
-    if(typeof Chart==='undefined')return;
+    if(!hasSleep||typeof Chart==='undefined')return;
     sleepChart=new Chart(canvas,{type:'bar',data:{labels:days.map(fmtDate),datasets:[{label:'Sleep hours',data,backgroundColor:colors,borderColor:colors,borderWidth:0,borderRadius:5,borderSkipped:false,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,animation:chartAnim(),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw===0?'No data':fmtHrs(ctx.raw)},backgroundColor:t.tipBg,titleColor:t.tipFg,bodyColor:t.tipFg,borderColor:t.tipBorder,borderWidth:1,cornerRadius:8,titleFont:{family:t.font},bodyFont:{family:t.font}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{color:t.axis,font:{size:11,family:t.font}}},y:{grid:{color:t.grid},border:{display:false},min:0,max:10,ticks:{color:t.axis,font:{size:11,family:t.font},callback:v=>v?`${v}h`:'',maxTicksLimit:5}}}}});
   }
 
@@ -776,7 +842,7 @@
     if(!logs.length){list.innerHTML='<div class="empty">No sleep logged yet.</div>';return;}
     list.innerHTML=logs.slice(0,7).map(l=>`<div class="sleep-row"><div class="sleep-date-cell">${esc(fmtDate(l.date))}</div><div class="sleep-hrs">${esc(fmtHrs(l.dur))}</div><div class="sleep-time">${esc(l.bed||'')} → ${esc(l.wake||'')}${l.notes?' · '+esc(l.notes):''}</div><div class="sleep-stars" aria-label="${esc((Number(l.q)||0)+' of 5 stars')}">${'⭐'.repeat(Math.max(0,Math.min(5,Number(l.q)||0)))}</div><button type="button" class="del-btn" data-id="${esc(l.id)}" aria-label="Delete sleep log">×</button></div>`).join('');
   }
-  $('sleepList').addEventListener('click',e=>{const b=e.target.closest('.del-btn');if(!b)return;setSleepLogs(getSleepLogs().filter(l=>String(l.id)!==b.dataset.id));renderSleep();});
+  $('sleepList').addEventListener('click',e=>{const b=e.target.closest('.del-btn');if(!b)return;const logs=getSleepLogs();const target=logs.find(l=>String(l.id)===b.dataset.id);if(!confirm('Delete this sleep log?'))return;setSleepLogs(logs.filter(l=>String(l.id)!==b.dataset.id));if(target&&target.date===today())defaultSleepForm();renderSleep();});
 
   /* HABITS */
   const DEFAULT_HABITS=[{id:'h_water',icon:'💧',name:'Drink 2L water'},{id:'h_stretch',icon:'🤸',name:'Morning stretch'},{id:'h_sun',icon:'☀️',name:'Get sunlight 10+ min'},{id:'h_phone',icon:'📵',name:'No phone 1hr before bed'},{id:'h_read',icon:'📚',name:'Read 15+ min'},{id:'h_shower',icon:'🚿',name:'Cold shower'}];
@@ -794,13 +860,12 @@
     if (localStorage.getItem(xpKey)) return;
     try {
       localStorage.setItem(xpKey, '1');
-      let S = {};
-      try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch (e) {}
-      if (!Array.isArray(S.logs)) S.logs = [];
-      if (S.logs.some(log => log && log.date === today() && /All daily habits/.test(log.name || ''))) return;
-      S.logs.push({ name: 'All daily habits → grind XP synergy', xp: 25, cat: 'focus', date: today(), ts: Date.now() });
-      set('grind_log_v1', S);
-      if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(S.logs[S.logs.length - 1]));
+      // The +25 bonus is derived from wellness:done:<date>; append the audit
+      // event only. Legacy Grind logs are read only, never written.
+      if (window.NexusEvents) {
+        const event = window.NexusEvents.eventFromLog({ name: 'All daily habits → grind XP synergy', xp: 25, cat: 'focus', date: today(), ts: Date.now() });
+        if (event) window.NexusEvents.appendLocal(event);
+      }
       window.dispatchEvent(new Event('storage'));
       if (typeof window.nexusChime === 'function') window.nexusChime();
     } catch (e) {}
@@ -828,7 +893,7 @@
       setDone(today(),done);
       checkHabitsXPSynergy(getHabits(), done);
     }
-    else{setHabits(getHabits().filter(h=>h.id!==id));}renderHabits();
+    else{const target=getHabits().find(h=>h.id===id);if(!confirm(`Delete habit${target?': '+target.name:''}?`))return;setHabits(getHabits().filter(h=>h.id!==id));}renderHabits();
   });
   $('habitAddBtn').addEventListener('click',()=>{
     const icon=$('habitIcon').value.trim()||'✅';const name=$('habitName').value.trim();if(!name)return;
@@ -839,7 +904,7 @@
   /* RECOVERY */
   const MUSCLES=['Chest','Back','Shoulders','Arms','Legs','Core'];
   const muscleKey=m=>m.toLowerCase();
-  function recDefaults(){const out={soreness:{},energy:3,stress:2};MUSCLES.forEach(m=>out.soreness[muscleKey(m)]=0);return out;}
+  function recDefaults(){const out={soreness:{},energy:null,stress:null};MUSCLES.forEach(m=>out.soreness[muscleKey(m)]=0);return out;}
   let rec=recDefaults();
   let recTouched=false;
   const mGrid=$('muscleGrid');
@@ -848,10 +913,10 @@
     mGrid.insertAdjacentHTML('beforeend',`<div class="muscle-block"><div class="muscle-top"><span class="muscle-name">${m}</span><span class="muscle-val" id="mv-${k}">0</span></div><input type="range" class="slider" min="0" max="5" value="0" data-m="${k}" aria-label="${m} soreness"></div>`);
   });
   mGrid.addEventListener('input',e=>{const sl=e.target.closest('.slider');if(!sl)return;rec.soreness[sl.dataset.m]=+sl.value;$('mv-'+sl.dataset.m).textContent=sl.value;recTouched=true;refreshRing();});
-  function buildPills(cid,dk){const el=$(cid);el.innerHTML=Array.from({length:5},(_,i)=>`<button type="button" class="r-pill ${i+1===rec[dk]?'on':''}" data-v="${i+1}" data-k="${dk}" aria-pressed="${i+1===rec[dk]}">${i+1}</button>`).join('');}
+  function buildPills(cid,dk){const el=$(cid);el.innerHTML=Array.from({length:5},(_,i)=>{const on=rec[dk]!=null&&i+1===rec[dk];return`<button type="button" class="r-pill ${on?'on':''}" data-v="${i+1}" data-k="${dk}" aria-pressed="${on}">${i+1}</button>`;}).join('');}
   buildPills('energyPills','energy');buildPills('stressPills','stress');
   ['energyPills','stressPills'].forEach(cid=>{$(cid).addEventListener('click',e=>{const p=e.target.closest('.r-pill');if(!p)return;rec[p.dataset.k]=+p.dataset.v;$(cid).querySelectorAll('.r-pill').forEach(pp=>{const on=+pp.dataset.v===rec[p.dataset.k];pp.classList.toggle('on',on);pp.setAttribute('aria-pressed',String(on));});recTouched=true;refreshRing();});});
-  function calcScore(){const avgS=Object.values(rec.soreness).reduce((a,b)=>a+b,0)/MUSCLES.length;return Math.round((5-avgS)/5*30+rec.energy/5*40+(6-rec.stress)/5*30);}
+  function calcScore(){const avgS=Object.values(rec.soreness).reduce((a,b)=>a+b,0)/MUSCLES.length;const energy=rec.energy??3,stress=rec.stress??2;return Math.round((5-avgS)/5*30+energy/5*40+(6-stress)/5*30);}
   function showPlaceholder(){
     $('ringScore').textContent='—';
     $('ringArc').style.strokeDashoffset='251.2';
@@ -872,8 +937,9 @@
     /* No ratings yet: never store or show a fabricated score. */
     if(!recTouched){btn.textContent='Add a rating first';setTimeout(()=>{btn.textContent="Save Today's Recovery";},1500);return;}
     const score=calcScore();const logs=get('wellness:recovery')||[];
-    const filtered=logs.filter(l=>l&&l.date!==today());filtered.unshift({date:today(),soreness:{...rec.soreness},energy:rec.energy,stress:rec.stress,score});
+    const filtered=logs.filter(l=>l&&l.date!==today());filtered.unshift({date:today(),soreness:{...rec.soreness},energy:rec.energy??3,stress:rec.stress??2,score});
     set('wellness:recovery',filtered);renderRecHist();
+    window.dispatchEvent(new Event('nexus:body-data-change'));
     btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent="Save Today's Recovery";},1500);
   });
   function renderRecHist(){
@@ -891,7 +957,7 @@
     if(!t){if(!recTouched){resetRecInputs();showPlaceholder();}return;}
     const sor=t.soreness||{};
     MUSCLES.forEach(m=>{const k=muscleKey(m),v=Math.max(0,Math.min(5,Number(sor[k])||0));rec.soreness[k]=v;const sl=mGrid.querySelector(`[data-m="${k}"]`);if(sl)sl.value=v;const mv=$('mv-'+k);if(mv)mv.textContent=String(v);});
-    rec.energy=+t.energy||3;rec.stress=+t.stress||2;buildPills('energyPills','energy');buildPills('stressPills','stress');recTouched=true;refreshRing();
+    const storedEnergy=t.energy==null||t.energy===''?NaN:Number(t.energy);const storedStress=t.stress==null||t.stress===''?NaN:Number(t.stress);rec.energy=Number.isFinite(storedEnergy)?storedEnergy:null;rec.stress=Number.isFinite(storedStress)?storedStress:null;buildPills('energyPills','energy');buildPills('stressPills','stress');recTouched=true;refreshRing();
   }
 
   /* DREAMS */
@@ -918,7 +984,7 @@
   $('dreamList').addEventListener('click',e=>{
     const more=e.target.closest('[data-act="more"]');
     if(more){dreamsExpanded=!dreamsExpanded;renderDreams();return;}
-    const b=e.target.closest('.del-btn');if(!b)return;setDreams(getDreams().filter(d=>String(d.id)!==b.dataset.id));renderDreams();
+    const b=e.target.closest('.del-btn');if(!b)return;if(!confirm('Delete this dream?'))return;setDreams(getDreams().filter(d=>String(d.id)!==b.dataset.id));renderDreams();
   });
 
   /* Reality checks disclosure preference */
@@ -934,12 +1000,58 @@
   function syncMoodButtons(){
     document.querySelectorAll('.mood-btn').forEach(b=>{const on=b.dataset.mood===jMood;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   }
-  function loadTodayJournal(){const j=getJournal().find(e=>e&&e.date===today());if(!j)return;$('journalTA').value=j.content||'';jMood=j.mood||null;syncMoodButtons();updateWC();}
+  function updateJournalButtons(){
+    const content=$('journalTA').value.trim();
+    const hasToday=getJournal().some(e=>e&&e.date===today());
+    $('jSaveBtn').disabled=!content;
+    $('jDeleteBtn').disabled=!hasToday;
+  }
+  function setAutosave(text,saved){
+    $('jAutosave').textContent=text||'';
+    $('jAutosave').className=saved?'autosave saved':'autosave';
+  }
+  function clearJournalEditor(){
+    clearTimeout(jTimer);jTimer=null;
+    $('journalTA').value='';jMood=null;syncMoodButtons();updateWC();setAutosave('');updateJournalButtons();
+  }
+  function loadTodayJournal(){
+    const j=getJournal().find(e=>e&&e.date===today());
+    clearTimeout(jTimer);jTimer=null;
+    if(!j){clearJournalEditor();return;}
+    $('journalTA').value=j.content||'';jMood=j.mood||null;syncMoodButtons();updateWC();setAutosave('');updateJournalButtons();
+  }
   $('moodRow').addEventListener('click',e=>{const b=e.target.closest('.mood-btn');if(!b)return;jMood=b.dataset.mood;syncMoodButtons();});
   function updateWC(){const t=$('journalTA').value.trim();$('jWordCount').textContent=t?t.split(/\s+/).length+' words':'0 words';}
-  $('journalTA').addEventListener('input',()=>{updateWC();clearTimeout(jTimer);$('jAutosave').textContent='saving…';$('jAutosave').className='autosave';jTimer=setTimeout(saveJournal,1800);});
-  function saveJournal(){const content=$('journalTA').value.trim();if(!content)return;const j=getJournal().filter(e=>e&&e.date!==today());j.unshift({date:today(),mood:jMood,content,ts:Date.now()});setJournal(j);$('jAutosave').textContent='✓ saved';$('jAutosave').className='autosave saved';renderJHist();if(activeTab==='journal')renderMoodTrendChart();}
-  $('jSaveBtn').addEventListener('click',()=>{clearTimeout(jTimer);saveJournal();const btn=$('jSaveBtn');btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent='Save Entry';},1200);});
+  $('journalTA').addEventListener('input',()=>{
+    updateWC();clearTimeout(jTimer);jTimer=null;
+    const content=$('journalTA').value.trim();
+    updateJournalButtons();
+    if(!content){setAutosave('');return;}
+    setAutosave('saving…',false);
+    jTimer=setTimeout(saveJournal,1800);
+  });
+  function saveJournal(){
+    clearTimeout(jTimer);jTimer=null;
+    const content=$('journalTA').value.trim();
+    if(!content){setAutosave('');updateJournalButtons();return false;}
+    const j=getJournal().filter(e=>e&&e.date!==today());
+    j.unshift({date:today(),mood:jMood,content,ts:Date.now()});setJournal(j);
+    setAutosave('✓ saved',true);renderJHist();updateJournalButtons();
+    if(activeTab==='journal')renderMoodTrendChart();
+    return true;
+  }
+  $('jSaveBtn').addEventListener('click',()=>{
+    clearTimeout(jTimer);jTimer=null;
+    if(!saveJournal())return;
+    const btn=$('jSaveBtn');btn.textContent='✓ Saved!';setTimeout(()=>{btn.textContent='Save Entry';},1200);
+  });
+  $('jDeleteBtn').addEventListener('click',()=>{
+    if(!confirm("Delete today's journal entry?"))return;
+    clearTimeout(jTimer);jTimer=null;
+    setJournal(getJournal().filter(e=>e&&e.date!==today()));
+    clearJournalEditor();renderJHist();
+    if(activeTab==='journal')renderMoodTrendChart();
+  });
   function renderJHist(){
     const all=getJournal();const past=all.filter(e=>e&&e.date!==today());const el=$('jHist');
     const countEl=$('journalCount');
@@ -950,7 +1062,7 @@
       return`<div class="j-entry" data-date="${esc(e.date)}"><div class="j-entry-head"><span class="j-mood" title="${esc(m.label)}">${esc(m.emoji)}<span class="sr-only"> ${esc(m.label)}</span></span><span class="j-date">${esc(fmtDate(e.date))}</span><button type="button" class="del-btn" data-date="${esc(e.date)}" aria-label="Delete journal entry">×</button></div><div class="j-preview">${esc(e.content||'')}</div></div>`;
     }).join('');
   }
-  $('jHist').addEventListener('click',e=>{const del=e.target.closest('.del-btn[data-date]');if(del){setJournal(getJournal().filter(x=>x&&x.date!==del.dataset.date));renderJHist();renderMoodTrendChart();return;}const entry=e.target.closest('.j-entry');if(entry)entry.classList.toggle('expanded');});
+  $('jHist').addEventListener('click',e=>{const del=e.target.closest('.del-btn[data-date]');if(del){if(!confirm('Delete this journal entry?'))return;setJournal(getJournal().filter(x=>x&&x.date!==del.dataset.date));renderJHist();renderMoodTrendChart();updateJournalButtons();return;}const entry=e.target.closest('.j-entry');if(entry)entry.classList.toggle('expanded');});
 
   /* ===== 30-DAY MOOD TREND CHART ===== */
   function renderMoodTrendChart(){
@@ -995,6 +1107,11 @@
       sr.innerHTML=rows.length?rows.join(''):'<li>No journal entries in the last 30 days.</li>';
     }
     canvas.setAttribute('aria-label',`30-day mood trend. ${entries30.length?entries30.length+' journal '+(entries30.length===1?'entry':'entries'):'No entries'} in range.`);
+    const hasMood=entries30.length>0;
+    const moodEmptyEl=$('moodChartEmpty');
+    if(moodEmptyEl)moodEmptyEl.hidden=hasMood;
+    canvas.hidden=!hasMood;
+    if(!hasMood){if(moodChartInst){moodChartInst.destroy();moodChartInst=null;}return;}
 
     // Build chart data
     const chartData=days.map(d=>{const m=metaFor(byDate[d.key]);return m?m.score:null;});
@@ -1076,7 +1193,7 @@
   });
 
   /* INIT */
-  renderSleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
+  renderSleep();loadTodaySleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
 
   /* Another device deleted wellness data: sync.js removed the local copies, so
      redraw from storage. The journal editor is only refilled when the journal
@@ -1084,7 +1201,7 @@
   window.addEventListener('nexus:sync-deleted',function(event){
     var keys=event&&event.detail&&Array.isArray(event.detail.keys)?event.detail.keys:[];
     if(!keys.length||keys.indexOf('wellness:recovery')!==-1)recTouched=false;
-    renderSleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();
+    renderSleep();if(!keys.length||keys.indexOf('wellness:sleep')!==-1)loadTodaySleep(true);renderHabits();loadTodayRec();renderRecHist();renderDreams();
     if(!keys.length||keys.indexOf('wellness:journal')!==-1){
       loadTodayJournal();renderJHist();
       if(activeTab==='journal')renderMoodTrendChart();
@@ -1111,9 +1228,53 @@
         });
       }catch(error){console.warn('[NEXUS wellness] hydration failed for '+k,error);}
     }
-    renderSleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
+    renderSleep();loadTodaySleep();renderHabits();loadTodayRec();renderRecHist();renderDreams();loadTodayJournal();renderJHist();
   })();
   if(activeTab==='journal')renderMoodTrendChart();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+  const fmtHrs = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    const hh = Math.floor(n);
+    const mm = Math.round((n - hh) * 60);
+    return mm === 0 ? hh + ' h' : hh + ' h ' + pad2(mm) + ' m';
+  };
+  const latestByDate = (rows) => (Array.isArray(rows) ? rows.filter((r) => r && r.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).pop() : null);
+  function updateInsight() {
+    const host = $('wellnessInsight');
+    if (!host) return;
+    const sleep = latestByDate(read('wellness:sleep'));
+    const recovery = latestByDate(read('wellness:recovery'));
+    const habits = read('wellness:habits');
+    const done = read('wellness:done:' + todayKey());
+    const habitCount = Array.isArray(habits) ? habits.length : 0;
+    const doneCount = Array.isArray(done) && Array.isArray(habits) ? done.filter((id) => habits.some((h) => h && h.id === id)).length : 0;
+    const sleepText = sleep ? fmtHrs(sleep.dur) : '';
+    const score = recovery && Number.isFinite(Number(recovery.score)) ? Math.round(Number(recovery.score)) : null;
+    const age = sleep && sleep.date !== todayKey() ? ' · ' + new Date(sleep.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    let text = 'Log sleep, habits and readiness to see your daily signal.';
+    if (sleepText && score != null) text = sleepText + ' sleep' + age + ' · readiness ' + score + '/100';
+    else if (sleepText) text = sleepText + ' sleep' + age + ' · no recovery check-in yet';
+    else if (score != null) text = 'Readiness ' + score + '/100 · no sleep logged yet';
+    else if (habitCount && doneCount) text = doneCount + ' of ' + habitCount + ' habits done today · log sleep to start';
+    host.textContent = text;
+  }
+  updateInsight();
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('.wellness-main, #ghModal')) setTimeout(updateInsight, 80);
+  }, true);
+  window.addEventListener('storage', updateInsight);
+  window.addEventListener('nexus:sync-complete', updateInsight);
+  window.addEventListener('nexus:sync-deleted', updateInsight);
+  window.addEventListener('nexus:theme-change', updateInsight);
 })();
 </script>
 </body>

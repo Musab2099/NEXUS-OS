@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D17">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles/themes.css">
 <link rel="stylesheet" href="/styles/style.css">
 
@@ -157,7 +156,7 @@ body{
 }
 
 /* ─── CARD GRID ITEMS ───────────────────────────────── */
-.c-ring,.c-goals,.c-grind,.c-wellness,.c-gym,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain,.more-stats{grid-column:1/-1}
+.c-ring,.c-goals,.c-wellness,.c-gym,.c-calisthenics,.c-skills,.c-stat,.c-pulse,.c-streak,.c-facescan,.c-brain,.more-stats{grid-column:1/-1}
 
   .brain-card-bars { display:grid; gap:7px; margin:12px 0 16px; }
   .brain-mini-row { display:grid; grid-template-columns:58px 1fr 36px; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); }
@@ -842,10 +841,6 @@ body{
 @media (prefers-reduced-motion: reduce) {
   .more-stats-cue::after { transition: none; }
 }
-.grind-badge {
-  margin-bottom: 18px;
-}
-
 /* Dashboard sync status — compact, theme-token based, and readable on mobile. */
 .sync-status-badge {
   display: inline-flex;
@@ -992,6 +987,216 @@ body{
 .d6{animation-delay:.41s}
 .d7{animation-delay:.47s}
 
+/* ─── CONSOLIDATED DASHBOARD CARDS ──────────────────── */
+.ad-mini-label {
+  margin: 0 0 8px;
+  color: var(--a1);
+  font: 700 10px/1.2 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.ad-today-card {
+  grid-column: 1 / -1;
+  margin-bottom: var(--sp-4, 16px);
+  padding: clamp(16px, 2vw, 22px);
+}
+.ad-today-card:hover { transform: none; border-color: var(--ad-card-border); }
+.ad-today-head { align-items: center; margin-bottom: 14px; }
+.ad-today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(250px, 1fr) minmax(0, .95fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.ad-today-grid > * { grid-column: auto; min-width: 0; }
+.ad-today-slot {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 48%, transparent);
+}
+.ad-today-card .quick-actions { margin: 0; gap: 0; }
+.ad-today-card .quick-actions-grid { gap: 8px; }
+.ad-today-card .quick-actions-grid .qa-btn {
+  min-height: 64px;
+  padding: 10px;
+  gap: 8px;
+  border-radius: 14px;
+}
+.ad-today-card .qa-icon { width: 32px; height: 32px; padding: 7px; border-radius: 9px; }
+.ad-today-card .qa-copy strong { font-size: 12px; }
+.ad-today-card .qa-copy small { display: none; }
+.ad-today-card .qa-arrow { font-size: 13px; }
+.ad-today-card .ring-hero-card {
+  padding: 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 48%, transparent);
+  box-shadow: none;
+  gap: 12px;
+  min-height: 0;
+  align-items: center;
+}
+.ad-today-card .ring-hero-svg { width: 78px; height: 78px; }
+.ad-today-card .ring-pct { font-size: 17px; }
+.ad-today-card .ring-phase { font-size: 9px; letter-spacing: .08em; }
+.ad-today-card .ring-clock { font-size: 11px; }
+.ad-today-card .ring-status { font-size: 12px; }
+.ad-today-card .ring-remaining,
+.ad-today-card .ring-hours { font-size: 11px; }
+.ad-today-sleep .card-h { margin: 0 0 2px; font-size: 16px; }
+.ad-today-sleep .card-sub { margin: 0 0 8px; font-size: 12px; }
+.ad-today-sleep .ring-wrap { gap: 12px; margin: 0 0 8px; }
+.ad-today-sleep .ring { width: 56px; height: 56px; }
+.ad-today-sleep .ring svg { width: 100%; height: 100%; }
+.ad-today-sleep .ring-val { font-size: 13px; }
+.ad-today-sleep .ring-unit { font-size: 10px; }
+.ad-today-sleep .sleep-label { margin-bottom: 2px; font-size: 12px; }
+.ad-today-sleep .sleep-detail { font-size: 11px; line-height: 1.4; }
+.ad-today-sleep .wellness-badges { margin-top: auto; }
+.ad-today-card #athleteToday {
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--ad-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ad-today-card #athleteToday .athlete-card-head { margin-bottom: 2px; }
+.ad-today-card #athleteToday .athlete-eyebrow { margin-bottom: 2px; font-size: 10px; }
+.ad-today-card #athleteToday h2 { font-size: 14px; letter-spacing: -.02em; }
+.ad-today-card #athleteToday .athlete-card-head a { display: inline-flex; align-items: center; min-height: 44px; }
+.ad-today-card #athleteTodayRows { display: flex; flex-direction: column; }
+.ad-today-card #athleteToday .athlete-today-line { padding: 8px 0 0; border-bottom: 0; font-size: 12px; }
+
+/* Gym summary moved into Training plan. */
+.ad-gym-today {
+  margin: 0 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ad-hairline);
+}
+.ad-gym-today-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ad-gym-today-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; }
+.ad-gym-today-copy { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ad-gym-today-copy strong { color: var(--t1); font-size: 14px; font-weight: 750; }
+.ad-gym-today-copy span { color: var(--t2); font-size: 12px; }
+.ad-gym-today .gym-stats { margin-top: 0; gap: 16px; }
+.ad-gym-today .stat-k { font-size: 10px; }
+
+/* Pulse now carries XP, rank, workout streak and goals on track. */
+.pulse-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  clear: both;
+}
+.pulse-mini {
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--t1) 3%, transparent);
+}
+.pulse-mini-k {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--t2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.pulse-mini-v { display: block; color: var(--t1); font-size: 14px; font-weight: 750; line-height: 1.2; }
+.pulse-mini .meta-row { gap: 8px; padding: 0; }
+.pulse-mini .meta-k { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.pulse-mini .meta-v { font-size: 14px; font-weight: 750; white-space: nowrap; }
+
+/* Consistency carries streaks and the 16-week activity heatmap. */
+.ad-subsection { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ad-hairline); }
+.ad-subsection-title { margin: 0; color: var(--t1); font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+.ad-subsection-sub { margin: 3px 0 10px; color: var(--t2); font-size: 12px; }
+.ad-streak-block .streak-list { margin-top: 2px; }
+.ad-consistency-activity .heatmap { margin-top: 2px; }
+
+/* Skills carries the skill average and the full six-skill list. */
+.ad-skill-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.ad-skill-summary .athlete-muted { margin: 0; }
+.ad-skill-avg {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--sbg);
+  color: var(--t1);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.athlete-skills .skill-list { margin-top: 0; }
+
+/* Brain and FaceScan share one compact row. */
+.ad-support-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4, 16px);
+  margin-top: var(--sp-4, 16px);
+}
+.ad-support-row > * { grid-column: auto; min-width: 0; }
+.ad-support-row .card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 18px;
+}
+.ad-support-row .card-top { margin-bottom: 8px; }
+.ad-support-row .card-h { margin-bottom: 2px; font-size: 18px; }
+.ad-support-row .card-sub { margin-bottom: 10px; font-size: 12px; }
+.ad-support-row .brain-card-bars {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 14px;
+  margin: 4px 0 12px;
+}
+.ad-support-row .brain-card-foot { margin-top: auto; }
+.ad-support-row .facescan-status { margin: 0 0 10px; }
+.ad-support-row .facescan-trend { margin: 0 0 10px; }
+.ad-support-row .facescan-action { margin-top: auto; width: fit-content; }
+
+@media (max-width: 1180px) {
+  .ad-today-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ad-today-sleep { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .ad-today-grid { grid-template-columns: minmax(0, 1fr); }
+  .ad-support-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .ad-today-card { padding: 16px; }
+  .ad-today-card .quick-actions-grid .qa-btn { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; min-height: 70px; text-align: center; }
+  .ad-today-card .qa-icon { width: 28px; height: 28px; padding: 6px; }
+  .ad-today-card .qa-arrow { display: none; }
+  .ad-today-card .qa-copy strong { font-size: 11px; }
+  .ad-today-card .ring-hero-card { padding: 10px 2px; gap: 10px; }
+  .ad-today-card .ring-hero-svg { width: 84px; height: 84px; }
+  .ad-today-card .ring-pct { font-size: 19px; }
+  .ad-today-card .ring-phase { font-size: 7px; letter-spacing: .04em; }
+  .ad-today-card .ring-clock { font-size: 9.5px; }
+  .ad-today-card .ring-status { font-size: 11px; }
+  .ad-today-card .ring-remaining, .ad-today-card .ring-hours { font-size: 10px; }
+}
+
 /* ─── RESPONSIVE ─────────────────────────────────────── */
 @media(min-width:521px) and (max-width:1023px){
   .dash-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1002,7 +1207,6 @@ body{
   .dash-layout > .c-ring{order:4}
   .dash-layout > .week-strip{order:5}
   .dash-layout > .c-goals{order:6;grid-column:1/-1}
-  .dash-layout > .c-grind{order:7}
   .dash-layout > .c-wellness{order:8}
   .dash-layout > .c-gym{order:9;grid-column:1/-1}
   .dash-layout > .c-calisthenics{order:10}
@@ -1067,9 +1271,37 @@ body{
 <script src="/scripts/desktop-keys.js" defer></script>
 <script src="/scripts/mobile-nav.js" defer></script>
 </head>
-<body>
+<body class="athlete-body">
 
-<div class="page">
+<!-- Full-bleed scenic training backdrop, tinted by theme tokens. -->
+<div class="athlete-backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <linearGradient id="adSky" x1="0" y1="0" x2="0.22" y2="1"><stop offset="0" class="ad-sky-1"/><stop offset="0.52" class="ad-sky-2"/><stop offset="1" class="ad-sky-3"/></linearGradient>
+      <radialGradient id="adSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun-glow" stop-opacity="0.55"/><stop offset="0.42" class="ad-sun-glow" stop-opacity="0.22"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></radialGradient>
+      <radialGradient id="adSunDisc" cx="50%" cy="50%" r="50%"><stop offset="0" class="ad-sun" stop-opacity="0.95"/><stop offset="0.72" class="ad-sun" stop-opacity="0.72"/><stop offset="1" class="ad-sun" stop-opacity="0"/></radialGradient>
+      <linearGradient id="adBeam" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" class="ad-sun-glow" stop-opacity="0.24"/><stop offset="1" class="ad-sun-glow" stop-opacity="0"/></linearGradient>
+      <linearGradient id="adMistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-mist-stop" stop-opacity="0"/><stop offset="0.5" class="ad-mist-stop" stop-opacity="0.35"/><stop offset="1" class="ad-mist-stop" stop-opacity="0"/></linearGradient>
+      <linearGradient id="adForeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ad-fore-1"/><stop offset="1" class="ad-fore-2"/></linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#adSky)"/>
+    <g class="ad-stars"><circle cx="180" cy="120" r="1.6"/><circle cx="330" cy="80" r="1.2"/><circle cx="520" cy="170" r="1.8"/><circle cx="700" cy="96" r="1.3"/><circle cx="860" cy="190" r="1.1"/><circle cx="1040" cy="110" r="1.5"/><circle cx="1420" cy="150" r="1.4"/><circle cx="1510" cy="320" r="1.2"/><circle cx="90" cy="310" r="1.2"/></g>
+    <circle cx="1210" cy="300" r="330" fill="url(#adSunGlow)"/>
+    <circle cx="1210" cy="300" r="132" fill="url(#adSunDisc)"/>
+    <polygon points="1210,300 1620,1000 880,1000" fill="url(#adBeam)"/>
+    <path d="M0 560 C150 518 250 486 390 532 C520 575 610 512 760 468 C900 427 1010 476 1150 518 C1290 560 1440 498 1600 462 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-1)"/>
+    <path d="M0 646 C155 600 290 606 430 656 C570 706 690 640 842 608 C992 577 1110 628 1242 658 C1372 688 1492 650 1600 618 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-2)"/>
+    <rect y="520" width="1600" height="260" fill="url(#adMistGrad)"/>
+    <g fill="none" stroke="var(--ad-track)" stroke-linecap="round"><path d="M-90 800 C280 718 620 792 940 762 C1210 738 1430 692 1690 724" stroke-width="8" opacity="0.48"/><path d="M-90 824 C280 742 620 816 940 786 C1210 762 1430 716 1690 748" stroke-width="2" opacity="0.34"/><path d="M-90 848 C280 766 620 840 940 810 C1210 786 1430 740 1690 772" stroke-width="2" opacity="0.28"/><path d="M-90 872 C280 790 620 864 940 834 C1210 810 1430 764 1690 796" stroke-width="2" opacity="0.2"/></g>
+    <path d="M0 852 C220 786 430 806 660 872 C900 941 1180 898 1600 792 L1600 1000 L0 1000 Z" fill="var(--ad-ridge-3)"/>
+    <path d="M0 922 C270 862 520 902 800 950 C1080 998 1350 936 1600 884 L1600 1000 L0 1000 Z" fill="url(#adForeGrad)"/>
+    <g fill="none" stroke="var(--ad-light)" stroke-width="2" opacity="0.34"><path d="M242 790 V598"/><path d="M204 610 H280"/><path d="M262 790 V598"/><path d="M224 610 H300"/><path d="M1368 760 V568"/><path d="M1330 580 H1406"/><path d="M1388 760 V568"/><path d="M1350 580 H1426"/></g>
+    <g fill="var(--ad-sun)" opacity="0.5"><circle cx="210" cy="610" r="4"/><circle cx="236" cy="610" r="4"/><circle cx="262" cy="610" r="4"/><circle cx="1336" cy="580" r="4"/><circle cx="1362" cy="580" r="4"/><circle cx="1388" cy="580" r="4"/></g>
+  </svg>
+  <div class="ad-backdrop-veil"></div>
+</div>
+
+<div class="page athlete-page">
   <!-- PRIMARY HEADER: the single shared navigation on every page -->
   <header class="navbar" data-navbar>
     <a class="logo" href="/" aria-label="NEXUS home">
@@ -1089,7 +1321,6 @@ body{
         <a href="/health" class="nav-link" data-route="wellness" data-tooltip="Wellness"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-wellness"></use></svg><span class="nx-nav-label">Wellness</span></a>
         <a href="/gym" class="nav-link" data-route="gym" data-tooltip="Gym"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-gym"></use></svg><span class="nx-nav-label">Gym</span></a>
         <a href="/skills" class="nav-link" data-route="calisthenics" data-tooltip="Calisthenics"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-calisthenics"></use></svg><span class="nx-nav-label">Calisthenics</span></a>
-        <a href="/grind" class="nav-link" data-route="grind" data-tooltip="Grind Log"><svg class="nx-nav-ico" aria-hidden="true" focusable="false"><use href="#nx-i-grind"></use></svg><span class="nx-nav-label">Grind Log</span></a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nx-group-mind">
         <span class="nav-group-label" id="nx-group-mind">Mind</span>
@@ -1105,9 +1336,9 @@ body{
       <div class="theme-dropdown" data-theme-control>
         <button class="theme-toggle" type="button" data-theme-button aria-haspopup="menu" aria-expanded="false">THEME</button>
         <div class="dropdown-menu" data-theme-menu role="menu" aria-label="Choose theme">
-          <button type="button" data-theme-option="lock-in" role="menuitemradio">LOCK IN</button>
+          <button type="button" data-theme-option="lock-in" role="menuitemradio">Carbon Ember</button>
           <button type="button" data-theme-option="midnight" role="menuitemradio">Alpine Blue</button>
-          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Sandstone</button>
+          <button type="button" data-theme-option="arctic-white" role="menuitemradio">Lavender Mist</button>
         </div>
       </div>
     </div>
@@ -1121,13 +1352,191 @@ body{
   <div class="orb orb-3"></div>
 </div>
 
-  <main class="dash-layout" aria-label="NEXUS dashboard">
+  <main class="dash-layout athlete-dash" aria-label="NEXUS dashboard">
   <!-- ── GREETING ── -->
-  <header class="greeting reveal d0">
+  <header class="greeting ad-headline reveal d0">
+    <p class="ad-kicker"><span>Training OS</span><span class="ad-kicker-sep" aria-hidden="true">/</span><span id="adDate">—</span></p>
     <p class="greeting-time"><span id="greeting-time">Good morning</span> <time id="athleteDate"></time></p>
-    <h1 class="greeting-h1">Athlete <span class="name">overview.</span></h1>
+    <h1 class="greeting-h1 ad-title"><span class="ad-greeting" id="adGreeting">Good morning,</span> <span class="name">Athlete.</span></h1>
     <p class="greeting-sub" id="greetingSub"><span id="greetingGoals">—</span></p>
+    <p class="ad-context" id="adContext">Loading your last 28 days…</p>
   </header>
+
+  <!-- ── TODAY: quick log actions, day ring and sleep summary ── -->
+  <section class="ad-card glass ad-today-card reveal d0" id="dashboardToday" aria-labelledby="todayCardTitle">
+    <div class="ad-card-head ad-today-head">
+      <div><p class="ad-eyebrow">Daily control</p><h2 class="ad-card-title" id="todayCardTitle">Today</h2></div>
+      <a class="ad-inline-link" href="/health">Open Wellness ↗</a>
+    </div>
+    <div class="ad-today-grid">
+      <section class="ad-today-slot quick-actions" aria-label="Quick log actions">
+        <p class="ad-mini-label">Quick log</p>
+        <div class="quick-actions-grid">
+          <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-workout"></use></svg></span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+          <button class="qa-btn" id="qaSleep" title="Open the Wellness sleep form"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Open sleep form</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+          <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-facescan"></use></svg></span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <article class="ad-today-slot ad-today-ring ring-hero-card c-ring" aria-label="Day ring module">
+        <div class="ring-hero-svg">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--a1)"/>
+                <stop offset="50%" stop-color="var(--a2)"/>
+                <stop offset="100%" stop-color="var(--a3)"/>
+              </linearGradient>
+              <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="6"
+                    id="dayRingFill" filter="url(#ringGlow)" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="dayRingPercent">—</div>
+            <div class="ring-phase" id="dayRingPhase">—</div>
+            <div class="ring-clock" id="dayRingClock">—</div>
+          </div>
+        </div>
+        <div class="ring-info">
+          <div class="ring-status-row">
+            <div class="ring-status" id="dayRingStatus">Loading…</div>
+            <button type="button" class="ring-settings-btn" id="ringSettingsBtn" aria-label="Edit wake and sleep time">⚙</button>
+          </div>
+          <div class="ring-remaining" id="dayRingRemaining">—</div>
+          <div class="ring-hours" id="ringHoursLabel">8:00 AM – 12:00 AM window</div>
+        </div>
+      </article>
+      <section class="ad-today-slot ad-today-sleep" aria-labelledby="wellnessTitle">
+        <p class="ad-mini-label">Sleep</p>
+        <h3 class="card-h" id="wellnessTitle">Recovery</h3>
+        <p class="card-sub" id="wellnessSub">—</p>
+        <div class="ring-wrap">
+          <div class="ring" aria-label="Sleep quality">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle cx="36" cy="36" r="29" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
+              <circle cx="36" cy="36" r="29" fill="none" stroke="var(--a1)" stroke-width="6"
+                      id="wellnessRingFill" stroke-dasharray="182.2" stroke-dashoffset="182.2"
+                      stroke-linecap="round"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-val" id="wellnessRingVal">—</span>
+              <span class="ring-unit">hrs</span>
+            </div>
+          </div>
+          <div>
+            <p class="sleep-label">Sleep</p>
+            <p class="sleep-detail" id="wellnessSleepTime">—</p>
+            <p class="sleep-detail sleep-quality" id="wellnessSleepQuality">—</p>
+          </div>
+        </div>
+        <div class="wellness-badges" id="wellnessBadges"></div>
+      </section>
+    </div>
+    <article class="athlete-card athlete-today" id="athleteToday">
+      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Daily support</p><h2>Habits</h2></div><a href="/health">Wellness ↗</a></div>
+      <div id="athleteTodayRows"></div>
+    </article>
+  </section>
+
+  <div class="ad-grid">
+    <section class="ad-card glass ad-map-card" data-widget="muscle-map" aria-labelledby="muscleMapTitle">
+      <div class="ad-card-head">
+        <div><p class="ad-eyebrow">Training map · 28 days</p><h2 class="ad-card-title" id="muscleMapTitle">Working sets by muscle</h2></div>
+        <div class="ad-map-total"><strong id="mapTotal">0</strong><span>working sets · <span id="mapSessions">0 sessions</span></span></div>
+      </div>
+      <div class="ad-heat-legend" aria-label="Heatmap levels by working sets in 28 days">
+        <span class="ad-heat-label">28-day load</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-0" aria-hidden="true"></i>0</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-1" aria-hidden="true"></i>1–15</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-2" aria-hidden="true"></i>16–39</span>
+        <span class="ad-heat-item"><i class="ad-heat-swatch ad-heat-3" aria-hidden="true"></i>40+</span>
+      </div>
+      <div class="ad-map-body">
+        <div class="ad-map-figures">
+          <figure class="ad-map-figure">
+            <svg class="ad-map-svg" viewBox="0 0 200 400" role="img" aria-labelledby="frontMapTitle">
+              <title id="frontMapTitle">Front body view: working sets by muscle over the last 28 days</title>
+              <g class="ad-body-outline"><ellipse cx="100" cy="36" rx="18" ry="22"/><path d="M90 54 H110 L116 70 C126 74 133 86 137 110 L143 178 C140 190 132 196 128 200 L130 250 L124 338 C122 344 110 344 108 338 L100 260 L92 338 C90 344 78 344 76 338 L70 250 L72 200 C68 196 60 190 57 178 L63 110 C67 86 74 74 84 70 Z"/></g>
+              <path class="muscle-region" data-muscle="Shoulders" d="M84 72 C74 74 67 84 64 100 C70 106 80 104 84 96 L92 78 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Shoulders" d="M116 72 C126 74 133 84 136 100 C130 106 120 104 116 96 L108 78 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Chest" d="M97 78 L86 78 C78 80 73 89 74 101 C79 108 90 110 98 105 Z"><title>Chest</title></path>
+              <path class="muscle-region" data-muscle="Chest" d="M103 78 L114 78 C122 80 127 89 126 101 C121 108 110 110 102 105 Z"><title>Chest</title></path>
+              <path class="muscle-region" data-muscle="Core" d="M83 112 L117 112 L114 148 L110 172 L100 178 L90 172 L86 148 Z"><title>Core</title></path>
+              <path class="muscle-region" data-muscle="Biceps" d="M64 104 C56 110 53 124 53 138 C59 143 67 140 70 134 L76 112 Z"><title>Biceps</title></path>
+              <path class="muscle-region" data-muscle="Biceps" d="M136 104 C144 110 147 124 147 138 C141 143 133 140 130 134 L124 112 Z"><title>Biceps</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M52 144 C46 156 43 174 45 190 C51 196 58 193 61 187 L69 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M148 144 C154 156 157 174 155 190 C149 196 142 193 139 187 L131 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Quads" d="M84 184 C76 197 71 223 71 252 L92 254 L98 204 Z"><title>Quads</title></path>
+              <path class="muscle-region" data-muscle="Quads" d="M116 184 C124 197 129 223 129 252 L108 254 L102 204 Z"><title>Quads</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M75 260 C74 283 76 307 81 335 C85 341 92 340 94 334 C95 307 94 282 92 260 Z"><title>Calves</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M125 260 C126 283 124 307 119 335 C115 341 108 340 106 334 C105 307 106 282 108 260 Z"><title>Calves</title></path>
+              <g class="ad-muscle-detail"><path d="M100 114 V176"/><path d="M85 132 H115"/><path d="M87 152 H113"/><path d="M72 100 C76 98 80 98 84 100"/><path d="M116 100 C120 98 124 98 128 100"/></g>
+            </svg>
+            <figcaption>Front</figcaption>
+          </figure>
+          <figure class="ad-map-figure">
+            <svg class="ad-map-svg" viewBox="0 0 200 400" role="img" aria-labelledby="backMapTitle">
+              <title id="backMapTitle">Back body view: working sets by muscle over the last 28 days</title>
+              <g class="ad-body-outline"><ellipse cx="100" cy="36" rx="18" ry="22"/><path d="M90 54 H110 L116 70 C126 74 133 86 137 110 L143 178 C140 190 132 196 128 200 L130 250 L124 338 C122 344 110 344 108 338 L100 260 L92 338 C90 344 78 344 76 338 L70 250 L72 200 C68 196 60 190 57 178 L63 110 C67 86 74 74 84 70 Z"/></g>
+              <path class="muscle-region" data-muscle="Shoulders" d="M84 72 C74 74 67 84 64 100 C70 106 80 104 84 96 L91 80 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Shoulders" d="M116 72 C126 74 133 84 136 100 C130 106 120 104 116 96 L109 80 Z"><title>Shoulders</title></path>
+              <path class="muscle-region" data-muscle="Back" d="M96 79 L86 78 C78 81 73 90 74 101 C76 118 85 136 99 148 Z"><title>Back</title></path>
+              <path class="muscle-region" data-muscle="Back" d="M104 79 L114 78 C122 81 127 90 126 101 C124 118 115 136 101 148 Z"><title>Back</title></path>
+              <path class="muscle-region" data-muscle="Triceps" d="M64 104 C56 110 53 125 53 139 C59 144 67 141 71 135 L77 112 Z"><title>Triceps</title></path>
+              <path class="muscle-region" data-muscle="Triceps" d="M136 104 C144 110 147 125 147 139 C141 144 133 141 129 135 L123 112 Z"><title>Triceps</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M52 144 C46 156 43 174 45 190 C51 196 58 193 61 187 L69 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Forearms" d="M148 144 C154 156 157 174 155 190 C149 196 142 193 139 187 L131 146 Z"><title>Forearms</title></path>
+              <path class="muscle-region" data-muscle="Glutes" d="M99 158 C87 159 75 168 74 184 C75 198 85 207 99 204 Z"><title>Glutes</title></path>
+              <path class="muscle-region" data-muscle="Glutes" d="M101 158 C113 159 125 168 126 184 C125 198 115 207 101 204 Z"><title>Glutes</title></path>
+              <path class="muscle-region" data-muscle="Hamstrings" d="M98 208 C89 220 80 239 78 257 L94 260 L100 214 Z"><title>Hamstrings</title></path>
+              <path class="muscle-region" data-muscle="Hamstrings" d="M102 208 C111 220 120 239 122 257 L106 260 L100 214 Z"><title>Hamstrings</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M76 266 C72 287 74 310 81 337 C86 343 93 341 95 334 C96 310 94 286 92 266 Z"><title>Calves</title></path>
+              <path class="muscle-region" data-muscle="Calves" d="M124 266 C128 287 126 310 119 337 C114 343 107 341 105 334 C104 310 106 286 108 266 Z"><title>Calves</title></path>
+              <g class="ad-muscle-detail"><path d="M100 78 V204"/><path d="M78 120 C86 128 92 134 99 138"/><path d="M122 120 C114 128 108 134 101 138"/></g>
+            </svg>
+            <figcaption>Back</figcaption>
+          </figure>
+        </div>
+        <ul class="ad-muscle-list" id="muscleLegend" aria-label="Muscle working sets and last trained dates"></ul>
+      </div>
+      <p class="ad-muscle-detail-line" id="muscleDetail" aria-live="polite">Select a muscle to see its load.</p>
+      <p class="ad-map-note" id="muscleMapNote">Loading your last 28 days…</p>
+    </section>
+
+    <aside class="ad-card glass ad-body-card" data-widget="body-stats" aria-labelledby="bodyStatsTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">Recovery &amp; load</p><h2 class="ad-card-title" id="bodyStatsTitle">Body stats</h2></div></div>
+      <div class="ad-body-grid">
+        <dl class="ad-metric ad-metric--weight"><dt>Bodyweight</dt><dd><span class="ad-metric-value"><strong id="bodyWeight">—</strong><span class="ad-unit">kg</span></span><span class="ad-metric-meta" id="bodyWeightMeta">No weight logged</span><div class="ad-weight-trend" id="weightTrend" role="img" aria-label="Bodyweight trend"></div><button type="button" class="ad-mini-btn" id="weightSheetOpen" aria-haspopup="dialog" aria-controls="weightSheetBg" aria-expanded="false">Log weight</button></dd></dl>
+        <dl class="ad-metric"><dt>Sleep</dt><dd><span class="ad-metric-value"><strong id="bodySleep">—</strong><span class="ad-unit">h</span></span><span class="ad-metric-meta" id="bodySleepMeta">No sleep logged</span></dd></dl>
+        <dl class="ad-metric"><dt>Recovery</dt><dd><span class="ad-metric-value"><strong id="bodyRecovery">—</strong><span class="ad-unit">/100</span></span><span class="ad-metric-meta" id="bodyRecoveryMeta">No check-in logged</span></dd></dl>
+        <dl class="ad-metric"><dt>Working sets</dt><dd><span class="ad-metric-value"><strong id="bodyTraining">0</strong><span class="ad-unit">28d</span></span><span class="ad-metric-meta" id="bodyTrainingMeta">No sessions · 28 days</span></dd></dl>
+        <dl class="ad-metric"><dt>HRV</dt><dd><span class="ad-metric-value"><strong id="bodyHrv">—</strong><span class="ad-unit">ms</span></span><span class="ad-metric-meta" id="bodyHrvMeta">No import cache</span></dd></dl>
+        <dl class="ad-metric"><dt>Resting HR</dt><dd><span class="ad-metric-value"><strong id="bodyRhr">—</strong><span class="ad-unit">bpm</span></span><span class="ad-metric-meta" id="bodyRhrMeta">No import cache</span></dd></dl>
+      </div>
+      <p class="ad-body-note">Recovery is your own check-in, not HRV-derived. HRV and resting HR come only from your local health import cache. <a href="/health">Open Wellness &rarr;</a></p>
+    </aside>
+
+    <section class="ad-card glass ad-strength-card" data-widget="strength" aria-labelledby="strengthTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">Strength</p><h2 class="ad-card-title" id="strengthTitle">Best effort &amp; volume</h2><p class="ad-card-sub" id="strengthHeadline">No working sets yet.</p></div></div>
+      <div id="strengthBars" class="ad-bars" role="img" aria-label="8-week training volume"></div>
+      <p class="ad-map-note" id="strengthNote">Estimated 1RM uses the Epley formula. Volume is shown for the last 8 weeks.</p>
+    </section>
+
+    <section class="ad-card glass ad-mix-card" data-widget="training-mix" aria-labelledby="mixTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">28-day split</p><h2 class="ad-card-title" id="mixTitle">Training mix</h2></div></div>
+      <div class="ad-mix-layout"><div id="trainingMixDonut" class="ad-donut" role="img" aria-label="Working sets by muscle group"><span>No sets</span></div><ul id="trainingMixLegend" class="ad-mix-legend"></ul></div>
+      <p class="ad-map-note">Share of working sets by muscle group over the last 28 days.</p>
+    </section>
+
+    <section class="ad-card glass ad-recent-card" data-widget="recent-sessions" aria-labelledby="recentTitle">
+      <div class="ad-card-head"><div><p class="ad-eyebrow">Training history</p><h2 class="ad-card-title" id="recentTitle">Recent sessions</h2></div><a class="ad-inline-link" href="/gym">Open Gym ↗</a></div>
+      <div id="recentSessions" class="ad-session-list"></div>
+    </section>
+  </div>
 
   <div class="athlete-grid">
     <section class="athlete-card athlete-training" id="athleteTraining" aria-labelledby="athleteTrainingTitle">
@@ -1135,6 +1544,13 @@ body{
       <h2 id="athleteTrainingTitle">Training plan</h2>
       <p class="athlete-muted" id="athleteTrainingMeta">Loading your split…</p>
       <div class="athlete-exercises" id="athleteExercises"></div>
+      <div class="ad-gym-today" aria-label="Gym tracker today">
+        <div class="ad-gym-today-head"><span class="ad-mini-label">Gym tracker</span><a class="ad-inline-link" href="/gym">Open Gym ↗</a></div>
+        <div class="ad-gym-today-row">
+          <div class="ad-gym-today-copy"><strong id="gymDayName">—</strong><span id="gymDaySub">—</span></div>
+          <div class="stats gym-stats" id="gymStats"></div>
+        </div>
+      </div>
       <a class="athlete-action" id="athleteWorkoutLink" href="/gym.html">Open training →</a>
     </section>
     <!-- ── NEXUS PULSE ── -->
@@ -1158,6 +1574,10 @@ body{
             <div class="ovr-xp-track" role="progressbar" id="ovrXpBar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><div class="ovr-xp-fill" id="ovrXpFill"></div></div>
             <div class="ovr-xp-foot"><span id="ovrTotalXp">0 XP earned</span><span id="ovrNextRank">Starting rank</span></div>
           </div>
+          <div class="pulse-mini-grid">
+            <div class="pulse-mini"><span class="pulse-mini-k">Workout streak</span><strong class="pulse-mini-v" id="nexusStreak">—</strong></div>
+            <div class="pulse-mini pulse-mini-goals"><div class="meta-list" id="nexusStats"></div></div>
+          </div>
         </div>
       </div>
     </article>
@@ -1170,12 +1590,8 @@ body{
 
     <article class="athlete-card athlete-skills" id="athleteSkills">
       <div class="athlete-card-head"><div><p class="athlete-eyebrow">Calisthenics</p><h2>Skill progression</h2></div><a href="/skills">View all ↗</a></div>
-      <div id="athleteSkillRows"></div>
-    </article>
-    <article class="athlete-card athlete-today" id="athleteToday">
-      <div class="athlete-card-head"><div><p class="athlete-eyebrow">Daily support</p><h2>Today</h2></div><a href="/health">Wellness ↗</a></div>
-      <div id="athleteTodayRows"></div>
-      <a class="athlete-text-link" href="/grind-log.html">Open Grind Log ↗</a>
+      <div class="ad-skill-summary"><span class="ad-skill-avg" id="skillAvg">Skill avg 0%</span><span class="athlete-muted" id="caliSub">—</span></div>
+      <div class="skill-list" id="caliSkills"></div>
     </article>
     <article class="athlete-card athlete-consistency" id="athleteConsistency">
       <div class="athlete-card-head"><div><p class="athlete-eyebrow">Training history</p><h2>Consistency</h2></div>
@@ -1186,165 +1602,22 @@ body{
       </div>
       <p class="athlete-muted" id="athleteHeatSummary"></p>
       <div id="athleteHeatmap" class="athlete-heatmap" role="img" aria-label="Recent training days"></div>
-      <a class="athlete-text-link" href="/gym">Open Gym ↗</a>
+      <div class="ad-subsection ad-streak-block">
+        <h3 class="ad-subsection-title">Current streaks</h3>
+        <p class="ad-subsection-sub" id="streakCardSub">From your logged days</p>
+        <div class="streak-list" id="streakList" aria-live="polite"></div>
+      </div>
+      <div class="ad-subsection ad-consistency-activity">
+        <p class="ad-mini-label">16-week activity</p>
+        <div class="heatmap" id="heatmap" aria-label="Workout activity heatmap"></div>
+      </div>
+      <div class="ad-consistency-links"><a class="athlete-text-link" href="/gym">Open Gym ↗</a><a class="athlete-text-link" href="/gym.html#bodyInsights">Body insights ↗</a></div>
       <div id="athleteRecent"></div>
     </article>
   </div>
-  <details id="dashboardDetails" class="athlete-details"><summary>More dashboard tools</summary><div class="athlete-legacy">
-  <section class="quick-actions reveal d0" aria-label="Quick log actions">
-    <div class="quick-actions-heading">
-      <div><p class="quick-actions-eyebrow">Your next move</p><h2 class="quick-actions-title">Lock in.</h2></div>
-      <p class="quick-actions-note">Small actions. Real momentum. Log one and keep your day moving.</p>
-    </div>
-    <div class="quick-actions-grid">
-      <button class="qa-btn" id="qaWorkout" title="Log today's workout"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-workout"></use></svg></span><span class="qa-copy"><strong>Workout</strong><small>Log today's training</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-      <button class="qa-btn" id="qaSleep" title="Log 8h sleep"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span><span class="qa-copy"><strong>Sleep</strong><small>Quick-log 8 hours</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-      <button class="qa-btn" id="qaMood" title="Log good mood"><span class="qa-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-facescan"></use></svg></span><span class="qa-copy"><strong>Mood</strong><small>Log how you feel</small></span><span class="qa-arrow" aria-hidden="true">↗</span></button>
-    </div>
-  </section>
-
-  <!-- ── DAY RING ── -->
-    <article class="glass card ring-hero-card c-ring reveal d1" aria-label="Day ring module">
-      <div class="ring-hero-svg">
-        <svg viewBox="0 0 120 120">
-          <defs>
-            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="var(--a1)"/>
-              <stop offset="50%" stop-color="var(--a2)"/>
-              <stop offset="100%" stop-color="var(--a3)"/>
-            </linearGradient>
-            <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="6"
-                  id="dayRingFill" filter="url(#ringGlow)" stroke-linecap="round"/>
-        </svg>
-        <div class="ring-center">
-          <div class="ring-pct" id="dayRingPercent">—</div>
-          <div class="ring-phase" id="dayRingPhase">—</div>
-          <div class="ring-clock" id="dayRingClock">—</div>
-        </div>
-      </div>
-      <div class="ring-info">
-        <div class="ring-status-row">
-          <div class="ring-status" id="dayRingStatus">Loading…</div>
-          <button type="button" class="ring-settings-btn" id="ringSettingsBtn" aria-label="Edit wake and sleep time">⚙</button>
-        </div>
-        <div class="ring-remaining" id="dayRingRemaining">—</div>
-        <div class="ring-hours" id="ringHoursLabel">8:00 AM – 12:00 AM window</div>
-      </div>
-    </article>
-
-    <!-- ── GOALS ── -->
-    <!-- GOALS — 2 col -->
-    <article class="glass card c-goals reveal d2" id="goals-section" aria-label="Goals module">
-      <div class="card-top">
-        <span class="card-eyebrow">Goals</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-goals"></use></svg></span>
-      </div>
-      <h2 class="card-h" id="goalsCardTitle">Active Goals</h2>
-      <p class="card-sub" id="goalsCardSub">Loading…</p>
-      <div id="goalsCardBars"></div>
-      <div class="div"></div>
-      <div class="stats" id="goalsCardStats"></div>
-      <button type="button" class="btn-primary manage-goals-btn" id="manageGoalsBtn">Manage Goals &rarr;</button>
-    </article>
-
-    <!-- ── GRIND LOG ── -->
-    <!-- GRIND LOG — 1 col -->
-    <article class="glass card c-grind reveal d3" aria-label="Grind log module" onclick="window.location='/grind'">
-      <div class="card-top">
-        <span class="card-eyebrow">Grind Log</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-grind"></use></svg></span>
-      </div>
-      <h2 class="card-h" id="grindDay">Day —</h2>
-      <p class="card-sub">Current streak</p>
-      <span class="badge badge-g grind-badge" id="grindBadge">—</span>
-
-      <div class="big-n" id="grindTotalXP">0</div>
-      <p class="card-caption">Total XP earned</p>
-
-      <div>
-        <div class="xp-header">
-          <span class="xp-today" id="grindTodayXP">Today: <b>+0 XP</b></span>
-          <span class="xp-lim" id="grindXPLim">0 / 500</span>
-        </div>
-        <div class="xp-track">
-          <div class="xp-fill" id="grindXPFill" style="width:0%"></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- ── WELLNESS ── -->
-    <!-- WELLNESS — 1 col -->
-    <article class="glass card c-wellness reveal d4" aria-label="Wellness hub module" onclick="window.location='/health'">
-      <div class="card-top">
-        <span class="card-eyebrow">Wellness Hub</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-wellness"></use></svg></span>
-      </div>
-      <h2 class="card-h" id="wellnessTitle">Recovery</h2>
-      <p class="card-sub" id="wellnessSub">—</p>
-
-      <div class="ring-wrap">
-        <div class="ring" aria-label="Sleep quality">
-          <svg width="72" height="72" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="29" fill="none" stroke="color-mix(in srgb,var(--t1) 10%,transparent)" stroke-width="6"/>
-            <circle cx="36" cy="36" r="29" fill="none" stroke="var(--a1)" stroke-width="6"
-                    id="wellnessRingFill" stroke-dasharray="182.2" stroke-dashoffset="182.2"
-                    stroke-linecap="round"/>
-          </svg>
-          <div class="ring-label">
-            <span class="ring-val" id="wellnessRingVal">—</span>
-            <span class="ring-unit">hrs</span>
-          </div>
-        </div>
-        <div>
-          <p class="sleep-label">Sleep</p>
-          <p class="sleep-detail" id="wellnessSleepTime">—</p>
-          <p class="sleep-detail sleep-quality" id="wellnessSleepQuality">—</p>
-        </div>
-      </div>
-
-      <div class="wellness-badges" id="wellnessBadges"></div>
-    </article>
-
-    <!-- ── GYM ── -->
-    <!-- GYM — 2 col -->
-    <article class="glass card c-gym reveal d5" aria-label="Gym tracker module" onclick="window.location='/gym'">
-      <div class="card-top">
-        <span class="card-eyebrow">Gym Tracker</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-gym"></use></svg></span>
-      </div>
-      <div class="gym-card-layout">
-        <div>
-          <h2 class="card-h" id="gymDayName">—</h2>
-          <p class="card-sub" id="gymDaySub">—</p>
-          <div class="stats gym-stats" id="gymStats"></div>
-        </div>
-        <div>
-          <p class="heatmap-label">16-week activity</p>
-          <div class="heatmap" id="heatmap" aria-label="Workout activity heatmap"></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- ── CALISTHENICS ── -->
-    <!-- CALISTHENICS — 1 col -->
-    <article class="glass card c-calisthenics reveal d6" aria-label="Calisthenics module" onclick="window.location='/skills'">
-      <div class="card-top">
-        <span class="card-eyebrow">Calisthenics</span>
-        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-calisthenics"></use></svg></span>
-      </div>
-      <h2 class="card-h">Skills</h2>
-      <p class="card-sub" id="caliSub">—</p>
-      <div class="skill-list" id="caliSkills"></div>
-    </article>
-
+  <div class="ad-support-row reveal d7" aria-label="Brain and FaceScan">
     <!-- ── BRAIN ── -->
-    <article class="glass card c-brain reveal d7" aria-label="Brain neural tracker module" onclick="window.location='/brain'">
+    <article class="glass card c-brain" aria-label="Brain neural tracker module" onclick="window.location='/brain'">
       <div class="card-top">
         <span class="card-eyebrow">Neural System</span>
         <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nx-i-brain"></use></svg></span>
@@ -1358,69 +1631,49 @@ body{
       </div>
     </article>
 
-    <!-- ── MORE STATS (tertiary, collapsed by default) ── -->
-    <details class="more-stats reveal d7" id="moreStats">
-      <summary class="more-stats-summary">
-        <span class="more-stats-copy"><span class="card-eyebrow">More stats</span><span class="more-stats-title">Streaks, FaceScan, highlights, NEXUS stats and long-term goals</span></span>
-        <span class="more-stats-cue" aria-hidden="true"></span>
-      </summary>
-      <div class="more-stats-grid">
-        <!-- ── HABIT & ACTIVITY STREAKS ── -->
-        <article class="glass card c-streak reveal d7" aria-label="Habit and activity streaks">
-          <div class="card-top"><span class="card-eyebrow">Consistency</span></div>
-          <h2 class="card-h">Current streaks</h2>
-          <p class="card-sub" id="streakCardSub">From your logged days</p>
-          <div class="streak-list" id="streakList" aria-live="polite"></div>
-        </article>
+    <!-- ── FACESCAN ── -->
+    <article class="glass card facescan-card c-facescan" aria-label="FaceScan weekly check-in" onclick="window.location='/facescan'">
+      <div class="card-top"><span class="card-eyebrow">Weekly Check-in</span></div>
+      <h2 class="card-h">FaceScan AI</h2>
+      <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
+      <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
+      <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
+      <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
+    </article>
+  </div>
 
-        <!-- ── FACESCAN ── -->
-        <article class="glass card facescan-card c-facescan reveal d7" aria-label="FaceScan weekly check-in" onclick="window.location='/facescan'">
-          <div class="card-top"><span class="card-eyebrow">Weekly Check-in</span></div>
-          <h2 class="card-h">FaceScan AI</h2>
-          <p class="card-sub" id="facescanSub">A quick weekly reflection</p>
-          <div class="facescan-status"><span class="facescan-dot" id="facescanDot" aria-hidden="true"></span><span id="facescanStatus">No scan logged yet</span></div>
-          <div class="facescan-trend" id="facescanTrend" role="img" aria-label="FaceScan ratings, last 7 days" hidden></div>
-          <button class="facescan-action" type="button" onclick="event.stopPropagation(); window.location='/facescan'">Open check-in <span aria-hidden="true">↗</span></button>
-        </article>
-
-        <!-- ── HIGHLIGHTS ── -->
-        <article class="glass card c-skills reveal d7" aria-label="Weekly highlights">
-          <div class="card-top">
-            <span class="card-eyebrow">This week</span>
-          </div>
-          <h2 class="card-h">Highlights</h2>
-          <p class="card-sub">7-day snapshot</p>
-          <div class="meta-list" id="weeklyHighlights"></div>
-        </article>
-
-        <!-- ── NEXUS STATS ── -->
-        <article class="glass card c-stat reveal d7" aria-label="NEXUS system stats">
-          <div class="card-top">
-            <span class="card-eyebrow">NEXUS</span>
-          </div>
-          <div class="big-n" id="nexusStreak">—</div>
-          <p class="card-caption streak-caption">Day streak</p>
-          <div class="div"></div>
-          <div class="meta-list" id="nexusStats"></div>
-        </article>
-
-        <!-- ── LONG TERM GOALS SECTION ── -->
-        <div class="ltg-block" id="ltgSectionEye">
-          <div class="section-eye">Long-term goals</div>
-          <div class="ltg-card" id="ltgCard">
-            <div class="ltg-header">
-              <div class="ltg-eyebrow" id="ltgEyebrow">Goals</div>
-              <button type="button" class="ltg-add-btn" id="ltgAddBtn" aria-label="Add a goal">+</button>
-            </div>
-            <ul id="ltgList" class="ltg-list"></ul>
-            <div id="ltgEmpty" class="ltg-empty">No long-term goals yet — tap + to add one.</div>
-          </div>
-        </div>
-      </div>
-    </details>
-
-  </div></details>
+  <!-- ── GOALS FOOTER ── -->
+  <section class="ad-card glass ad-goals c-goals" id="goals-section" aria-labelledby="goalsCardTitle">
+    <div class="ad-goals-head">
+      <div class="ad-goals-copy"><p class="ad-eyebrow">Goals</p><h2 class="ad-card-title" id="goalsCardTitle">Active Goals</h2><p class="ad-card-sub" id="goalsCardSub">Loading…</p></div>
+      <div class="ad-goals-stats stats" id="goalsCardStats"></div>
+      <button type="button" class="ad-btn primary manage-goals-btn" id="manageGoalsBtn">Manage goals</button>
+    </div>
+    <div class="ad-goals-body">
+      <div class="ad-goals-bars" id="goalsCardBars"></div>
+      <div class="ltg-block" id="ltgSectionEye"><div class="ltg-inner" id="ltgCard">
+        <div class="ltg-header"><div class="ltg-eyebrow" id="ltgEyebrow">Goals</div><button type="button" class="ltg-add-btn" id="ltgAddBtn" aria-label="Add a goal">+</button></div>
+        <ul id="ltgList" class="ltg-list"></ul>
+        <div id="ltgEmpty" class="ltg-empty">No long-term goals yet — tap + to add one.</div>
+      </div></div>
+    </div>
+  </section>
   </main>
+
+  <!-- WEIGHT SHEET -->
+  <div class="ad-sheet-bg" id="weightSheetBg" role="dialog" aria-modal="true" aria-labelledby="weightSheetTitle" hidden>
+    <form class="ad-sheet" id="weightForm" novalidate>
+      <div class="ad-sheet-head">
+        <div><p class="ad-eyebrow">Bodyweight</p><h2 class="modal-title" id="weightSheetTitle">Log weight</h2></div>
+        <button type="button" class="ad-sheet-close" id="weightSheetCancel" aria-label="Close weight sheet">×</button>
+      </div>
+      <p class="modal-sub">Adds a new entry to your measurements. To correct a day, log it again — the latest entry for that date wins.</p>
+      <div class="ad-field"><label for="weightInput">Weight (kg)</label><input type="number" id="weightInput" inputmode="decimal" min="20" max="400" step="0.1" placeholder="e.g. 82.4" autocomplete="off"></div>
+      <div class="ad-field"><label for="weightDateInput">Date</label><input type="date" id="weightDateInput"></div>
+      <p class="ad-error" id="weightError" role="alert" hidden></p>
+      <div class="modal-actions"><button type="button" class="modal-btn" id="weightSheetDismiss">Cancel</button><button type="submit" class="modal-btn primary" id="weightSaveBtn">Save weight</button></div>
+    </form>
+  </div>
 
   <!-- WAKE/SLEEP MODAL -->
   <div class="modal-bg" id="timeModalBg">
@@ -1564,7 +1817,7 @@ body{
   }
   function renderDashboardWidgets() {
     loadWorkoutLogsFromLocalStorage();
-    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGrindCard(); updateGymCard(); updateHighlights(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
+    updateHeader(); updateDayRing(); renderLongGoals(); updateGoalsCard(); updateGymCard(); updateNexusStats(); updatePulse(); updateOvrProgress(); updateWellnessCard(); updateCaliCard(); updateFaceScanCard(); buildHeatmap(); renderWeekStrip(); renderStreaks(); window.NexusAthleteDashboard?.render();
   }
 
   // ──────────────────────────────────────────────
@@ -1615,56 +1868,7 @@ body{
   }
 
   // ──────────────────────────────────────────────
-  // GRIND LOG BENTO CARD
-  // ──────────────────────────────────────────────
-  function updateGrindCard() {
-    let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs.filter(l => l && typeof l === 'object') : [];
-    const td = dateToKey(new Date());
-    const todayXP = logs.filter(l => l.date === td).reduce((s, l) => s + (Number(l.xp) || 0), 0);
-    const total = logs.reduce((s, l) => s + (Number(l.xp) || 0), 0);
-
-    // Calculate streak
-    let streak = 0;
-    const dates = [...new Set(logs.map(l => l.date))].sort().reverse();
-    let checkDate = new Date();
-    checkDate.setHours(0,0,0,0);
-    for (let i = 0; i < 365; i++) {
-      const key = dateToKey(checkDate);
-      if (dates.includes(key)) {
-        streak++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else if (key !== td) {
-        break;
-      } else {
-        checkDate.setDate(checkDate.getDate() - 1);
-      }
-    }
-
-    const workoutActivity = getWorkoutActivity();
-    if (workoutActivity.dates.size) {
-      const workoutDates = Array.from(workoutActivity.dates).sort().reverse();
-      let workoutStreak = 0;
-      const cursor = new Date();
-      for (let i = 0; i < 365; i++) {
-        const key = dashboardDateKey(cursor);
-        if (workoutDates.includes(key)) { workoutStreak++; cursor.setDate(cursor.getDate() - 1); }
-        else if (i === 0) cursor.setDate(cursor.getDate() - 1);
-        else break;
-      }
-      streak = Math.max(streak, workoutStreak);
-    }
-    document.getElementById('grindDay').textContent = 'Day ' + (streak || 0);
-    document.getElementById('grindBadge').textContent = streak >= 7 ? '🔥 On fire' : streak >= 3 ? '⚡ Rolling' : '💪 Keep going';
-    const totalXP = window.NexusProgression ? window.NexusProgression.calculate().totalXP : total;
-    document.getElementById('grindTotalXP').textContent = totalXP.toLocaleString();
-    document.getElementById('grindTodayXP').innerHTML = 'Today: <b>+' + todayXP + ' XP</b>';
-    const pct = Math.max(0, Math.min(100, (todayXP / 500) * 100));
-    document.getElementById('grindXPLim').textContent = todayXP + ' / 500';
-    document.getElementById('grindXPFill').style.width = pct + '%';
-  }
-
-  // ──────────────────────────────────────────────
+  
   // WELLNESS BENTO CARD
   // ──────────────────────────────────────────────
   function updateWellnessCard() {
@@ -1781,6 +1985,14 @@ body{
     const subEl = document.getElementById('caliSub');
     if (subEl) subEl.textContent = (started ?? 0) + ' progressions active';
 
+    const totalPct = SKILLS.reduce((sum, sk) => {
+      const value = Number(S[sk.key] && S[sk.key].level);
+      const lvl = Number.isInteger(value) ? Math.max(0, Math.min(value, sk.levels.length)) : 0;
+      return sum + (lvl / sk.levels.length) * 100;
+    }, 0);
+    const avgEl = document.getElementById('skillAvg');
+    if (avgEl) avgEl.textContent = 'Skill avg ' + Math.round(totalPct / SKILLS.length) + '%';
+
     const listEl = document.getElementById('caliSkills');
     if (!listEl) return;
     listEl.innerHTML = '';
@@ -1806,47 +2018,11 @@ body{
   }
 
   // ──────────────────────────────────────────────
-  // WEEKLY HIGHLIGHTS
-  // ──────────────────────────────────────────────
-  function updateHighlights() {
-    let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs : [];
-
-    const weekDates = [];
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      weekDates.push(dateToKey(d));
-    }
-    const weekXP = logs.filter(l => weekDates.includes(l.date)).reduce((s, l) => s + (l.xp || 0), 0);
-
-    let cali = {}; try { cali = JSON.parse(localStorage.getItem('cali_skills_v1')) || {}; } catch { }
-    const skillLengths = { planche: 5, handstand: 6, frontlever: 6, muscleup: 5, lsit: 5, backlever: 5 };
-    const totalPct = Object.entries(skillLengths).reduce((sum, [key, length]) => {
-      const level = Number(cali[key] && cali[key].level);
-      return sum + (Number.isFinite(level) ? Math.max(0, Math.min(level, length)) / length * 100 : 0);
-    }, 0);
-    const avgPct = Math.round(totalPct / Object.keys(skillLengths).length);
-
-    const el = document.getElementById('weeklyHighlights');
-    if (!el) return;
-    const rows = [
-      ['XP earned', (weekXP ?? 0).toLocaleString(), 'v-v'],
-      ['Skill avg', (avgPct ?? 0) + '%', 'v-c'],
-    ];
-    el.innerHTML = rows.map(r => `
-      <div class="meta-row">
-        <span class="meta-k">${r[0]}</span>
-        <span class="meta-v ${r[2]}">${r[1]}</span>
-      </div>`).join('');
-  }
-
-  // ──────────────────────────────────────────────
   // NEXUS STATS
   // ──────────────────────────────────────────────
   function activityData() {
     const gym = storeGet('ibrahim_gym_v1') || {};
     const gymDone = storeGet('ibrahim_gym_done') || {};
-    const grind = storeGet('grind_log_v1') || {};
     const cali = storeGet('cali_skills_v1') || {};
     const stretch = storeGet('ibrahim_stretch_v1') || {};
     const storedHabits = storeGet('wellness:habits');
@@ -1859,7 +2035,6 @@ body{
     };
     Object.keys(gym).forEach(key => { const m = key.match(/^done_\d+_(\d{4}-\d{2}-\d{2})$/); if (m && gym[key]) add(m[1], 'gym'); });
     Object.keys(gymDone).forEach(key => { if (gymDone[key]) add(key, 'gym'); });
-    (Array.isArray(grind.logs) ? grind.logs : []).forEach(log => add(log && log.date, 'grind'));
     Object.keys(cali).forEach(skill => (cali[skill] && Array.isArray(cali[skill].sessions) ? cali[skill].sessions : []).forEach(session => add(session && session.date, 'skills')));
     const stretchLogs = stretch.logs || {};
     Object.keys(stretchLogs).forEach(day => {
@@ -1876,7 +2051,7 @@ body{
       const done = storeGet('wellness:done:' + day);
       if (Array.isArray(done) && habits.some(habit => done.includes(habit.id))) add(day, 'habits');
     }
-    return { dates, habits, gym, grind, cali, stretch };
+    return { dates, habits, gym, cali, stretch };
   }
 
   function shiftDateKey(key, amount) {
@@ -1929,10 +2104,8 @@ body{
     const el = document.getElementById('streakList');
     if (!el) return;
     const data = activityData();
-    const logs = Array.isArray(data.grind.logs) ? data.grind.logs : [];
     const activityHas = source => day => data.dates.has(day) && data.dates.get(day).has(source);
     const items = [
-      { icon: '⚡', name: 'Grind log', streak: activityStreak(day => logs.some(log => log.date === day)) },
       { icon: '💪', name: 'Gym & workouts', streak: activityStreak(day => activityHas('gym')(day) || activityHas('workout')(day)) },
       { icon: '🤸', name: 'Skill practice', streak: activityStreak(activityHas('skills')) },
       { icon: '🌙', name: 'Bedtime stretch', streak: activityStreak(activityHas('stretch')) }
@@ -1994,8 +2167,8 @@ body{
     breakdown.innerHTML = state.attributes.map(a => '<div class="pulse-line"><span>' + a.name + ' · ' + a.count + '/' + a.target + '</span><strong>' + a.score + ' / 100</strong></div>').join('');
   }
 
-  window.addEventListener('nexus-progression-change', function () { updateGrindCard(); updatePulse(); updateOvrProgress(); });
-  document.addEventListener('DOMContentLoaded', function () { updateGrindCard(); updatePulse(); updateOvrProgress(); });
+  window.addEventListener('nexus-progression-change', function () { updatePulse(); updateOvrProgress(); });
+  document.addEventListener('DOMContentLoaded', function () { updatePulse(); updateOvrProgress(); });
 
   function readFaceScanHistory() {
     let stored = null;
@@ -2074,22 +2247,8 @@ body{
   // NEXUS STATS
   // ──────────────────────────────────────────────
   function updateNexusStats() {
-    let S = {}; try { S = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(S.logs) ? S.logs : [];
-
-    // Streak
+    // Streak (completed workouts; legacy Grind logs are no longer a streak source)
     let streak = 0;
-    const dates = [...new Set(logs.map(l => l.date))].sort().reverse();
-    const td = dateToKey(new Date());
-    let checkDate = new Date();
-    checkDate.setHours(0,0,0,0);
-    for (let i = 0; i < 365; i++) {
-      const key = dateToKey(checkDate);
-      if (dates.includes(key)) { streak++; checkDate.setDate(checkDate.getDate() - 1); }
-      else if (key !== td) { break; }
-      else { checkDate.setDate(checkDate.getDate() - 1); }
-    }
-
     const workoutActivity = getWorkoutActivity();
     if (workoutActivity.dates.size) {
       const cursor = new Date();
@@ -2431,30 +2590,24 @@ body{
     gymS['done_' + schedIdx + '_' + td] = true;
     storeSet('ibrahim_gym_v1', gymS);
 
-    // Award XP
-    let grindS = {}; try { grindS = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
-    const logs = Array.isArray(grindS.logs) ? grindS.logs : [];
-    const alreadyAwarded = logs.some(l => l.date === td && (l.name === 'Gym Workout' || (l.name || '').startsWith('Completed workout')));
+    // Award XP through the derived model (done map) and append one event.
+    // Legacy Grind logs are read only, never written.
+    let legacy = {}; try { legacy = JSON.parse(localStorage.getItem('grind_log_v1')) || {}; } catch { }
+    const legacyLogs = Array.isArray(legacy.logs) ? legacy.logs : [];
+    const legacyAwarded = legacyLogs.some(l => l && l.date === td && (l.name === 'Gym Workout' || (l.name || '').startsWith('Completed workout')));
+    const events = window.NexusEvents?.all?.() || [];
+    const eventAwarded = events.some(e => e && e.module === 'gym' && e.type === 'workout_bonus' && e.meta && e.meta.date === td);
     const xpEvent = { name: 'Gym Workout', xp: 50, cat: 'fitness', date: td, ts: Date.now() };
-    if (!alreadyAwarded) {
-      logs.push(xpEvent);
-      grindS.logs = logs;
-      if (window.NexusEvents) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(xpEvent));
-      storeSet('grind_log_v1', grindS);
+    if (!legacyAwarded && !eventAwarded && window.NexusEvents) {
+      window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(xpEvent));
     }
     updateGymCard();
-    updateGrindCard();
     updateNexusStats();
     updateOvrProgress();
     refreshActivityWidgets();
   }
-  function quickLogSleep() {
-    const td = dateToKey(new Date());
-    let sleepLogs = []; try { sleepLogs = JSON.parse(localStorage.getItem('wellness:sleep')) || []; } catch { }
-    sleepLogs = sleepLogs.filter(l => l.date !== td);
-    sleepLogs.unshift({ id: Date.now(), date: td, bed: '23:00', wake: '07:00', dur: 8, q: 3, notes: 'Quick log' });
-    storeSet('wellness:sleep', sleepLogs);
-    updateWellnessCard(); updateOvrProgress(); refreshActivityWidgets();
+  function openSleepForm() {
+    window.location.href = '/health#sleep';
   }
   function quickLogMood() {
     const td = dateToKey(new Date());
@@ -2466,25 +2619,11 @@ body{
     updateWellnessCard(); updateOvrProgress(); refreshActivityWidgets();
   }
   document.getElementById('qaWorkout').addEventListener('click', quickLogWorkout);
-  document.getElementById('qaSleep').addEventListener('click', quickLogSleep);
+  document.getElementById('qaSleep').addEventListener('click', openSleepForm);
   document.getElementById('qaMood').addEventListener('click', quickLogMood);
-  // More stats: native <details>, closed by default. Only the user's own
-  // toggle writes nexus_dashboard_more_v1; programmatic opens stay unsaved.
-  const MORE_STATS_KEY = 'nexus_dashboard_more_v1';
-  const moreStatsEl = document.getElementById('moreStats');
-  if (moreStatsEl) {
-    try { if (localStorage.getItem(MORE_STATS_KEY) === 'open') moreStatsEl.open = true; } catch { }
-    const summary = moreStatsEl.querySelector('summary');
-    if (summary) summary.addEventListener('click', () => {
-      setTimeout(() => {
-        try { localStorage.setItem(MORE_STATS_KEY, moreStatsEl.open ? 'open' : 'closed'); } catch { }
-      }, 0);
-    });
-  }
   function revealLongGoals() {
     const ltg = document.getElementById('ltgCard');
     if (!ltg) return;
-    if (moreStatsEl && !moreStatsEl.open) moreStatsEl.open = true;
     ltg.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   const goalsSubEl = document.getElementById('goalsCardSub');
@@ -2508,11 +2647,9 @@ body{
   updateHeader();
   updateDayRing();
   updateGoalsCard();
-  updateGrindCard();
   updateWellnessCard();
   updateGymCard();
   updateCaliCard();
-  updateHighlights();
   updateNexusStats();
   updatePulse();
   updateOvrProgress();
@@ -2525,7 +2662,6 @@ body{
   setInterval(() => {
     updateHeader();
     updateDayRing();
-    updateGrindCard();
     updateWellnessCard();    updateGymCard();
     updatePulse();
     updateOvrProgress();
@@ -2547,11 +2683,10 @@ body{
   window.addEventListener('storage', () => {
     renderLongGoals();
     updateGoalsCard();
-    updateGrindCard();
     updateWellnessCard();
     updateGymCard();
     updateCaliCard();
-    updateHighlights();     updateNexusStats();
+    updateNexusStats();
      updatePulse();
      updateOvrProgress();
      updateFaceScanCard();
@@ -2578,7 +2713,7 @@ body{
     const nx = window.NexusSync;
     if (!nx) return Promise.resolve();
     dashboardHydration = (async function () {
-    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:dreams', 'wellness:journal', 'facescan_last_scan', 'facescan_history_v1'];
+    const KEYS = ['long_goals_v1', 'day_window_v1', 'grind_log_v1', 'ibrahim_gym_v1', 'ibrahim_gym_done', 'gym_schedule_v1', 'gym_measurements_v1', 'cali_skills_v1', 'wellness:habits', 'ibrahim_stretch_v1', 'wellness:sleep', 'wellness:recovery', 'wellness:journal', 'facescan_history_v1', 'nexus_health_github_cache_v1'];
     await Promise.all(KEYS.map(async key => {
       try { await nx.load(key); }
       catch (error) { console.warn('[NEXUS dashboard] load failed for ' + key, error); }
@@ -2589,7 +2724,7 @@ body{
         catch (error) { console.warn('[NEXUS dashboard] habit history load failed for ' + day, error); }
     }));
     if (window.NexusWorkoutStore && typeof window.NexusWorkoutStore.load === 'function') {
-      const recentWorkoutDays = Array.from({ length: 14 }, (_, i) => shiftDateKey(dateToKey(new Date()), -i));
+      const recentWorkoutDays = Array.from({ length: 28 }, (_, i) => shiftDateKey(dateToKey(new Date()), -i));
       await Promise.all(recentWorkoutDays.map(day => window.NexusWorkoutStore.load(day).catch(error => { console.warn('[NEXUS dashboard] workout load failed for ' + day, error); return null; })));
     }
     loadWorkoutLogsFromLocalStorage();

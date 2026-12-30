@@ -24,7 +24,6 @@ const ROOT_PAGE_FILES = [
   'index.html',
   'health.html',
   'gym.html',
-  'grind-log.html',
   'progression-tab.html',
   'facescan.html',
   'live-workout.html',
@@ -36,7 +35,6 @@ const ROOT_PAGE_FILES = [
 // static servers. Vercel handles these through vercel.json rewrites, while
 // static servers resolve the nested index.html files directly.
 const CLEAN_ROUTE_ALIASES = {
-  grind: 'grind-log.html',
   skills: 'progression-tab.html',
   brain: 'brain.html',
 };
@@ -137,6 +135,18 @@ function copyAllAssets() {
     if (fs.existsSync(pagePath)) {
       copyFileSafe(pagePath, path.join(DIST, route, 'index.html'));
     }
+  }
+
+  // 5b. Removed routes redirect to the dashboard so installed PWAs and old
+  // bookmarks never land on the removed Grind Log page.
+  const REMOVED_ROUTE_REDIRECTS = [
+    ['grind/index.html', '/'],
+    ['grind-log.html', '/'],
+  ];
+  for (const [relativePath, target] of REMOVED_ROUTE_REDIRECTS) {
+    const dest = path.join(DIST, relativePath);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="robots" content="noindex">\n  <meta http-equiv="refresh" content="0;url=' + target + '">\n  <title>Redirecting · NEXUS</title>\n  <script>window.location.replace(' + JSON.stringify(target) + ');</script>\n</head>\n<body>\n  <p><a href="' + target + '">Continue to NEXUS</a></p>\n</body>\n</html>\n');
   }
 
   // 6. Special case for manifest.json (source is in src/data, dest is root)
@@ -297,12 +307,20 @@ const PRECACHE_EXCLUDED_NAMES = new Set([
   'screenshot-dashboard-wide.png',
   'screenshot-gym-wide.png',
 ]);
+// The removed Grind Log route redirect stubs are served online, but the
+// service worker never precaches any Grind page or Grind redirect entry.
+const PRECACHE_EXCLUDED_PATHS = new Set([
+  'grind/index.html',
+  'grind-log.html',
+]);
 
 function generateServiceWorker() {
-  const files = shippedFiles().filter(file =>
-    path.relative(DIST, file) !== 'sw.js' &&
-    !PRECACHE_EXCLUDED_NAMES.has(path.basename(file))
-  );
+  const files = shippedFiles().filter(file => {
+    const relative = path.relative(DIST, file).replace(/\\/g, '/');
+    return relative !== 'sw.js' &&
+      !PRECACHE_EXCLUDED_NAMES.has(path.basename(file)) &&
+      !PRECACHE_EXCLUDED_PATHS.has(relative);
+  });
   validateReferences(files);
   assertNoShippedSecrets(files);
   const template = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');

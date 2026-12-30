@@ -1,7 +1,7 @@
 {
   "name": "NEXUS",
   "short_name": "NEXUS",
-  "description": "Personal OS — dashboard, wellness, gym, calisthenics, grind log, goals, FaceScan and live workouts.",
+  "description": "Personal OS — dashboard, wellness, gym, calisthenics, goals, FaceScan and live workouts.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

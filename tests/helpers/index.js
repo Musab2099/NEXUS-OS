@@ -11,7 +11,6 @@ export const APP_PAGES = [
   { name: 'wellness', route: 'wellness', url: '/health' },
   { name: 'gym', route: 'gym', url: '/gym' },
   { name: 'calisthenics', route: 'calisthenics', url: '/skills' },
-  { name: 'grind', route: 'grind', url: '/grind' },
   { name: 'brain', route: 'brain', url: '/brain' },
   { name: 'facescan', route: null, url: '/facescan.html' },
   { name: 'live-workout', route: null, url: '/live-workout.html' },
@@ -24,8 +23,8 @@ export const NAV_PAGES = APP_PAGES.filter((p) => p.route !== null);
 // ─── Themes ──────────────────────────────────────────────────────────────────
 export const THEMES = [
   { key: 'midnight', label: 'Alpine Blue' },
-  { key: 'arctic-white', label: 'Sandstone' },
-  { key: 'lock-in', label: 'LOCK IN' },
+  { key: 'arctic-white', label: 'Lavender Mist' },
+  { key: 'lock-in', label: 'Carbon Ember' },
 ];
 
 export const THEME_STORAGE_KEY = 'nexus-theme';

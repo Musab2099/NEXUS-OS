@@ -1,0 +1,511 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+}
+
+html[data-theme] body.cali-body {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+body.cali-body::before,
+body.cali-body::after { content: none; }
+body.cali-body .orbs { display: none; }
+
+/* Scenic full-bleed backdrop tinted by the active theme. */
+.cali-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--ad-backdrop-opacity, .68);
+  filter: var(--ad-backdrop-filter, saturate(1.05));
+}
+.cali-backdrop svg { display: block; width: 100%; height: 100%; }
+.cali-backdrop .ad-backdrop-veil { position: absolute; inset: 0; background: var(--ad-veil); }
+.cali-backdrop .ad-sky-1 { stop-color: var(--ad-sky-1); }
+.cali-backdrop .ad-sky-2 { stop-color: var(--ad-sky-2); }
+.cali-backdrop .ad-sky-3 { stop-color: var(--ad-sky-3); }
+.cali-backdrop .ad-sun { stop-color: var(--ad-sun); }
+.cali-backdrop .ad-sun-glow { stop-color: var(--ad-sun-glow); }
+.cali-backdrop .ad-mist-stop { stop-color: var(--ad-mist); }
+.cali-backdrop .ad-fore-1 { stop-color: var(--ad-fore-1); }
+.cali-backdrop .ad-fore-2 { stop-color: var(--ad-fore-2); }
+.cali-backdrop .ad-stars circle { fill: var(--ad-mist); opacity: .55; }
+
+html[data-theme] body.cali-body .shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+}
+
+/* Hero and insight headline. */
+.cali-body .back-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  margin: 0 0 18px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  color: var(--t2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.cali-body .back-btn:hover {
+  background: color-mix(in srgb, var(--a1) 14%, var(--card));
+  border-color: color-mix(in srgb, var(--a1) 48%, var(--ad-hairline));
+  color: var(--t1);
+  box-shadow: none;
+}
+.cali-body .hero {
+  gap: 6px;
+  margin-bottom: clamp(22px, 3vw, 34px);
+}
+.cali-body .hero-eyebrow {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--a1);
+}
+.cali-body .hero-title {
+  font-family: inherit;
+  font-size: clamp(38px, 5.4vw, 64px);
+  font-weight: 330;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--t1);
+  color: var(--t1);
+}
+.cali-body .hero-sub {
+  margin-top: 2px;
+  max-width: 64ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--t2);
+}
+.cali-body .cali-insight {
+  margin: 12px 0 0;
+  max-width: 40ch;
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  color: var(--t1);
+}
+
+/* Skill overview cards. */
+.cali-body .overview-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: clamp(18px, 2.4vw, 26px);
+}
+.cali-body .ov-card {
+  position: relative;
+  padding: 16px 16px 15px;
+  border: 1px solid var(--ad-card-border);
+  border-top: none;
+  border-radius: 20px;
+  background: var(--ad-surface-solid);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  box-shadow: inset 0 2px 0 0 var(--skill-color, var(--a1)), var(--ad-card-shadow);
+  transition: background .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.cali-body .ov-card:hover {
+  background: color-mix(in srgb, var(--a1) 10%, var(--ad-surface-solid));
+  border-color: color-mix(in srgb, var(--a1) 42%, var(--ad-card-border));
+  box-shadow: inset 0 2px 0 0 var(--skill-color, var(--a1)), var(--ad-card-shadow);
+  transform: translateY(-2px);
+}
+.cali-body .ov-card.active {
+  border-color: color-mix(in srgb, var(--skill-color, var(--a1)) 62%, var(--ad-card-border));
+  background: color-mix(in srgb, var(--skill-color, var(--a1)) 12%, var(--card));
+  box-shadow: inset 0 2px 0 0 var(--skill-color, var(--a1)), 0 0 0 1px color-mix(in srgb, var(--skill-color, var(--a1)) 24%, transparent), var(--ad-card-shadow);
+}
+.cali-body .ov-emoji { font-size: 20px; margin-bottom: 8px; }
+.cali-body .ov-name {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--t2);
+}
+.cali-body .ov-level {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  color: var(--t1);
+}
+.cali-body .ov-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ad-hairline);
+}
+.cali-body .ov-bar-fill {
+  border-radius: 999px;
+  background: var(--skill-color, var(--a1));
+  transition: transform .4s ease;
+}
+
+/* Skill tabs. */
+.cali-body .skill-tabs {
+  gap: 8px;
+  margin-bottom: clamp(16px, 2.2vw, 24px);
+  padding-bottom: 4px;
+}
+.cali-body .skill-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  color: var(--t2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.cali-body .skill-tab:hover {
+  background: color-mix(in srgb, var(--a1) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--a1) 38%, var(--ad-hairline));
+  color: var(--t1);
+}
+.cali-body .skill-tab.active {
+  background: color-mix(in srgb, var(--tab-color, var(--a1)) 16%, var(--card));
+  border-color: color-mix(in srgb, var(--tab-color, var(--a1)) 72%, var(--ad-card-border));
+  color: var(--t1);
+  box-shadow: none;
+}
+
+/* Frosted cards and dividers. */
+html[data-theme] body.cali-body .card {
+  padding: clamp(18px, 2.4vw, 26px);
+  margin-bottom: 14px;
+  border: 1px solid var(--ad-card-border);
+  border-radius: 24px;
+  background: var(--ad-surface-solid);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  box-shadow: var(--ad-card-shadow);
+}
+.cali-body .divider { margin: 26px 0 14px; gap: 14px; }
+.cali-body .divider::before,
+.cali-body .divider::after { background: var(--ad-hairline); }
+.cali-body .divider span {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--t2);
+}
+
+/* Progression ladder. */
+.cali-body .ladder-wrap { margin-bottom: 22px; padding: 4px 0 6px; }
+.cali-body .ladder { gap: 2px; }
+.cali-body .ladder-step-wrap { width: 92px; }
+.cali-body .ladder-step { min-height: 72px; padding-bottom: 4px; }
+.cali-body .ladder-connector { top: 20px; height: 2px; background: var(--ad-hairline); }
+.cali-body .ladder-step.done .ladder-connector { background: color-mix(in srgb, var(--skill-color, var(--a1)) 62%, var(--ad-hairline)); }
+.cali-body .ladder-dot {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ad-hairline);
+  background: var(--ad-surface-solid);
+  color: var(--t2);
+  font-size: 13px;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.cali-body .ladder-step.done .ladder-dot {
+  background: var(--skill-color, var(--a1));
+  border-color: transparent;
+  color: var(--bg);
+  box-shadow: none;
+}
+.cali-body .ladder-step.current .ladder-dot {
+  background: color-mix(in srgb, var(--skill-color, var(--a1)) 20%, var(--card));
+  border-color: var(--skill-color, var(--a1));
+  color: var(--t1);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--skill-color, var(--a1)) 14%, transparent);
+}
+.cali-body .ladder-step.locked .ladder-dot { opacity: .42; }
+.cali-body .ladder-label {
+  margin-top: 8px;
+  max-width: 84px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--t2);
+}
+.cali-body .ladder-step.current .ladder-label { color: var(--t1); font-weight: 650; }
+.cali-body .ladder-step.done .ladder-label { color: var(--t2); }
+
+/* Current level card. */
+html[data-theme] body.cali-body .level-card {
+  margin-bottom: 16px;
+  padding: clamp(18px, 2.4vw, 26px);
+  border: 1px solid color-mix(in srgb, var(--skill-color, var(--a1)) 34%, var(--ad-card-border));
+  border-radius: 24px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--skill-color, var(--a1)) 11%, var(--card)), var(--card) 74%);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  box-shadow: var(--ad-card-shadow);
+}
+.cali-body .level-header { gap: 10px; margin-bottom: 16px; }
+.cali-body .level-dot { width: 9px; height: 9px; box-shadow: none; }
+.cali-body .level-name {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 480;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.cali-body .level-target {
+  padding: 5px 11px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  color: var(--t2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+.cali-body .level-cues { margin-bottom: 16px; }
+.cali-body .level-cue {
+  gap: 9px;
+  padding: 9px 0;
+  border-bottom-color: var(--ad-hairline);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--t2);
+}
+.cali-body .level-cue-arrow { color: var(--a1); font-size: 11px; margin-top: 3px; }
+.cali-body .progress-when {
+  padding: 11px 14px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 26%, transparent);
+  color: var(--t2);
+  font-size: 12px;
+  line-height: 1.5;
+  font-style: normal;
+}
+.cali-body .progress-when strong { color: var(--t1); font-weight: 600; }
+
+/* Level navigation and actions. */
+.cali-body .level-nav {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.cali-body .level-nav-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  -webkit-backdrop-filter: var(--ad-blur);
+  backdrop-filter: var(--ad-blur);
+  color: var(--t1);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .16s ease, border-color .16s ease;
+}
+.cali-body .level-nav-btn:hover {
+  background: color-mix(in srgb, var(--a1) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--a1) 42%, var(--ad-hairline));
+  box-shadow: none;
+}
+.cali-body .level-nav-btn:disabled { opacity: .38; }
+.cali-body .level-nav-label {
+  flex: 1;
+  min-width: 96px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--t2);
+  text-align: center;
+}
+.cali-body .set-level-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--pill-on);
+  color: var(--pill-tc);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--pill-on) 26%, transparent);
+  transition: transform .14s ease, box-shadow .16s ease, background .16s ease;
+}
+.cali-body .set-level-btn:hover { filter: none; transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--pill-on) 32%, transparent); }
+.cali-body .set-level-btn.is-current {
+  background: color-mix(in srgb, var(--skill-color, var(--a1)) 18%, var(--card));
+  border-color: color-mix(in srgb, var(--skill-color, var(--a1)) 52%, var(--ad-card-border));
+  color: var(--t1);
+  box-shadow: none;
+}
+
+/* Session logger. */
+.cali-body .logger-row { gap: 10px; }
+.cali-body .logger-label {
+  margin-bottom: 1px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--t2);
+}
+.cali-body .logger-input {
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 14px;
+  background: var(--sbg);
+  color: var(--t1);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 520;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.cali-body .logger-input::placeholder { color: var(--t3); }
+.cali-body .logger-input:focus {
+  border-color: color-mix(in srgb, var(--a1) 64%, var(--ad-hairline));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1) 16%, transparent);
+}
+.cali-body .logger-notes { height: 48px; font-size: 13px; line-height: 1.45; }
+.cali-body .logger-save-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--pill-on);
+  color: var(--pill-tc);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--pill-on) 26%, transparent);
+  transition: transform .14s ease, box-shadow .16s ease;
+}
+.cali-body .logger-save-btn:hover { filter: none; transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--pill-on) 32%, transparent); }
+
+/* Session history. */
+.cali-body .sparkline-wrap { margin: 2px 0 16px; }
+.cali-body .cali-spark-stop { stop-color: var(--a1); }
+.cali-body .cali-spark-area { fill: var(--a1); opacity: .16; }
+.cali-body .cali-spark-line { fill: none; stroke: var(--a1); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.cali-body .cali-spark-dot { fill: var(--a2); stroke: var(--ad-surface-solid); stroke-width: 1.5; }
+.cali-body .session-item {
+  gap: 12px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--ad-hairline);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 24%, transparent);
+}
+.cali-body .session-item:last-child { margin-bottom: 0; }
+.cali-body .session-date {
+  width: 72px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--t2);
+}
+.cali-body .session-val {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 330;
+  letter-spacing: -.04em;
+  line-height: 1;
+  color: var(--t1);
+}
+.cali-body .session-unit { font-size: 11px; color: var(--t2); }
+.cali-body .session-note { font-size: 12.5px; color: var(--t2); font-style: normal; }
+.cali-body .session-best {
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--a1) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--a1) 14%, var(--card));
+  color: var(--t1);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.cali-body .session-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px -8px 0;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--t2);
+  font-size: 18px;
+  opacity: .62;
+  transition: opacity .16s ease, background .16s ease, color .16s ease;
+}
+.cali-body .session-del:hover,
+.cali-body .session-item:hover .session-del { opacity: 1; color: var(--t1); }
+.cali-body .session-del:hover { background: color-mix(in srgb, var(--a3) 14%, transparent); color: var(--red, var(--red)); }
+.cali-body .empty-msg {
+  padding: 22px 12px;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--t2);
+}
+
+@media (max-width: 720px) {
+  .cali-body .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cali-body .ov-card { border-radius: 18px; }
+  .cali-body .skill-tab { padding: 0 14px; }
+  .cali-body .level-nav-label { flex-basis: 100%; order: -1; }
+  .cali-body .level-nav-btn,
+  .cali-body .set-level-btn { flex: 1 1 auto; }
+  .cali-body .session-item { gap: 8px; }
+  .cali-body .session-date { width: 62px; }
+  .cali-body .session-val { font-size: 21px; }
+}
+
+@media (max-width: 480px) {
+  .cali-body .hero-title { font-size: clamp(34px, 9.4vw, 44px); }
+  .cali-body .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cali-body .logger-notes { flex: 1 1 100%; }
+  .cali-body .session-note { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body.cali-body *,
+  html[data-theme] body.cali-body *::before,
+  html[data-theme] body.cali-body *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

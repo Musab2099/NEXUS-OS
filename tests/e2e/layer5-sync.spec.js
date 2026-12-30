@@ -151,14 +151,16 @@ async function openSecondDevice(browser, gateway, storage) {
 }
 
 test.describe('layer5 — item-level deletion', () => {
-  test('a grind entry deleted on one device stays gone on another', async ({ deterministic, browser }) => {
+  test('a stored grind entry deleted on one device stays gone on another', async ({ deterministic, browser }) => {
     const { page, gateway } = deterministic;
-    await page.goto('/grind');
-    await page.fill('#taskInput', 'Deep work');
-    await page.fill('#xpInput', '30');
-    // dispatchEvent: WebKit never reports this animated button as "stable".
-    await page.locator('#logAddBtn').dispatchEvent('click');
-    await expect(page.locator('#xpTotal')).toHaveText('30');
+    await page.goto('/');
+    await expect.poll(() => page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
+
+    // The Grind Log UI is removed; sync.js list-item tombstones still apply to
+    // legacy grind_log_v1 data saved through the sync API.
+    await page.evaluate(async () => {
+      await window.NexusSync.save('grind_log_v1', { logs: [{ name: 'Deep work', xp: 30, cat: 'code', date: '2026-03-15', ts: 1773567000000 }] });
+    });
     await expect.poll(() => page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
 
     const payload = await page.evaluate(() => JSON.parse(localStorage.getItem('grind_log_v1')));
@@ -172,9 +174,10 @@ test.describe('layer5 — item-level deletion', () => {
     try {
       expect((await second.page.evaluate(() => window.NexusSync.load('grind_log_v1'))).data.logs).toHaveLength(1);
 
-      // Device A deletes it from the grind list.
-      await page.locator('.task-del').first().dispatchEvent('click');
-      await expect(page.locator('#xpTotal')).toHaveText('0');
+      // Device A deletes the row by saving the remaining list.
+      await page.evaluate(async () => {
+        await window.NexusSync.save('grind_log_v1', { logs: [] });
+      });
       await expect.poll(() => page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
       expect(gateway.state.get('nexus_item_deletions_v1').grind_log_v1[entry.id]).toBeGreaterThan(0);
 
@@ -194,13 +197,11 @@ test.describe('layer5 — item-level deletion', () => {
       await second.context.close();
     }
 
-    // XP and event derivation no longer count the deleted row.
+    // XP derivation no longer counts the deleted legacy row.
     const stats = await page.evaluate(() => ({
       totalXP: window.NexusStats.fromStorage(localStorage).totalXP,
-      visibleEvents: window.NexusEvents.all().filter(event => event.value && event.value.xp === 30 && event.value.name === 'Deep work').length,
     }));
     expect(stats.totalXP).toBe(0);
-    expect(stats.visibleEvents).toBe(0);
   });
 
   test('a legacy grind entry keeps its data and gains an id on the next save', async ({ deterministic }) => {
@@ -210,12 +211,14 @@ test.describe('layer5 — item-level deletion', () => {
         logs: [{ name: 'Legacy entry', xp: 20, cat: 'code', date: '2026-03-14', ts: 1773480000000 }],
       }));
     });
-    await page.goto('/grind');
-    await expect(page.locator('#xpTotal')).toHaveText('20');
+    await page.goto('/');
+    await expect.poll(() => page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
 
-    await page.fill('#taskInput', 'New entry');
-    await page.fill('#xpInput', '15');
-    await page.locator('#logAddBtn').dispatchEvent('click');
+    await page.evaluate(async () => {
+      const current = JSON.parse(localStorage.getItem('grind_log_v1'));
+      current.logs.push({ name: 'New entry', xp: 15, cat: 'code', date: '2026-03-15', ts: 1773567000000 });
+      await window.NexusSync.save('grind_log_v1', current);
+    });
     await expect.poll(() => page.evaluate(() => window.NexusSync.getStatus())).toBe('synced');
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('grind_log_v1')).logs);

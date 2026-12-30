@@ -2,7 +2,7 @@ import { test, expect, openPage } from '../helpers/deterministic.js';
 
 test.use({ det: { realClock: true } });
 
-for (const route of ['/', '/gym', '/grind', '/live-workout.html']) {
+for (const route of ['/', '/gym', '/live-workout.html']) {
   test(`performance budgets — ${route}`, async ({ deterministic }, testInfo) => {
     const { page } = deterministic;
     await page.addInitScript(() => {

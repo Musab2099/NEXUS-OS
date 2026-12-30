@@ -4,8 +4,11 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/grind", "destination": "/", "permanent": true },
+    { "source": "/grind-log.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/grind", "destination": "/grind-log.html" },
     { "source": "/skills", "destination": "/progression-tab.html" },
     { "source": "/brain", "destination": "/brain.html" }
   ]

@@ -19,7 +19,6 @@
     { key: 'w', label: 'Wellness', url: '/health', keys: 'wellness health sleep habits' },
     { key: 'g', label: 'Gym', url: '/gym', keys: 'gym tracker strength' },
     { key: 'c', label: 'Calisthenics', url: '/skills', keys: 'calisthenics skills progressions' },
-    { key: 'l', label: 'Grind Log', url: '/grind', keys: 'grind log xp' },
     { key: 'b', label: 'Brain', url: '/brain', keys: 'brain neural' },
     { key: 'f', label: 'FaceScan', url: '/facescan.html', keys: 'facescan check in' },
     { key: 't', label: 'Live Workout', url: '/live-workout.html', keys: 'live workout train' }
@@ -28,9 +27,9 @@
   PAGES.forEach(function (page) { pageByKey[page.key] = page; });
 
   var THEME_ACTIONS = [
-    { theme: 'lock-in', label: 'LOCK IN', keys: 'lock in dark black' },
+    { theme: 'lock-in', label: 'Carbon Ember', keys: 'carbon ember lock in dark black' },
     { theme: 'midnight', label: 'Alpine Blue', keys: 'alpine blue midnight dark default' },
-    { theme: 'arctic-white', label: 'Sandstone', keys: 'sandstone warm ivory arctic white light ice' }
+    { theme: 'arctic-white', label: 'Lavender Mist', keys: 'lavender mist sandstone warm ivory arctic white light ice' }
   ];
 
   var html = document.documentElement;
@@ -111,8 +110,8 @@
     });
 
     extra.push({
-      label: 'Toggle Sidebar',
-      hint: 'Collapse or expand the navigation rail',
+      label: 'Toggle Navigation Labels',
+      hint: 'Show or hide desktop navigation labels',
       icon: '▤',
       keys: 'sidebar rail collapse expand navigation toggle',
       needsQuery: true,
@@ -122,7 +121,7 @@
           throw new Error('Desktop shell is unavailable.');
         }
         window.NexusDesktopShell.toggle();
-        return window.NexusDesktopShell.isCollapsed() ? 'Sidebar collapsed' : 'Sidebar expanded';
+        return window.NexusDesktopShell.isCollapsed() ? 'Navigation labels hidden' : 'Navigation labels shown';
       }
     });
 
@@ -171,7 +170,7 @@
     }).join('');
     var actionRows = [
       shortcutRow('Open command palette', ['Ctrl', 'K']),
-      shortcutRow('Toggle sidebar', ['[']),
+      shortcutRow('Toggle navigation labels', ['[']),
       shortcutRow('Show shortcuts', ['?']),
       shortcutRow('Close dialogs', ['Esc'])
     ].join('');

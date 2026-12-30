@@ -26,7 +26,8 @@ test('build generates reproducible content-hash inventory and rejects missing as
     const inventory = JSON.parse(first.match(/const CACHE_FILES = (\[[\s\S]*?\]);/)[1]);
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
     const screenshotNames = new Set(['screenshot-dashboard-wide.png', 'screenshot-gym-wide.png']);
-    const expected = walk(path.join(sandbox, 'dist')).map(file => '/' + path.relative(path.join(sandbox, 'dist'), file).replaceAll('\\', '/')).filter(file => file !== '/sw.js' && !screenshotNames.has(path.basename(file))).sort();
+    const excludedPaths = new Set(['/grind/index.html', '/grind-log.html']);
+    const expected = walk(path.join(sandbox, 'dist')).map(file => '/' + path.relative(path.join(sandbox, 'dist'), file).replaceAll('\\', '/')).filter(file => file !== '/sw.js' && !screenshotNames.has(path.basename(file)) && !excludedPaths.has(file)).sort();
     assert.deepEqual(inventory.slice().sort(), expected);
     result = build(); assert.equal(result.status, 0, result.stderr); assert.equal(worker(), first);
     fs.appendFileSync(path.join(sandbox, 'src/styles/style.css'), '\n/* hash fixture */\n');

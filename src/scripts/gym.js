@@ -53,8 +53,11 @@
   function syncWorkout(session) {
     if (!window.NexusWorkoutStore) return;
     const slot = session.slot;
-    const loggedSets = Object.entries(session.sets || {}).filter(([, set]) => set.done).map(([id, set]) => ({ id, reps: Number(set.reps) || 0, weight: Number(set.weight) || 0, source: 'gym', muscles: SPLITS[slot].muscles.split(' · ') }));
-    window.NexusWorkoutStore.save(dateKey(), { source: 'gym', sessionId: `gym:${slot}`, dayIndex: slot, finished: session.status === 'finished', done: session.status === 'finished', startTs: session.startedAt, log: loggedSets }).catch(() => {});
+    const loggedSets = Object.entries(session.sets || {}).filter(([, set]) => set.done).map(([id, set]) => ({
+      id, reps: Number(set.reps) || 0, weight: Number(set.weight) || 0, source: 'gym', muscleScope: 'exercise',
+      muscles: (window.NexusTrainingPlan.muscleTargets[slot]?.[Number(id.split(':')[0])] || []).slice()
+    }));
+    window.NexusWorkoutStore.save(dateKey(), { source: 'gym', sessionId: `gym:${slot}`, dayIndex: slot, finished: session.status === 'finished', done: session.status === 'finished', startTs: session.startedAt, log: loggedSets }).then(() => window.dispatchEvent(new Event('nexus:body-data-change'))).catch(() => {});
   }
 
   function renderHeader() { $('#todayDate').textContent = fmt(new Date()); }
@@ -68,7 +71,7 @@
       const label = training ? `${SHORT_DOW[dow]} · ${SPLITS[slot].name}` : `${SHORT_DOW[dow]} · Recovery`;
       return `<button class="${classes}" data-slot="${slot}" data-dow="${dow}" type="button" ${training ? `style="--day-color:${SPLITS[slot].color}"` : ''} aria-label="${escapeHtml(label)}"><span class="week-day-name">${SHORT_DOW[dow]}</span><span class="week-day-number">${date.getDate()}</span><span class="week-day-status">${done ? '✓' : training ? '•' : '–'}</span>${training ? `<span class="day-tab-label" hidden>${escapeHtml(label)}</span>` : ''}</button>`;
     }).join('');
-    $('#weekSummary').textContent = `${completed} / 4 complete`;
+    $('#weekSummary').textContent = `${completed} / 4 complete`; const insight = document.getElementById('gymInsight'); if (insight) { const actualSlot = todaySlot(); if (completed >= 4) insight.textContent = 'All four sessions complete this week.'; else if (actualSlot !== -1 && doneFor(today, actualSlot)) insight.textContent = `${completed} of 4 sessions done this week · ${SPLITS[actualSlot].name} complete`; else if (actualSlot !== -1) insight.textContent = `${completed} of 4 sessions done · today is ${SPLITS[actualSlot].name}`; else { const next = upcoming(); insight.textContent = `${completed} of 4 sessions done · rest day · next ${SHORT_DOW[next.date.getDay()]} ${SPLITS[next.slot].name}`; } }
     $('#weekStrip').querySelectorAll('.week-day').forEach((button) => button.addEventListener('click', () => {
       const slot = Number(button.dataset.slot); previewSlot = Number.isInteger(slot) && slot >= 0 ? slot : null; renderWeek(); renderToday();
     }));
@@ -141,7 +144,16 @@
     const key = dateKey(); state[`done_${session.slot}_${key}`] = true; state[`missed_${session.slot}_${key}`] = false; state[`hist_${key}`] = { day: session.slot, dayName: SPLITS[session.slot].name, done: true, completedSets: completedSets(session), finishedAt: session.finishedAt }; persistState();
     const done = doneMap(); done[key] = Math.max(1, Number(done[key]) || 0); persist(DONE_LS, done); awardWorkout(key, session.slot); closeWorkout(); renderWeek(); renderInsights(); if (window.nexusToast) window.nexusToast('Workout complete · +50 XP');
   }
-  function awardWorkout(key, slot) { const grind = safe('grind_log_v1', {}); const logs = Array.isArray(grind.logs) ? grind.logs : []; if (logs.some((log) => log?.date === key && (log.name === 'Gym Workout' || String(log.name).startsWith('Completed workout')))) return; const event = { name: `Completed workout (${SPLITS[slot].name})`, xp: 50, cat: 'fitness', date: key, ts: Date.now() }; logs.push(event); grind.logs = logs; persist('grind_log_v1', grind); if (window.NexusEvents?.eventFromLog) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(event)); chime(); }
+  function awardWorkout(key, slot) {
+    const legacy = safe('grind_log_v1', {});
+    const legacyLogs = Array.isArray(legacy.logs) ? legacy.logs : [];
+    if (legacyLogs.some((log) => log && log.date === key && (log.name === 'Gym Workout' || String(log.name).startsWith('Completed workout')))) return;
+    const events = window.NexusEvents?.all?.() || [];
+    if (events.some((event) => event && event.module === 'gym' && event.type === 'workout_bonus' && event.meta && event.meta.date === key)) return;
+    const event = { name: `Completed workout (${SPLITS[slot].name})`, xp: 50, cat: 'fitness', date: key, ts: Date.now() };
+    if (window.NexusEvents?.eventFromLog) window.NexusEvents.appendLocal(window.NexusEvents.eventFromLog(event));
+    chime();
+  }
   function renderInsights() {
     const prs = safe(PR_LS, {}); const prEntries = Object.entries(prs).flatMap(([name, values]) => (Array.isArray(values) ? values.slice(-1).map((value) => [name, value]) : [])).slice(-4); $('#prHistory').innerHTML = prEntries.length ? prEntries.map(([name, value]) => `<div class="compact-row"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(value?.value ?? value?.val ?? '—')} ${escapeHtml(value?.unit ?? '')}</span></div>`).join('') : '<span>No PRs logged yet.</span>';
     const history = Object.entries(state).filter(([key, value]) => key.startsWith('hist_') && value?.done).sort(([a], [b]) => b.localeCompare(a)).slice(0, 5); $('#recentSessions').innerHTML = history.length ? history.map(([key, value]) => `<div class="compact-row"><strong>${escapeHtml(value.dayName || 'Workout')}</strong><span>${escapeHtml(key.slice(5))} · ${Number(value.completedSets) || 'completed'} sets</span></div>`).join('') : '<span>Finish a workout to start your history.</span>';

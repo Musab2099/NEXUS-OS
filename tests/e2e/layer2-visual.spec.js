@@ -269,12 +269,6 @@ test.describe('visual — components in isolation', () => {
       await expect(firstCard).toHaveScreenshot('component-athlete-training-seeded.png', { maxDiffPixelRatio: 0.01 });
     });
 
-    test('grind log — category grid with seeded XP', async ({ deterministic }) => {
-      const { page } = deterministic;
-      await openPage({ page }, '/grind');
-      await freezeForShot(page);
-      await expect(page.locator('#catGrid')).toHaveScreenshot('component-grind-categories.png', { maxDiffPixelRatio: 0.01 });
-    });
   });
 
   test('dashboard goals with long content', async ({ deterministic }) => {
@@ -288,7 +282,6 @@ test.describe('visual — components in isolation', () => {
     }, LONG_CONTENT_SEED);
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('long_goals_v1') || '[]')).length === 2);
     await freezeForShot(page);
-    await page.locator('#dashboardDetails').evaluate(el => { el.open = true; });
     const goalsCard = page.locator('#goals-section, .c-goals').first();
     await expect(goalsCard).toHaveScreenshot('component-goals-long-content.png', { maxDiffPixelRatio: 0.01 });
   });
